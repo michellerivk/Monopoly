@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 841672894601548586}
   - component: {fileID: 1665896213799645593}
   - component: {fileID: 3625459901999006016}
+  - component: {fileID: 6193967099010643002}
   m_Layer: 0
   m_Name: Dice Pair
   m_TagString: Untagged
@@ -49,7 +50,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DicePairView
   dieA: {fileID: 3205789700212175849}
   dieB: {fileID: 254601363491999026}
-  _anim: {fileID: 3625459901999006016}
+  animator: {fileID: 3625459901999006016}
 --- !u!95 &3625459901999006016
 Animator:
   serializedVersion: 7
@@ -72,6 +73,18 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &6193967099010643002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4377197930558117201}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b1c123720894f804a8709d96e0010d24, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DiceController
 --- !u!1001 &5926365286712845356
 PrefabInstance:
   m_ObjectHideFlags: 0

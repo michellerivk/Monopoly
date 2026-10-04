@@ -7,7 +7,6 @@ public class PawnController : MonoBehaviour
 {
     [SerializeField] private BoardView boardView;
     [SerializeField] private PawnView pawnView;
-    [FormerlySerializedAs("_pawnNumber")]
     [SerializeField] private int pawnNumber;
 
     public int CurrentSpaceIndex { get; private set; }
