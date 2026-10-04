@@ -2,15 +2,19 @@ using UnityEngine;
 
 public class LocalGameSession : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
+    
+    // TEST
+    [SerializeField] private DicePairView dicePairView;
+    [SerializeField] private DiceController diceController;
 
-    // Update is called once per frame
-    void Update()
+    [ContextMenu("Test Roll")]
+    public void TestRoll()
     {
-        
+        DiceRoll roll = diceController.RollDice();
+
+        Debug.Log(
+            $"A: {roll.DieA}, B: {roll.DieB}, Total: {roll.Total}");
+
+        dicePairView.PlayRoll(roll);
     }
 }

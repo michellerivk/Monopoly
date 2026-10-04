@@ -2,14 +2,18 @@ using UnityEngine;
 
 public class PawnView : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    [SerializeField] private PawnController _pawnController;
+
+    void OnEnable()
     {
-        
+        //_pawnController.OnMoveSpaces += MovePawn;
+    }
+    void OnDisable()
+    {
+        //_pawnController.OnMoveSpaces -= MovePawn;
     }
 
-    // Update is called once per frame
-    void Update()
+    private void MovePawn(int toIndex)
     {
         
     }

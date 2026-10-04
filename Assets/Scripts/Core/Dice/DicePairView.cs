@@ -5,6 +5,7 @@ public sealed class DicePairView : MonoBehaviour
 {
     [SerializeField] private DieView dieA;
     [SerializeField] private DieView dieB;
+    [SerializeField] private Animator _anim;
 
     private int rollsStillAnimating;
     private DiceRoll currentRoll;
@@ -19,6 +20,8 @@ public sealed class DicePairView : MonoBehaviour
         {
             throw new InvalidOperationException($"{name} must reference both die views.");
         }
+
+        if (_anim == null) _anim = GetComponent<Animator>();
 
         dieA.RollFinished += HandleDieFinished;
         dieB.RollFinished += HandleDieFinished;
@@ -45,6 +48,8 @@ public sealed class DicePairView : MonoBehaviour
             throw new InvalidOperationException("The dice are already rolling.");
         }
 
+        //_anim.SetBool("Rolled", true); // TODO: start it only at the start of the turn
+
         currentRoll = roll;
         rollsStillAnimating = 2;
 
@@ -57,6 +62,7 @@ public sealed class DicePairView : MonoBehaviour
         rollsStillAnimating--;
         if (rollsStillAnimating == 0)
         {
+            _anim.SetBool("Rolled", false);
             RollAnimationFinished?.Invoke(currentRoll);
         }
     }

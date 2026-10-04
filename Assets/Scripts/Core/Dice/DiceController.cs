@@ -36,18 +36,4 @@ public class DiceController : MonoBehaviour
         
         return new DiceRoll(dieA, dieB);
     } 
-
-    // TEST
-    [SerializeField] private DicePairView dicePairView;
-
-    [ContextMenu("Test Roll")]
-    public void TestRoll()
-    {
-        DiceRoll roll = RollDice();
-
-        Debug.Log(
-            $"A: {roll.DieA}, B: {roll.DieB}, Total: {roll.Total}");
-
-        dicePairView.PlayRoll(roll);
-    }
 }
