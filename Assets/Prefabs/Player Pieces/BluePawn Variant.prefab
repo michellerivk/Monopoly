@@ -56,7 +56,9 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: b1a70000000000000000000000000002, type: 2}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: 1624270086676335248, guid: a46853a35f40ddb428c3ba18068f633c, type: 3}
+    - {fileID: 7114336494196625248, guid: a46853a35f40ddb428c3ba18068f633c, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
@@ -86,6 +88,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PawnController
   boardView: {fileID: 0}
   pawnView: {fileID: -7604008652907202969}
+  pawnNumber: 0
 --- !u!114 &-7604008652907202969
 MonoBehaviour:
   m_ObjectHideFlags: 0

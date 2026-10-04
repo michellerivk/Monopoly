@@ -8,7 +8,7 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Player Piece
-    second: {fileID: 2100000, guid: b1a70000000000000000000000000002, type: 2}
+    second: {fileID: 2100000, guid: 485bfff4bd6a5d246a5d4f4107ca543c, type: 2}
   materials:
     materialImportMode: 0
     materialName: 0

@@ -102,6 +102,8 @@ public class TurnController : MonoBehaviour
         BoardSpaceSO landedSpace = 
             boardView.GetSpaceDefinitionAt(activePawn.CurrentSpaceIndex);
 
+        Debug.Log($"Landed on: {landedSpace.SpaceType}");
+
         CompleteTurn(landedSpace);
     }
 

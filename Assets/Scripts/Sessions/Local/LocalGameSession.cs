@@ -23,12 +23,12 @@ public class LocalGameSession : MonoBehaviour
 
     private void OnEnable()
     {
-        
+        turnController.TurnCompleted += HandleTurnCompleted;
     }
 
     private void OnDisable()
     {
-        
+        turnController.TurnCompleted -= HandleTurnCompleted;
     }
 
     private void Start()
@@ -38,14 +38,6 @@ public class LocalGameSession : MonoBehaviour
 
     public void BeginNextTurn()
     {
-        if (isTurnRunning)
-        {
-            Debug.LogWarning("A turn is already in progress.");
-            return;
-        }
-
-        isTurnRunning = true;
-
         turnController.BeginTurn(pawnControllers[ActivePlayerIndex]);
     }
 
