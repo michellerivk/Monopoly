@@ -454,10 +454,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 4377197930558117201, guid: 712e3ca81940d1d42b05c4dbde57c537, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1198747365}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 712e3ca81940d1d42b05c4dbde57c537, type: 3}
 --- !u!4 &311719558 stripped
 Transform:
@@ -2365,44 +2362,17 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1198747362 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 4377197930558117201, guid: 712e3ca81940d1d42b05c4dbde57c537, type: 3}
-  m_PrefabInstance: {fileID: 295100798}
-  m_PrefabAsset: {fileID: 0}
 --- !u!114 &1198747363 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 1665896213799645593, guid: 712e3ca81940d1d42b05c4dbde57c537, type: 3}
   m_PrefabInstance: {fileID: 295100798}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1198747362}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4bb36fc3fe7656c4594034559c1e1606, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DicePairView
---- !u!95 &1198747365
-Animator:
-  serializedVersion: 7
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1198747362}
-  m_Enabled: 1
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 80cfa3ea68713ff4fa254f70f0fd5d40, type: 2}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_AnimatePhysics: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
 --- !u!1001 &1238134637
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4062,7 +4032,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1979260624}
         m_TargetAssemblyTypeName: LocalGameSession, Assembly-CSharp
-        m_MethodName: TestRoll
+        m_MethodName: RollDice
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -4134,8 +4104,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d67ef73d6e707d14e9fbf72e68f930d3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LocalGameSession
-  dicePairView: {fileID: 1198747363}
-  diceController: {fileID: 1979260623}
+  _dicePairView: {fileID: 1198747363}
+  _diceController: {fileID: 1979260623}
+  _pawnController:
+  - {fileID: 7226574422465742910}
+  _boardView: {fileID: 1070257172}
 --- !u!1001 &2006493238
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4658,6 +4631,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1409173986}
     m_Modifications:
+    - target: {fileID: 255766495527200062, guid: fe60feee44130bf43b31ae945b3d40f4, type: 3}
+      propertyPath: boardView
+      value: 
+      objectReference: {fileID: 1070257172}
     - target: {fileID: 1251289243134006771, guid: fe60feee44130bf43b31ae945b3d40f4, type: 3}
       propertyPath: m_LocalPosition.x
       value: -5.5
@@ -4784,6 +4761,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1251289243134006771, guid: fe60feee44130bf43b31ae945b3d40f4, type: 3}
   m_PrefabInstance: {fileID: 4571703284154956566}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7226574422465742910 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 255766495527200062, guid: fe60feee44130bf43b31ae945b3d40f4, type: 3}
+  m_PrefabInstance: {fileID: 4571703284154956566}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eab52f52842b7d642a1d605866773944, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PawnController
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

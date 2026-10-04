@@ -1,11 +1,16 @@
 using System;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public sealed class DicePairView : MonoBehaviour
 {
+    private static readonly int WaitingForRollParameter =
+        Animator.StringToHash("WaitingForRoll");
+
     [SerializeField] private DieView dieA;
     [SerializeField] private DieView dieB;
-    [SerializeField] private Animator _anim;
+    [FormerlySerializedAs("_anim")]
+    [SerializeField] private Animator animator;
 
     private int rollsStillAnimating;
     private DiceRoll currentRoll;
@@ -21,13 +26,27 @@ public sealed class DicePairView : MonoBehaviour
             throw new InvalidOperationException($"{name} must reference both die views.");
         }
 
-        if (_anim == null) _anim = GetComponent<Animator>();
+        if (animator == null)
+        {
+            animator = GetComponent<Animator>();
+        }
 
+        if (animator == null || animator.runtimeAnimatorController == null)
+        {
+            throw new InvalidOperationException(
+                $"{name} must have a configured Animator for the dice-pair presentation.");
+        }
+
+        animator.SetBool(WaitingForRollParameter, false);
+    }
+
+    private void OnEnable()
+    {
         dieA.RollFinished += HandleDieFinished;
         dieB.RollFinished += HandleDieFinished;
     }
 
-    private void OnDestroy()
+    private void OnDisable()
     {
         if (dieA != null)
         {
@@ -40,15 +59,25 @@ public sealed class DicePairView : MonoBehaviour
         }
     }
 
+    public void ShowWaitingForRoll()
+    {
+        if (IsRolling)
+        {
+            throw new InvalidOperationException(
+                "The dice cannot wait for a roll while they are already rolling.");
+        }
+
+        animator.SetBool(WaitingForRollParameter, true);
+    }
+
     public void PlayRoll(DiceRoll roll)
     {
         if (IsRolling)
         {
-            // Event for turning of the button
             throw new InvalidOperationException("The dice are already rolling.");
         }
 
-        //_anim.SetBool("Rolled", true); // TODO: start it only at the start of the turn
+        animator.SetBool(WaitingForRollParameter, false);
 
         currentRoll = roll;
         rollsStillAnimating = 2;
@@ -62,7 +91,6 @@ public sealed class DicePairView : MonoBehaviour
         rollsStillAnimating--;
         if (rollsStillAnimating == 0)
         {
-            _anim.SetBool("Rolled", false);
             RollAnimationFinished?.Invoke(currentRoll);
         }
     }

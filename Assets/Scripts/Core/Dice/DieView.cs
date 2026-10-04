@@ -6,7 +6,6 @@ public sealed class DieView : MonoBehaviour
 {
     private static readonly int FaceParameter = Animator.StringToHash("Face");
     private static readonly int RollParameter = Animator.StringToHash("Roll");
-    private static readonly int Pulse = Animator.StringToHash("Pulse");
     private Quaternion startingLocalRotation;
 
 
@@ -71,7 +70,6 @@ public sealed class DieView : MonoBehaviour
 
         animator.speed = 1f;
         IsRolling = false;
-        animator.SetTrigger(Pulse);
         RollFinished?.Invoke();
     }
 }
