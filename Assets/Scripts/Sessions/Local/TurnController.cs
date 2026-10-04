@@ -44,9 +44,10 @@ public class TurnController : MonoBehaviour
     {
         dicePairView.RollAnimationFinished += HandleRollFinished;
     }
-        private void OnDisable()
+    private void OnDisable()
     {
         dicePairView.RollAnimationFinished -= HandleRollFinished;
+        activePawn.MovementEnded -= HandleMovementFinished;
     }
 
     public void BeginTurn(PawnController pawn)

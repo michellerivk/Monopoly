@@ -8,17 +8,15 @@ public class LocalGameSession : MonoBehaviour
 
     public int ActivePlayerIndex {get; set;}
 
-    private bool isTurnRunning;
-
     private void Awake()
     {
-        ActivePlayerIndex = ChooseStartPlayer();
+        if(pawnControllers != null) ActivePlayerIndex = ChooseStartPlayer();
     }
 
     private int ChooseStartPlayer()
     {
         //TODO: Add a cute choosing visual like in life balance 2
-        return UnityEngine.Random.Range(1, pawnControllers.Length);
+        return UnityEngine.Random.Range(0, pawnControllers.Length);
     }
 
     private void OnEnable()
