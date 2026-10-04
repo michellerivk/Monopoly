@@ -11,6 +11,8 @@ GameObject:
   - component: {fileID: 5334174396040414545}
   - component: {fileID: 1676415633454077569}
   - component: {fileID: 851557624166422659}
+  - component: {fileID: 6569924525313625443}
+  - component: {fileID: 5887941131441596702}
   m_Layer: 0
   m_Name: Die
   m_TagString: Untagged
@@ -77,11 +79,47 @@ Rigidbody:
     m_Bits: 0
   m_ImplicitCom: 1
   m_ImplicitTensor: 1
-  m_UseGravity: 1
-  m_IsKinematic: 0
+  m_UseGravity: 0
+  m_IsKinematic: 1
   m_Interpolate: 1
   m_Constraints: 0
   m_CollisionDetection: 2
+--- !u!95 &6569924525313625443
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2260439594115298638}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 2b2647bcf2f5c2f43ab8413d06524bc1, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &5887941131441596702
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2260439594115298638}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8184edb2e8de7d043b17219110418d6f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DieView
+  animator: {fileID: 6569924525313625443}
+  dieRigidbody: {fileID: 851557624166422659}
 --- !u!1001 &7219178546280444191
 PrefabInstance:
   m_ObjectHideFlags: 0

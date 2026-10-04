@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 841672894601548586}
+  - component: {fileID: 1665896213799645593}
   m_Layer: 0
   m_Name: Dice Pair
   m_TagString: Untagged
@@ -33,6 +34,20 @@ Transform:
   - {fileID: 1745257614708613501}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1665896213799645593
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4377197930558117201}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4bb36fc3fe7656c4594034559c1e1606, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DicePairView
+  dieA: {fileID: 3205789700212175849}
+  dieB: {fileID: 254601363491999026}
 --- !u!1001 &5926365286712845356
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -59,19 +74,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5334174396040414545, guid: 623b2b4d2d9ed2e4f8e407fbc2b33d7d, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.96086097
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5334174396040414545, guid: 623b2b4d2d9ed2e4f8e407fbc2b33d7d, type: 3}
       propertyPath: m_LocalRotation.x
-      value: -0.100612715
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5334174396040414545, guid: 623b2b4d2d9ed2e4f8e407fbc2b33d7d, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.22956413
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5334174396040414545, guid: 623b2b4d2d9ed2e4f8e407fbc2b33d7d, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.117998734
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5334174396040414545, guid: 623b2b4d2d9ed2e4f8e407fbc2b33d7d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -90,6 +105,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 623b2b4d2d9ed2e4f8e407fbc2b33d7d, type: 3}
+--- !u!114 &254601363491999026 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5887941131441596702, guid: 623b2b4d2d9ed2e4f8e407fbc2b33d7d, type: 3}
+  m_PrefabInstance: {fileID: 5926365286712845356}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8184edb2e8de7d043b17219110418d6f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DieView
 --- !u!4 &1745257614708613501 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5334174396040414545, guid: 623b2b4d2d9ed2e4f8e407fbc2b33d7d, type: 3}
@@ -121,19 +147,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5334174396040414545, guid: 623b2b4d2d9ed2e4f8e407fbc2b33d7d, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.9719356
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5334174396040414545, guid: 623b2b4d2d9ed2e4f8e407fbc2b33d7d, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.11641895
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5334174396040414545, guid: 623b2b4d2d9ed2e4f8e407fbc2b33d7d, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0.19913685
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5334174396040414545, guid: 623b2b4d2d9ed2e4f8e407fbc2b33d7d, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.046178594
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5334174396040414545, guid: 623b2b4d2d9ed2e4f8e407fbc2b33d7d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -152,6 +178,17 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 623b2b4d2d9ed2e4f8e407fbc2b33d7d, type: 3}
+--- !u!114 &3205789700212175849 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5887941131441596702, guid: 623b2b4d2d9ed2e4f8e407fbc2b33d7d, type: 3}
+  m_PrefabInstance: {fileID: 9064457406099774199}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8184edb2e8de7d043b17219110418d6f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DieView
 --- !u!4 &4021046676092706726 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5334174396040414545, guid: 623b2b4d2d9ed2e4f8e407fbc2b33d7d, type: 3}

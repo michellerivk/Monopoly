@@ -77,6 +77,8 @@ public static class DicePrefabBuilder
         rigidbody.interpolation = RigidbodyInterpolation.Interpolate;
         rigidbody.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
         rigidbody.maxAngularVelocity = 50f;
+        rigidbody.useGravity = false;
+        rigidbody.isKinematic = true;
 
         PrefabUtility.SaveAsPrefabAsset(dieRoot, DiePrefabPath);
         Object.DestroyImmediate(dieRoot);
@@ -100,7 +102,8 @@ public static class DicePrefabBuilder
         Object.DestroyImmediate(pairRoot);
 
         AssetDatabase.SaveAssets();
-        Debug.Log("Created physics-ready Die and Dice Pair prefabs.");
+        DiceAnimationBuilder.RebuildAnimations();
+        Debug.Log("Created animation-ready Die and Dice Pair prefabs.");
     }
 
     private static void EnsurePrefabFolder()
