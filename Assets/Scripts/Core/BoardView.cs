@@ -1,0 +1,95 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+public sealed class BoardView : MonoBehaviour
+{
+    [SerializeField] private BoardDefinitionSO boardDefinition;
+
+    [Tooltip("Physical spaces in movement order, starting with GO at index 0.")]
+    [SerializeField] private List<BoardSpaceView> spaceViews = new();
+
+    private bool isInitialized;
+
+    public BoardDefinitionSO Definition => boardDefinition;
+    public int SpaceCount => spaceViews.Count;
+
+    private void Awake()
+    {
+        InitializeSpaceViews();
+    }
+
+    public void InitializeSpaceViews()
+    {
+        if (boardDefinition == null)
+        {
+            throw new InvalidOperationException($"{name} has no board definition assigned.");
+        }
+
+        if (spaceViews.Count != boardDefinition.SpaceCount)
+        {
+            throw new InvalidOperationException(
+                $"{name} has {spaceViews.Count} space views, but its board definition has " +
+                $"{boardDefinition.SpaceCount} spaces.");
+        }
+
+        for (int index = 0; index < spaceViews.Count; index++)
+        {
+            BoardSpaceView spaceView = spaceViews[index];
+            if (spaceView == null)
+            {
+                throw new InvalidOperationException($"The space view at index {index} is missing.");
+            }
+
+            BoardSpaceSO spaceDefinition = boardDefinition.GetSpaceAt(index);
+            if (spaceDefinition == null)
+            {
+                throw new InvalidOperationException($"The board definition has no space at index {index}.");
+            }
+
+            spaceView.Initialize(index, spaceDefinition);
+        }
+
+        isInitialized = true;
+    }
+
+    public BoardSpaceView GetSpaceViewAt(int index)
+    {
+        EnsureInitialized();
+
+        if (index < 0 || index >= spaceViews.Count)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(index),
+                index,
+                $"Board-space index must be between 0 and {spaceViews.Count - 1}.");
+        }
+
+        return spaceViews[index];
+    }
+
+    public BoardSpaceSO GetSpaceDefinitionAt(int index)
+    {
+        EnsureInitialized();
+        return boardDefinition.GetSpaceAt(index);
+    }
+
+    [ContextMenu("Collect Space Views In Hierarchy Order")]
+    private void CollectSpaceViewsInHierarchyOrder()
+    {
+        spaceViews.Clear();
+        GetComponentsInChildren(true, spaceViews);
+
+#if UNITY_EDITOR
+        UnityEditor.EditorUtility.SetDirty(this);
+#endif
+    }
+
+    private void EnsureInitialized()
+    {
+        if (!isInitialized)
+        {
+            InitializeSpaceViews();
+        }
+    }
+}

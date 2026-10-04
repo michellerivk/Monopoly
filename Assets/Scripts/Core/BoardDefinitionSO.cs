@@ -1,0 +1,25 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+[CreateAssetMenu(fileName = "Board Definition", menuName = "Board/Board Definition")]
+public sealed class BoardDefinitionSO : ScriptableObject
+{
+    [SerializeField] private List<BoardSpaceSO> spaces = new();
+
+    public IReadOnlyList<BoardSpaceSO> Spaces => spaces;
+    public int SpaceCount => spaces.Count;
+
+    public BoardSpaceSO GetSpaceAt(int index)
+    {
+        if (index < 0 || index >= spaces.Count)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(index),
+                index,
+                $"Board-space index must be between 0 and {spaces.Count - 1}.");
+        }
+
+        return spaces[index];
+    }
+}
