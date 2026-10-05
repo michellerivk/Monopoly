@@ -26,6 +26,11 @@ public sealed class BoardView : MonoBehaviour
             throw new InvalidOperationException($"{name} has no board definition assigned.");
         }
 
+        if (boardDefinition.SpaceCount == 0)
+        {
+            throw new InvalidOperationException($"{name}'s board definition has no spaces.");
+        }
+
         if (spaceViews.Count != boardDefinition.SpaceCount)
         {
             throw new InvalidOperationException(

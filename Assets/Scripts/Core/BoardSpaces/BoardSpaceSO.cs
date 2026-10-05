@@ -15,7 +15,7 @@ public enum BoardSpaceType
 }
 
 [CreateAssetMenu(fileName = "Board Space", menuName = "Board/Board Space/Board Space")]
-public sealed class BoardSpaceSO : ScriptableObject
+public class BoardSpaceSO : ScriptableObject
 {
     [SerializeField] private BoardSpaceType spaceType;
 

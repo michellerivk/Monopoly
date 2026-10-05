@@ -6,7 +6,10 @@ public class LocalGameSession : MonoBehaviour
     [SerializeField] private PawnController[] pawnControllers;
     [SerializeField] private TurnController turnController;
 
-    public int ActivePlayerIndex {get; private set;}
+    public int ActivePlayerIndex { get; private set; }
+    public bool IsGameOver { get; private set; }
+
+    public event Action<PlayerState> GameEnded;
 
     private void Awake()
     {
@@ -69,6 +72,21 @@ public class LocalGameSession : MonoBehaviour
 
     public void BeginNextTurn()
     {
+        if (IsGameOver)
+        {
+            return;
+        }
+
+        if (TryEndGame())
+        {
+            return;
+        }
+
+        if (pawnControllers[ActivePlayerIndex].PlayerState.IsBankrupt)
+        {
+            ActivePlayerIndex = FindNextActivePlayerIndex(ActivePlayerIndex);
+        }
+
         turnController.BeginTurn(pawnControllers[ActivePlayerIndex]);
     }
 
@@ -76,9 +94,53 @@ public class LocalGameSession : MonoBehaviour
     private void HandleTurnCompleted(PawnController pawn, DiceRoll roll, 
                                      BoardSpaceSO landedSpace)
     {
-        ActivePlayerIndex =
-            (ActivePlayerIndex + 1) % pawnControllers.Length;
+        if (TryEndGame())
+        {
+            return;
+        }
+
+        ActivePlayerIndex = FindNextActivePlayerIndex(ActivePlayerIndex);
 
         BeginNextTurn();
+    }
+
+    private int FindNextActivePlayerIndex(int currentIndex)
+    {
+        for (int offset = 1; offset <= pawnControllers.Length; offset++)
+        {
+            int candidateIndex = (currentIndex + offset) % pawnControllers.Length;
+            if (!pawnControllers[candidateIndex].PlayerState.IsBankrupt)
+            {
+                return candidateIndex;
+            }
+        }
+
+        throw new InvalidOperationException("There are no solvent players remaining.");
+    }
+
+    private bool TryEndGame()
+    {
+        int activePlayerCount = 0;
+        PlayerState winner = null;
+
+        foreach (PawnController pawnController in pawnControllers)
+        {
+            if (pawnController.PlayerState.IsBankrupt)
+            {
+                continue;
+            }
+
+            activePlayerCount++;
+            winner = pawnController.PlayerState;
+
+            if (activePlayerCount > 1)
+            {
+                return false;
+            }
+        }
+
+        IsGameOver = true;
+        GameEnded?.Invoke(winner);
+        return true;
     }
 }

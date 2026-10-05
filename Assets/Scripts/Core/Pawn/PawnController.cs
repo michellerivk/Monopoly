@@ -6,6 +6,7 @@ public class PawnController : MonoBehaviour
 {
     [SerializeField] private BoardView boardView;
     [SerializeField] private PawnView pawnView;
+    [SerializeField, Min(0)] private int passGoReward = 200;
 
     public PlayerState PlayerState { get; private set; }
     public int CurrentSpaceIndex => PlayerState.CurrentSpaceIndex;
@@ -58,6 +59,28 @@ public class PawnController : MonoBehaviour
         StartCoroutine(MoveRoutine(spacesToMove));
     }
 
+    public void MoveDirectlyToSpace(int targetSpaceIndex, Action completed)
+    {
+        if (PlayerState == null)
+        {
+            throw new InvalidOperationException($"{name} has no PlayerState assigned.");
+        }
+
+        if (IsMoving)
+        {
+            throw new InvalidOperationException($"{name} is already moving.");
+        }
+
+        BoardSpaceView targetSpace = boardView.GetSpaceViewAt(targetSpaceIndex);
+        StartCoroutine(MoveDirectlyRoutine(targetSpaceIndex, targetSpace.PawnAnchor.position, completed));
+    }
+
+    public void MoveDirectlyToSpace(BoardSpaceType targetSpaceType, Action completed)
+    {
+        int targetSpaceIndex = boardView.Definition.FindSpaceIndex(targetSpaceType);
+        MoveDirectlyToSpace(targetSpaceIndex, completed);
+    }
+
     private IEnumerator MoveRoutine(int spacesToMove)
     {
         IsMoving = true;
@@ -75,9 +98,24 @@ public class PawnController : MonoBehaviour
             yield return pawnView.AnimateTo(targetPosition);
 
             PlayerState.MoveToSpace(nextSpaceIndex);
+            if (nextSpaceIndex == 0)
+            {
+                PlayerState.AddMoney(passGoReward);
+            }
         }
 
         IsMoving = false;
         MovementEnded?.Invoke();
+    }
+
+    private IEnumerator MoveDirectlyRoutine(int targetSpaceIndex, Vector3 targetPosition, Action completed)
+    {
+        IsMoving = true;
+
+        yield return pawnView.AnimateTo(targetPosition);
+
+        PlayerState.MoveToSpace(targetSpaceIndex);
+        IsMoving = false;
+        completed?.Invoke();
     }
 }

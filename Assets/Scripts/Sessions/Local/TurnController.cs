@@ -10,11 +10,16 @@ public enum TurnPhase
     ResolvingSpace
 }
 
+[RequireComponent(typeof(BoardSpaceResolver))]
 public class TurnController : MonoBehaviour
 {
+    private const int MaximumJailTurns = 3;
+    private const int JailFine = 50;
+
     [SerializeField] private DiceController diceController;
     [SerializeField] private DicePairView dicePairView;
     [SerializeField] private BoardView boardView;
+    [SerializeField] private BoardSpaceResolver boardSpaceResolver;
 
     private PawnController activePawn;
     private DiceRoll currentRoll;
@@ -24,6 +29,11 @@ public class TurnController : MonoBehaviour
 
     private void Awake()
     {
+        if (boardSpaceResolver == null)
+        {
+            boardSpaceResolver = GetComponent<BoardSpaceResolver>();
+        }
+
         if (dicePairView == null)
         {
             throw new InvalidOperationException($"{name} has no DicePairView assigned.");
@@ -38,18 +48,34 @@ public class TurnController : MonoBehaviour
         {
             throw new InvalidOperationException($"{name} has no BoardView assigned.");
         }
+
+        if (boardSpaceResolver == null)
+        {
+            throw new InvalidOperationException($"{name} has no BoardSpaceResolver assigned.");
+        }
     }
 
     private void OnEnable()
     {
         dicePairView.RollAnimationFinished += HandleRollFinished;
+        boardSpaceResolver.HandleBoardSpaceResolved += CompleteTurn;
     }
     private void OnDisable()
     {
-        dicePairView.RollAnimationFinished -= HandleRollFinished;
+        if (dicePairView != null)
+        {
+            dicePairView.RollAnimationFinished -= HandleRollFinished;
+        }
 
         if (activePawn)
+        {
             activePawn.MovementEnded -= HandleMovementFinished;
+        }
+
+        if (boardSpaceResolver != null)
+        {
+            boardSpaceResolver.HandleBoardSpaceResolved -= CompleteTurn;
+        }
     }
 
     public void BeginTurn(PawnController pawn)
@@ -61,6 +87,12 @@ public class TurnController : MonoBehaviour
         }
 
         activePawn = pawn != null ? pawn : throw new ArgumentNullException(nameof(pawn));
+
+        if (activePawn.PlayerState.IsBankrupt)
+        {
+            activePawn = null;
+            throw new InvalidOperationException("A bankrupt player cannot begin a turn.");
+        }
 
         activePawn.MovementEnded += HandleMovementFinished;
 
@@ -89,8 +121,49 @@ public class TurnController : MonoBehaviour
             return;
         }
 
+        if (activePawn.PlayerState.IsInJail)
+        {
+            HandleJailRoll(roll);
+            return;
+        }
+
+        BeginPawnMovement(roll.Total);
+    }
+
+    private void HandleJailRoll(DiceRoll roll)
+    {
+        PlayerState state = activePawn.PlayerState;
+        if (roll.DieA == roll.DieB)
+        {
+            state.LeaveJail();
+            BeginPawnMovement(roll.Total);
+            return;
+        }
+
+        state.RecordJailTurn();
+        if (state.JailTurnCount < MaximumJailTurns)
+        {
+            Phase = TurnPhase.ResolvingSpace;
+            CompleteTurn(boardView.GetSpaceDefinitionAt(activePawn.CurrentSpaceIndex));
+            return;
+        }
+
+        if (!state.TrySpendMoney(JailFine))
+        {
+            state.DeclareBankrupt();
+            Phase = TurnPhase.ResolvingSpace;
+            CompleteTurn(boardView.GetSpaceDefinitionAt(activePawn.CurrentSpaceIndex));
+            return;
+        }
+
+        state.LeaveJail();
+        BeginPawnMovement(roll.Total);
+    }
+
+    private void BeginPawnMovement(int spacesToMove)
+    {
         Phase = TurnPhase.MovingPawn;
-        activePawn.MoveSpaces(roll.Total);
+        activePawn.MoveSpaces(spacesToMove);
     }
 
     private void HandleMovementFinished()
@@ -107,12 +180,18 @@ public class TurnController : MonoBehaviour
 
         Debug.Log($"Landed on: {landedSpace.SpaceType}");
 
-        // TODO: In the future will wait for the space to be resolved
-        CompleteTurn(landedSpace);
+        boardSpaceResolver.ResolveBoardSpace(activePawn, landedSpace);
+
     }
 
-    private void CompleteTurn(BoardSpaceSO landedSpace)
+    public void CompleteTurn(BoardSpaceSO landedSpace)
     {
+        if (activePawn == null)
+        {
+            Debug.LogWarning("There is no active turn to complete.");
+            return;
+        }
+
         PawnController completedPawn = activePawn;
 
         activePawn.MovementEnded -= HandleMovementFinished;

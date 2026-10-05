@@ -22,4 +22,18 @@ public sealed class BoardDefinitionSO : ScriptableObject
 
         return spaces[index];
     }
+
+    public int FindSpaceIndex(BoardSpaceType spaceType)
+    {
+        for (int index = 0; index < spaces.Count; index++)
+        {
+            BoardSpaceSO space = spaces[index];
+            if (space != null && space.SpaceType == spaceType)
+            {
+                return index;
+            }
+        }
+
+        throw new InvalidOperationException($"The board has no {spaceType} space.");
+    }
 }
