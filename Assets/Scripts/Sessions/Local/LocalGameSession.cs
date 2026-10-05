@@ -10,19 +10,46 @@ public class LocalGameSession : MonoBehaviour
 
     private void Awake()
     {
-        if(pawnControllers != null && pawnControllers.Length > 0) 
-            ActivePlayerIndex = ChooseStartPlayer();
-
-        else return;
-
-        if (pawnControllers[ActivePlayerIndex] == null)
-            ActivePlayerIndex = 0;
+        ValidateReferencesAndInitializePlayers();
+        ActivePlayerIndex = ChooseStartPlayer();
     }
 
     private int ChooseStartPlayer()
     {
         //TODO: Add a cute choosing visual like in life balance 2
         return UnityEngine.Random.Range(0, pawnControllers.Length);
+    }
+
+    private void ValidateReferencesAndInitializePlayers()
+    {
+        if (turnController == null)
+        {
+            throw new InvalidOperationException($"{name} has no TurnController assigned.");
+        }
+
+        if (pawnControllers == null || pawnControllers.Length == 0)
+        {
+            throw new InvalidOperationException($"{name} has no pawn controllers assigned.");
+        }
+
+        for (int index = 0; index < pawnControllers.Length; index++)
+        {
+            PawnController pawnController = pawnControllers[index];
+            if (pawnController == null)
+            {
+                throw new InvalidOperationException(
+                    $"{name} has no pawn controller assigned at player index {index}.");
+            }
+
+            PlayerRuntime playerRuntime = pawnController.GetComponent<PlayerRuntime>();
+            if (playerRuntime == null)
+            {
+                throw new InvalidOperationException(
+                    $"{pawnController.name} has no PlayerRuntime component.");
+            }
+
+            playerRuntime.Initialize(index);
+        }
     }
 
     private void OnEnable()

@@ -1237,6 +1237,14 @@ PrefabInstance:
       propertyPath: boardView
       value: 
       objectReference: {fileID: 1070257172}
+    - target: {fileID: 8655432418878828012, guid: eed93e72d7456434c850f3d1acea01c2, type: 3}
+      propertyPath: displayName
+      value: B
+      objectReference: {fileID: 0}
+    - target: {fileID: 8655432418878828012, guid: eed93e72d7456434c850f3d1acea01c2, type: 3}
+      propertyPath: pawnController
+      value: 
+      objectReference: {fileID: 640292262}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1395,6 +1403,14 @@ PrefabInstance:
       propertyPath: boardView
       value: 
       objectReference: {fileID: 1070257172}
+    - target: {fileID: 7805244868400507910, guid: fe60feee44130bf43b31ae945b3d40f4, type: 3}
+      propertyPath: displayName
+      value: A
+      objectReference: {fileID: 0}
+    - target: {fileID: 7805244868400507910, guid: fe60feee44130bf43b31ae945b3d40f4, type: 3}
+      propertyPath: pawnController
+      value: 
+      objectReference: {fileID: 737568690}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -3578,6 +3594,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4635011546544951405, guid: 8b38d1c84a46775428fc46885c307886, type: 3}
+      propertyPath: displayName
+      value: D
+      objectReference: {fileID: 0}
+    - target: {fileID: 4635011546544951405, guid: 8b38d1c84a46775428fc46885c307886, type: 3}
+      propertyPath: pawnController
+      value: 
+      objectReference: {fileID: 1613135784}
     - target: {fileID: 5306432485079892590, guid: 8b38d1c84a46775428fc46885c307886, type: 3}
       propertyPath: boardView
       value: 
@@ -4357,6 +4381,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6341022313216454336, guid: 82561f50ff28d114d8c3a86b8b4d427d, type: 3}
+      propertyPath: displayName
+      value: C
+      objectReference: {fileID: 0}
+    - target: {fileID: 6341022313216454336, guid: 82561f50ff28d114d8c3a86b8b4d427d, type: 3}
+      propertyPath: pawnController
+      value: 
+      objectReference: {fileID: 1857495915}
     - target: {fileID: 6776004804968004803, guid: 82561f50ff28d114d8c3a86b8b4d427d, type: 3}
       propertyPath: boardView
       value: 

@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 5172939470973475634}
   - component: {fileID: 7114336494196625248}
   - component: {fileID: 1624270086676335248}
+  - component: {fileID: 7732066017573248355}
   m_Layer: 0
   m_Name: Pawn
   m_TagString: Untagged
@@ -87,6 +88,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PawnView
   stepDuration: 0.25
   hopHeight: 0.4
+--- !u!114 &7732066017573248355
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2961070289378064198}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6a4cac32f8b76f4d849ac3181a50da0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerRuntime
 --- !u!1001 &7702566142886256778
 PrefabInstance:
   m_ObjectHideFlags: 0

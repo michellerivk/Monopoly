@@ -1,16 +1,15 @@
 using System;
 using System.Collections;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 public class PawnController : MonoBehaviour
 {
     [SerializeField] private BoardView boardView;
     [SerializeField] private PawnView pawnView;
-    [SerializeField] private int pawnNumber;
 
-    public int CurrentSpaceIndex { get; private set; }
-    public int PawnNumber { get; private set; }
+    public PlayerState PlayerState { get; private set; }
+    public int CurrentSpaceIndex => PlayerState.CurrentSpaceIndex;
+    public int PlayerId => PlayerState.PlayerId;
     public bool IsMoving { get; private set; }
 
     public event Action MovementEnded;
@@ -27,17 +26,25 @@ public class PawnController : MonoBehaviour
             throw new InvalidOperationException($"{name} has no PawnView assigned.");
         }
 
-        Initialize(pawnNumber, 0);
     }
 
-    private void Initialize(int playerNumber, int startingSpaceIndex)
+    public void Initialize(PlayerState playerState)
     {
-        CurrentSpaceIndex = startingSpaceIndex;
-        PawnNumber = playerNumber;
+        if (PlayerState != null)
+        {
+            throw new InvalidOperationException($"{name} has already been initialized.");
+        }
+
+        PlayerState = playerState ?? throw new ArgumentNullException(nameof(playerState));
     }
 
     public void MoveSpaces(int spacesToMove)
     {
+        if (PlayerState == null)
+        {
+            throw new InvalidOperationException($"{name} has no PlayerState assigned.");
+        }
+
         if (spacesToMove < 0)
         {
             throw new ArgumentOutOfRangeException(nameof(spacesToMove));
@@ -67,7 +74,7 @@ public class PawnController : MonoBehaviour
 
             yield return pawnView.AnimateTo(targetPosition);
 
-            CurrentSpaceIndex = nextSpaceIndex;
+            PlayerState.MoveToSpace(nextSpaceIndex);
         }
 
         IsMoving = false;
