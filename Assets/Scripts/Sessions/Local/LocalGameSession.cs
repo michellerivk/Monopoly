@@ -6,11 +6,17 @@ public class LocalGameSession : MonoBehaviour
     [SerializeField] private PawnController[] pawnControllers;
     [SerializeField] private TurnController turnController;
 
-    public int ActivePlayerIndex {get; set;}
+    public int ActivePlayerIndex {get; private set;}
 
     private void Awake()
     {
-        if(pawnControllers != null) ActivePlayerIndex = ChooseStartPlayer();
+        if(pawnControllers != null && pawnControllers.Length > 0) 
+            ActivePlayerIndex = ChooseStartPlayer();
+
+        else return;
+
+        if (pawnControllers[ActivePlayerIndex] == null)
+            ActivePlayerIndex = 0;
     }
 
     private int ChooseStartPlayer()

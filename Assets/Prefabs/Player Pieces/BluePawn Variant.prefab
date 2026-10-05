@@ -52,54 +52,27 @@ PrefabInstance:
       propertyPath: m_Name
       value: BluePawn Variant
       objectReference: {fileID: 0}
+    - target: {fileID: 7114336494196625248, guid: a46853a35f40ddb428c3ba18068f633c, type: 3}
+      propertyPath: pawnView
+      value: 
+      objectReference: {fileID: 1267355103812369397}
     - target: {fileID: 7850282087811766438, guid: a46853a35f40ddb428c3ba18068f633c, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: b1a70000000000000000000000000002, type: 2}
-    m_RemovedComponents:
-    - {fileID: 1624270086676335248, guid: a46853a35f40ddb428c3ba18068f633c, type: 3}
-    - {fileID: 7114336494196625248, guid: a46853a35f40ddb428c3ba18068f633c, type: 3}
+    m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 2961070289378064198, guid: a46853a35f40ddb428c3ba18068f633c, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 255766495527200062}
-    - targetCorrespondingSourceObject: {fileID: 2961070289378064198, guid: a46853a35f40ddb428c3ba18068f633c, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: -7604008652907202969}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: a46853a35f40ddb428c3ba18068f633c, type: 3}
---- !u!1 &3317965952405390883 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 2961070289378064198, guid: a46853a35f40ddb428c3ba18068f633c, type: 3}
+--- !u!114 &1267355103812369397 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1624270086676335248, guid: a46853a35f40ddb428c3ba18068f633c, type: 3}
   m_PrefabInstance: {fileID: 512317207554912613}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &255766495527200062
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3317965952405390883}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: eab52f52842b7d642a1d605866773944, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PawnController
-  boardView: {fileID: 0}
-  pawnView: {fileID: -7604008652907202969}
-  pawnNumber: 0
---- !u!114 &-7604008652907202969
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3317965952405390883}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7594a0a0ccc0ac3488e7dad19434f2df, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PawnView
-  stepDuration: 0.25
-  hopHeight: 0.4

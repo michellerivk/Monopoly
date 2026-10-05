@@ -47,7 +47,9 @@ public class TurnController : MonoBehaviour
     private void OnDisable()
     {
         dicePairView.RollAnimationFinished -= HandleRollFinished;
-        activePawn.MovementEnded -= HandleMovementFinished;
+
+        if (activePawn)
+            activePawn.MovementEnded -= HandleMovementFinished;
     }
 
     public void BeginTurn(PawnController pawn)
@@ -105,6 +107,7 @@ public class TurnController : MonoBehaviour
 
         Debug.Log($"Landed on: {landedSpace.SpaceType}");
 
+        // TODO: In the future will wait for the space to be resolved
         CompleteTurn(landedSpace);
     }
 
