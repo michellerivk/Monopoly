@@ -6,10 +6,37 @@ public class BoardSpaceResolver : MonoBehaviour
     public event Action<PawnController, BoardSpaceType> PickedUpCard;
     public event Action<BoardSpaceSO> HandleBoardSpaceResolved;
 
+    public event Action<PlayerState, PropertyDefinitionSO, Action<bool>> PurchaseOffered
+    {
+        add => PropertyResolver.PurchaseOffered += value;
+        remove => PropertyResolver.PurchaseOffered -= value;
+    }
+
+    public event Action<PlayerState, PropertyDefinitionSO> PropertyPurchased
+    {
+        add => PropertyResolver.PropertyPurchased += value;
+        remove => PropertyResolver.PropertyPurchased -= value;
+    }
+
+    public event Action<PlayerState, PlayerState, PropertyDefinitionSO, int> RentPaid
+    {
+        add => PropertyResolver.RentPaid += value;
+        remove => PropertyResolver.RentPaid -= value;
+    }
+
+    private readonly BoardState boardState = new();
+    private PropertySpaceResolver propertyResolver;
     private BoardSpaceSO currentLandedSpace;
     private bool isResolving;
 
-    public void ResolveBoardSpace(PawnController pawnController, BoardSpaceSO landedSpace)
+    public BoardState BoardState => boardState;
+    private PropertySpaceResolver PropertyResolver =>
+        propertyResolver ??= new PropertySpaceResolver(boardState);
+
+    public void ResolveBoardSpace(
+        PawnController pawnController,
+        BoardSpaceSO landedSpace,
+        int diceTotal = 0)
     {
         if (pawnController == null)
         {
@@ -49,16 +76,18 @@ public class BoardSpaceResolver : MonoBehaviour
                 AnnounceBoardResolved();
                 break;
 
-            case BoardSpaceType.Utility:
-                AnnounceBoardResolved();
-                break;
-
-            case BoardSpaceType.Railroad:
-                AnnounceBoardResolved();
-                break;
-
             case BoardSpaceType.Property:
-                AnnounceBoardResolved();
+            case BoardSpaceType.Railroad:
+            case BoardSpaceType.Utility:
+                if (landedSpace is not PropertyDefinitionSO property)
+                {
+                    currentLandedSpace = null;
+                    isResolving = false;
+                    throw new InvalidOperationException(
+                        $"{landedSpace.name} is ownable but is not a PropertyDefinitionSO.");
+                }
+
+                PropertyResolver.Resolve(state, property, diceTotal, AnnounceBoardResolved);
                 break;
 
             case BoardSpaceType.Jail:

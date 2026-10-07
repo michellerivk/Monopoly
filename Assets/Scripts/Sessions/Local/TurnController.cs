@@ -180,7 +180,7 @@ public class TurnController : MonoBehaviour
 
         Debug.Log($"Landed on: {landedSpace.SpaceType}");
 
-        boardSpaceResolver.ResolveBoardSpace(activePawn, landedSpace);
+        boardSpaceResolver.ResolveBoardSpace(activePawn, landedSpace, currentRoll.Total);
 
     }
 

@@ -13,14 +13,9 @@ MonoBehaviour:
   m_Name: Space_09-Hagalil_Street
   m_EditorClassIdentifier: Assembly-CSharp::PropertyDefinitionSO
   spaceType: 1
+  displayName: Hagalil Street
   group: 1
   purchasePrice: 120
   mortgageValue: 60
   rentCalculation: 0
-  rentByDevelopmentLevel:
-  - 8
-  - 40
-  - 100
-  - 300
-  - 450
-  - 600
+  rentByDevelopmentLevel: 0800000028000000640000002c010000c201000058020000i

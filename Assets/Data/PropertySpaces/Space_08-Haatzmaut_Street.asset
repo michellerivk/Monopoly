@@ -13,14 +13,9 @@ MonoBehaviour:
   m_Name: Space_08-Haatzmaut_Street
   m_EditorClassIdentifier: Assembly-CSharp::PropertyDefinitionSO
   spaceType: 1
+  displayName: Haatzmaut Street
   group: 1
   purchasePrice: 100
   mortgageValue: 50
   rentCalculation: 0
-  rentByDevelopmentLevel:
-  - 6
-  - 30
-  - 90
-  - 270
-  - 400
-  - 550
+  rentByDevelopmentLevel: 060000001e0000005a0000000e0100009001000026020000i

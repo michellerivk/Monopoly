@@ -13,14 +13,9 @@ MonoBehaviour:
   m_Name: Space_03-Ayalot_Street
   m_EditorClassIdentifier: Assembly-CSharp::PropertyDefinitionSO
   spaceType: 1
+  displayName: Ayalot Street
   group: 0
   purchasePrice: 60
   mortgageValue: 30
   rentCalculation: 0
-  rentByDevelopmentLevel:
-  - 4
-  - 20
-  - 60
-  - 180
-  - 320
-  - 450
+  rentByDevelopmentLevel: 04000000140000003c000000b400000040010000c2010000i
