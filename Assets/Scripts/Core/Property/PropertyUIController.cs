@@ -34,6 +34,8 @@ public class PropertyUIController : MonoBehaviour
     {
         pendingDecision = onDecision;
 
+        propertyUITextChanger.SetHeadlineColor(property.PropertyColor);
+
         int balanceAfterPurchase = player.Money - property.PurchasePrice;
 
         propertyUITextChanger.SetUILabels(property.PurchasePrice, property.GetRent(0), property.MortgageValue, player.Money, balanceAfterPurchase);

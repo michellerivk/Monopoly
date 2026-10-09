@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PropertyDefinitionSO
   spaceType: 1
   group: 6
+  propertyColor: {r: 0.12, g: 0.53, b: 0.30, a: 1}
   purchasePrice: 320
   mortgageValue: 160
   rentCalculation: 0

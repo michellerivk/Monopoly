@@ -15,6 +15,7 @@ MonoBehaviour:
   spaceType: 1
   displayName: Ayalot Street
   group: 0
+  propertyColor: {r: 0.43, g: 0.28, b: 0.18, a: 1}
   purchasePrice: 60
   mortgageValue: 30
   rentCalculation: 0

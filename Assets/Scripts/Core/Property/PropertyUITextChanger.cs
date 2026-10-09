@@ -4,6 +4,16 @@ using UnityEngine.UI;
 
 public class PropertyUITextChanger : MonoBehaviour
 {
+    [Header("Headline")]
+    [SerializeField] private Image propertyHeadline;
+    [SerializeField] private TextMeshProUGUI propertyHeadlineText;
+
+    public void SetHeadlineColor(Color color)
+    {
+        propertyHeadline.color = color;
+        propertyHeadlineText.color = color.grayscale > 0.5f ? Color.black : Color.white;
+    }
+
     [Header("Prices Texts")]
     [SerializeField] private TextMeshProUGUI purchasePrice;
     [SerializeField] private TextMeshProUGUI propertyRent;

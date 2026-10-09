@@ -26,6 +26,7 @@ public sealed class PropertyDefinitionSO : BoardSpaceSO
 {
     [SerializeField] private string displayName;
     [SerializeField] private PropertyGroup group;
+    [SerializeField] private Color propertyColor = Color.white;
     [SerializeField, Min(0)] private int purchasePrice;
     [SerializeField, Min(0)] private int mortgageValue;
     [SerializeField] private RentCalculation rentCalculation;
@@ -33,6 +34,7 @@ public sealed class PropertyDefinitionSO : BoardSpaceSO
 
     public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? name : displayName;
     public PropertyGroup Group => group;
+    public Color PropertyColor => propertyColor;
     public int PurchasePrice => purchasePrice;
     public int MortgageValue => mortgageValue;
     public RentCalculation RentCalculation => rentCalculation;

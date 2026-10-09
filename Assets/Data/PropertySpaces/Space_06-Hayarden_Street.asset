@@ -15,6 +15,7 @@ MonoBehaviour:
   spaceType: 1
   displayName: Hayarden Street
   group: 1
+  propertyColor: {r: 0.53, g: 0.81, b: 0.92, a: 1}
   purchasePrice: 100
   mortgageValue: 50
   rentCalculation: 0
