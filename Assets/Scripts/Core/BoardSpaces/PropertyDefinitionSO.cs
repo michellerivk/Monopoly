@@ -25,6 +25,7 @@ public enum RentCalculation
 public sealed class PropertyDefinitionSO : BoardSpaceSO
 {
     [SerializeField] private string displayName;
+    [SerializeField] private string cityName;
     [SerializeField] private PropertyGroup group;
     [SerializeField] private Color propertyColor = Color.white;
     [SerializeField, Min(0)] private int purchasePrice;
@@ -33,6 +34,7 @@ public sealed class PropertyDefinitionSO : BoardSpaceSO
     [SerializeField] private int[] rentByDevelopmentLevel = new int[6];
 
     public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? name : displayName;
+    public string CityName => cityName;
     public PropertyGroup Group => group;
     public Color PropertyColor => propertyColor;
     public int PurchasePrice => purchasePrice;

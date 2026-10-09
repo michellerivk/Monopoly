@@ -13,7 +13,9 @@ MonoBehaviour:
   m_Name: Space_24-Bialik_Street
   m_EditorClassIdentifier: Assembly-CSharp::PropertyDefinitionSO
   spaceType: 1
+  displayName: Bialik Street
   group: 4
+  cityName: Ramat Gan
   propertyColor: {r: 0.80, g: 0.16, b: 0.18, a: 1}
   purchasePrice: 240
   mortgageValue: 120

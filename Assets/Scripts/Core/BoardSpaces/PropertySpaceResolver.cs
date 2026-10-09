@@ -142,7 +142,7 @@ public sealed class PropertySpaceResolver
             case RentCalculation.RailroadOwnedCount:
             {
                 int ownedRailroads = boardState.CountOwnedInGroup(owner, PropertyGroup.Railroad);
-                return property.GetRent(ownedRailroads - 1);
+                return checked(property.GetRent(0) * ownedRailroads);
             }
 
             case RentCalculation.UtilityDiceMultiplier:

@@ -13,7 +13,9 @@ MonoBehaviour:
   m_Name: Space_19-Herzl_Street
   m_EditorClassIdentifier: Assembly-CSharp::PropertyDefinitionSO
   spaceType: 1
+  displayName: Herzl Street
   group: 3
+  cityName: Netanya
   propertyColor: {r: 0.95, g: 0.50, b: 0.12, a: 1}
   purchasePrice: 200
   mortgageValue: 100

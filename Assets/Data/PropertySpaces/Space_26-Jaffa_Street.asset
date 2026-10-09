@@ -13,7 +13,9 @@ MonoBehaviour:
   m_Name: Space_26-Jaffa_Street
   m_EditorClassIdentifier: Assembly-CSharp::PropertyDefinitionSO
   spaceType: 1
+  displayName: Jaffa Street
   group: 5
+  cityName: Jerusalem
   propertyColor: {r: 0.97, g: 0.82, b: 0.17, a: 1}
   purchasePrice: 260
   mortgageValue: 130

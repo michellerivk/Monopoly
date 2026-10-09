@@ -15,6 +15,7 @@ MonoBehaviour:
   spaceType: 1
   displayName: Hatmarim Boulavard
   group: 0
+  cityName: Eilat
   propertyColor: {r: 0.43, g: 0.28, b: 0.18, a: 1}
   purchasePrice: 60
   mortgageValue: 30

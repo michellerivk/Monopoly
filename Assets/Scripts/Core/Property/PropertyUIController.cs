@@ -38,7 +38,7 @@ public class PropertyUIController : MonoBehaviour
 
         int balanceAfterPurchase = player.Money - property.PurchasePrice;
 
-        propertyUITextChanger.SetUILabels(property.PurchasePrice, property.GetRent(0), property.MortgageValue, player.Money, balanceAfterPurchase);
+        propertyUITextChanger.SetUILabels(property, player.Money, balanceAfterPurchase);
         purchasePanel.SetActive(true);
     }
 

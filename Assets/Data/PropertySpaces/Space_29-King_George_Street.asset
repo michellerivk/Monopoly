@@ -13,7 +13,9 @@ MonoBehaviour:
   m_Name: Space_29-King_George_Street
   m_EditorClassIdentifier: Assembly-CSharp::PropertyDefinitionSO
   spaceType: 1
+  displayName: King George Street
   group: 5
+  cityName: Jerusalem
   propertyColor: {r: 0.97, g: 0.82, b: 0.17, a: 1}
   purchasePrice: 280
   mortgageValue: 140

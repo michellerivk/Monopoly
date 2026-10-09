@@ -7506,6 +7506,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PropertyUITextChanger
   propertyHeadline: {fileID: 780000010}
   propertyHeadlineText: {fileID: 780000014}
+  propertyName: {fileID: 1156610146}
+  propertyGroup: {fileID: 1716979210}
   purchasePrice: {fileID: 189406416}
   propertyRent: {fileID: 1852752401}
   mortgageValue: {fileID: 1579389040}

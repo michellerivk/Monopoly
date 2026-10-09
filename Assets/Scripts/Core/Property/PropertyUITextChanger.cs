@@ -7,6 +7,8 @@ public class PropertyUITextChanger : MonoBehaviour
     [Header("Headline")]
     [SerializeField] private Image propertyHeadline;
     [SerializeField] private TextMeshProUGUI propertyHeadlineText;
+    [SerializeField] private TextMeshProUGUI propertyName;
+    [SerializeField] private TextMeshProUGUI propertyGroup;
 
     public void SetHeadlineColor(Color color)
     {
@@ -25,6 +27,36 @@ public class PropertyUITextChanger : MonoBehaviour
     [Header("Buttons")]
     [SerializeField] private Button buyButton;
     [SerializeField] private Button declineButton;
+
+    public void SetUILabels(PropertyDefinitionSO property, int balance, int balanceAfter)
+    {
+        SetUILabels(property.PurchasePrice, property.GetRent(0),
+                    property.MortgageValue, balance, balanceAfter);
+
+        propertyName.text = property.DisplayName;
+        propertyGroup.text = property.Group switch
+        {
+            PropertyGroup.LightBlue => "Light blue group",
+            PropertyGroup.DarkBlue => "Dark blue group",
+            PropertyGroup.Railroad => "Railroad",
+            PropertyGroup.Utility => "Utility",
+            _ => $"{property.Group} group"
+        };
+
+        if (!string.IsNullOrWhiteSpace(property.CityName))
+        {
+            propertyGroup.text = property.CityName;
+        }
+
+        if (property.RentCalculation == RentCalculation.UtilityDiceMultiplier)
+        {
+            propertyRent.text = $"{property.GetRent(0)}\u00d7 dice total";
+        }
+        else if (property.RentCalculation == RentCalculation.RailroadOwnedCount)
+        {
+            propertyRent.text = $"<size=70%>{property.GetRent(0)}$ \u00d7 railroads owned</size>";
+        }
+    }
 
     public void SetUILabels(int purchase, int rent, 
                 int mortgage, int balance, int balanceAfter)

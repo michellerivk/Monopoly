@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Space_05-Reading_Railroad
   m_EditorClassIdentifier: Assembly-CSharp::PropertyDefinitionSO
   spaceType: 2
+  displayName: Reading Railroad
   group: 8
   propertyColor: {r: 0.20, g: 0.23, b: 0.27, a: 1}
   purchasePrice: 200
@@ -21,5 +22,5 @@ MonoBehaviour:
   rentByDevelopmentLevel:
   - 25
   - 50
+  - 75
   - 100
-  - 200

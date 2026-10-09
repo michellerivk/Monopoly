@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Space_28-Water_Works
   m_EditorClassIdentifier: Assembly-CSharp::PropertyDefinitionSO
   spaceType: 3
+  displayName: Water Works
   group: 9
   propertyColor: {r: 0.35, g: 0.43, b: 0.47, a: 1}
   purchasePrice: 150

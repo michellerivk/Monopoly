@@ -13,7 +13,9 @@ MonoBehaviour:
   m_Name: Space_23-Jabotinsky_Street
   m_EditorClassIdentifier: Assembly-CSharp::PropertyDefinitionSO
   spaceType: 1
+  displayName: Jabotinsky Street
   group: 4
+  cityName: Ramat Gan
   propertyColor: {r: 0.80, g: 0.16, b: 0.18, a: 1}
   purchasePrice: 220
   mortgageValue: 110

@@ -13,7 +13,9 @@ MonoBehaviour:
   m_Name: Space_31-Haatzmaut_Street
   m_EditorClassIdentifier: Assembly-CSharp::PropertyDefinitionSO
   spaceType: 1
+  displayName: Haatzmaut Street
   group: 6
+  cityName: Haifa
   propertyColor: {r: 0.12, g: 0.53, b: 0.30, a: 1}
   purchasePrice: 300
   mortgageValue: 150
