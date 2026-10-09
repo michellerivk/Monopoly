@@ -109,20 +109,20 @@ public sealed class PropertySpaceResolver
             {
                 Debug.Log(
                     $"[Property] {currentPlayer.DisplayName} purchased " +
-                    $"{property.DisplayName} for ${property.PurchasePrice}.");
+                    $"{property.DisplayName} for ${property.PurchasePrice} and now has {currentPlayer.Money}.");
                 PropertyPurchased?.Invoke(currentPlayer, property);
             }
             else if (shouldPurchase)
             {
                 Debug.Log(
                     $"[Property] {currentPlayer.DisplayName} could not purchase " +
-                    $"{property.DisplayName}.");
+                    $"{property.DisplayName} and still has {currentPlayer.Money}.");
             }
             else
             {
                 Debug.Log(
                     $"[Property] {currentPlayer.DisplayName} declined " +
-                    $"{property.DisplayName}.");
+                    $"{property.DisplayName} and still has {currentPlayer.Money}.");
             }
 
             completed.Invoke();

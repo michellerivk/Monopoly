@@ -37,6 +37,14 @@ public sealed class PropertyDefinitionSO : BoardSpaceSO
     public int MortgageValue => mortgageValue;
     public RentCalculation RentCalculation => rentCalculation;
 
+    // rentTier is the index of the rent value you want from the array, starting at 0.
+    // For a regular street property:
+    // 0	Base rent—no houses
+    // 1	Rent with 1 house
+    // 2	Rent with 2 houses
+    // 3	Rent with 3 houses
+    // 4	Rent with 4 houses
+    // 5	Rent with a hotel
     public int GetRent(int rentTier)
     {
         if (rentByDevelopmentLevel == null ||
