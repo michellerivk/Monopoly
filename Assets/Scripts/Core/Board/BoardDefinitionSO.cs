@@ -36,4 +36,19 @@ public sealed class BoardDefinitionSO : ScriptableObject
 
         throw new InvalidOperationException($"The board has no {spaceType} space.");
     }
+    public int CountPropertiesInGroup(PropertyGroup group)
+    {
+        int count = 0;
+
+        foreach (BoardSpaceSO space in spaces)
+        {
+            if (space is PropertyDefinitionSO property &&
+                property.Group == group)
+            {
+                count++;
+            }
+        }
+
+        return count;
+    }
 }

@@ -8,8 +8,23 @@ public class LocalGameSession : MonoBehaviour
 
     public int ActivePlayerIndex { get; private set; }
     public bool IsGameOver { get; private set; }
+    public PlayerState CurrentPlayer { get; private set; }
 
     public event Action<PlayerState> GameEnded;
+    public event Action<PlayerState> TurnStarted;
+
+    public PawnController GetPawnForPlayer(PlayerState player)
+    {
+        foreach (PawnController pawn in pawnControllers)
+        {
+            if (pawn.PlayerState == player)
+            {
+                return pawn;
+            }
+        }
+
+        throw new ArgumentException("The player does not belong to this session.", nameof(player));
+    }
 
     private void Awake()
     {
@@ -88,6 +103,8 @@ public class LocalGameSession : MonoBehaviour
         }
 
         turnController.BeginTurn(pawnControllers[ActivePlayerIndex]);
+        CurrentPlayer = pawnControllers[ActivePlayerIndex].PlayerState;
+        TurnStarted?.Invoke(CurrentPlayer);
     }
 
 

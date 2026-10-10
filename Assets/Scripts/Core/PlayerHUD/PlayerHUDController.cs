@@ -1,0 +1,65 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class PlayerHUDController : MonoBehaviour
+{
+    [SerializeField] private PropertiesWindowView propertiesWindow;
+    [SerializeField] private BoardDefinitionSO boardDefinition;
+    [SerializeField] private LocalGameSession localGameSession;
+    [SerializeField] private BoardSpaceResolver boardSpaceResolver;
+    [SerializeField] private TextMeshProUGUI currentPlayerText;
+    [SerializeField] private TextMeshProUGUI playerNameText;
+    [SerializeField] private TextMeshProUGUI propertiesHeading;
+    [SerializeField] private Image currentPlayerColor;
+    [SerializeField] private Image playerColor;
+
+    private PlayerState displayedPlayer;
+
+    private void OnEnable()
+    {
+        localGameSession.TurnStarted += ShowPlayer;
+        boardSpaceResolver.BoardState.OwnershipChanged += HandleOwnershipChanged;
+
+        // Also refresh if the HUD is enabled after the turn has already started.
+        if (localGameSession.CurrentPlayer != null)
+        {
+            ShowPlayer(localGameSession.CurrentPlayer);
+        }
+    }
+
+    private void OnDisable()
+    {
+        localGameSession.TurnStarted -= ShowPlayer;
+        boardSpaceResolver.BoardState.OwnershipChanged -= HandleOwnershipChanged;
+    }
+
+    private void HandleOwnershipChanged(PropertyDefinitionSO property, PlayerState owner)
+    {
+        // Refresh on removals too, where owner is null.
+        RefreshProperties();
+    }
+
+    public void ShowPlayer(PlayerState player)
+    {
+        displayedPlayer = player;
+        currentPlayerText.text = $"{player.DisplayName}'s turn";
+        playerNameText.text = player.DisplayName;
+        propertiesHeading.text = $"{player.DisplayName}'s properties";
+        Renderer pawnRenderer = localGameSession.GetPawnForPlayer(player)
+            .GetComponentInChildren<Renderer>(true);
+        Color color = pawnRenderer.sharedMaterial.color;
+        color.a = 1f;
+        currentPlayerColor.color = color;
+        playerColor.color = color;
+        RefreshProperties();
+    }
+
+    private void RefreshProperties()
+    {
+        if (displayedPlayer == null)
+            return;
+
+        propertiesWindow.Refresh(displayedPlayer, boardDefinition);
+    }
+}
