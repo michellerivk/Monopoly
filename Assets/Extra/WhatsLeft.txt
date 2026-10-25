@@ -1,0 +1,77 @@
+MONOPOLY - WHAT'S LEFT
+Updated: 2026-10-25
+Based on the current scripts; remaining work still needs playtesting.
+
+1. Finish the local game's feedback (recommended next step)
+- Connect the HUD money display to the displayed player's actual balance.
+- Update money after purchases, rent, taxes, jail payments, and passing GO.
+- Mark owned board spaces with the owner's color so ownership is visible.
+- Add the property hover/click detail card with rent tiers and mortgage value.
+- Show short messages for purchases, rent payments, taxes, and jail events.
+- Disable the Roll Dice button when rolling is not allowed.
+
+2. Make local play easy to start and understand
+- Add a setup screen for 2-4 players, names, and pawn/color choices.
+- Use one shared board and switch the HUD to the active player.
+  Split-screen is optional; it is not required for turn-based local play.
+- Make turn changes clear, especially because buying currently ends the turn immediately.
+- Add a winner screen and restart/return-to-menu controls.
+
+3. Create Chance and Community Chest cards
+- Add card definitions, decks, shuffling, drawing, and a card popup.
+- Implement money effects, movement, jail, and Get Out of Jail Free cards.
+- Use Community Chest mainly for money events and Chance mainly for movement,
+  while allowing other effects where appropriate.
+- Resolve the destination space after card movement and handle passing GO correctly.
+- Resume the turn only after the card effect is finished.
+
+4. Complete the chosen game rules
+- Add extra rolls for doubles and jail after three consecutive doubles.
+- Add jail choices: pay to leave, attempt doubles, or use a jail card.
+- Give each tax space its own amount instead of charging 200 everywhere.
+- Decide whether declined/unaffordable properties go to auction; implement if wanted.
+- Add the chosen full-city ownership rent bonus.
+- Keep the agreed railroad rule: 25 x railroads owned (25/50/75/100).
+- Document any other house rules so the UI and calculations stay consistent.
+
+5. Add property management and proper debt handling
+- Buying/selling houses and hotels, building restrictions, and updated rent.
+- Mortgaging/unmortgaging properties and suspending rent on mortgaged properties.
+- Allow selling buildings or mortgaging before declaring bankruptcy.
+- Settle remaining money and properties when a player goes bankrupt.
+  Currently bankruptcy only marks the player out; ownership is not settled.
+- Add property/money trades between players if included in the intended game.
+
+6. Test a complete local match
+- Check buying, declining, insufficient funds, own-property landings, and rent transfers.
+- Check railroad/utility rent, passing GO, taxes, jail, and card movement.
+- Check HUD balances, city counts, ownership markers, and long property lists.
+- Check repeated clicks, closing panels, bankruptcy, and game completion.
+- Add focused automated tests for money, ownership, rent, and turn rules.
+
+7. Add online multiplayer after the local rules are stable
+- Implement NetworkGameSession (currently a placeholder).
+- Add hosting/joining, a lobby, player identity, and ready/start controls.
+- Let the host/server validate rolls, purchases, money, ownership, and turn actions.
+- Synchronize game state and handle disconnects/reconnection.
+- Keep the online HUD focused on your own money/properties, with a separate turn label.
+- Only allow the player making a decision to use its controls.
+- Test with multiple clients, including delayed messages and disconnects.
+
+8. Polish and optional extras
+- Sound, clearer animations, tooltips, and different screen-size support.
+- Save/load local matches if wanted.
+- Optional lucky number per player, similar to The Game of Life.
+
+
+
+
+
+
+Already in place
+- Local turn rotation, dice animation, pawn movement, and passing GO rewards.
+- Property buying/declining, ownership tracking, and basic rent payments.
+- Purchase panel with property details, city labels, and property colors.
+- Properties window grouped by city, refreshed for the active local player.
+- HUD player names and pawn-color indicators.
+- Basic jail handling, bankruptcy flags, and last-player-standing detection.
