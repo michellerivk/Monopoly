@@ -26,6 +26,7 @@ public class TurnController : MonoBehaviour
 
     public TurnPhase Phase { get; private set; }
     public event Action<PawnController, DiceRoll, BoardSpaceSO> TurnCompleted;
+    public event Action<TurnPhase> OnPhaseChanged;
 
     private void Awake()
     {
@@ -97,6 +98,8 @@ public class TurnController : MonoBehaviour
         activePawn.MovementEnded += HandleMovementFinished;
 
         Phase = TurnPhase.WaitingForRoll;
+        OnPhaseChanged?.Invoke(Phase);
+
         dicePairView.ShowWaitingForRoll();
     }
 
@@ -109,6 +112,7 @@ public class TurnController : MonoBehaviour
         }
 
         Phase = TurnPhase.RollingDice;
+        OnPhaseChanged?.Invoke(Phase);
 
         currentRoll = diceController.RollDice();
         dicePairView.PlayRoll(currentRoll);
@@ -144,6 +148,8 @@ public class TurnController : MonoBehaviour
         if (state.JailTurnCount < MaximumJailTurns)
         {
             Phase = TurnPhase.ResolvingSpace;
+            OnPhaseChanged?.Invoke(Phase);
+
             CompleteTurn(boardView.GetSpaceDefinitionAt(activePawn.CurrentSpaceIndex));
             return;
         }
@@ -152,6 +158,8 @@ public class TurnController : MonoBehaviour
         {
             state.DeclareBankrupt();
             Phase = TurnPhase.ResolvingSpace;
+            OnPhaseChanged?.Invoke(Phase);
+
             CompleteTurn(boardView.GetSpaceDefinitionAt(activePawn.CurrentSpaceIndex));
             return;
         }
@@ -163,6 +171,8 @@ public class TurnController : MonoBehaviour
     private void BeginPawnMovement(int spacesToMove)
     {
         Phase = TurnPhase.MovingPawn;
+        OnPhaseChanged?.Invoke(Phase);
+
         activePawn.MoveSpaces(spacesToMove);
     }
 
@@ -174,6 +184,7 @@ public class TurnController : MonoBehaviour
         }
 
         Phase = TurnPhase.ResolvingSpace;
+        OnPhaseChanged?.Invoke(Phase);
 
         BoardSpaceSO landedSpace = 
             boardView.GetSpaceDefinitionAt(activePawn.CurrentSpaceIndex);
@@ -197,6 +208,7 @@ public class TurnController : MonoBehaviour
         activePawn.MovementEnded -= HandleMovementFinished;
         activePawn = null;
         Phase = TurnPhase.Idle;
+        OnPhaseChanged?.Invoke(Phase);
 
         TurnCompleted?.Invoke(completedPawn, currentRoll, landedSpace);
     }

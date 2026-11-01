@@ -10,6 +10,7 @@ public class PlayerHUDController : MonoBehaviour
     [SerializeField] private BoardSpaceResolver boardSpaceResolver;
     [SerializeField] private TextMeshProUGUI currentPlayerText;
     [SerializeField] private TextMeshProUGUI playerNameText;
+    [SerializeField] private TextMeshProUGUI playerMoney;
     [SerializeField] private TextMeshProUGUI propertiesHeading;
     [SerializeField] private Image currentPlayerColor;
     [SerializeField] private Image playerColor;
@@ -43,6 +44,7 @@ public class PlayerHUDController : MonoBehaviour
     public void ShowPlayer(PlayerState player)
     {
         displayedPlayer = player;
+        playerMoney.text = player.Money.ToString();
         currentPlayerText.text = $"{player.DisplayName}'s turn";
         playerNameText.text = player.DisplayName;
         propertiesHeading.text = $"{player.DisplayName}'s properties";

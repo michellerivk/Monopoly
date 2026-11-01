@@ -17,6 +17,8 @@ public sealed class PlayerState
     public bool IsBankrupt { get; private set; }
     public IReadOnlyList<PropertyDefinitionSO> OwnedProperties => ownedPropertiesView;
 
+    public event Action OnMoneyChanged;
+
     public PlayerState(int playerId, string displayName, int startingMoney, int startingSpaceIndex = 0)
     {
         if (playerId < 0)
@@ -57,6 +59,8 @@ public sealed class PlayerState
         }
 
         Money = checked(Money + amount);
+
+        OnMoneyChanged?.Invoke();
     }
 
     public bool TrySpendMoney(int amount)
@@ -72,6 +76,8 @@ public sealed class PlayerState
         }
 
         Money -= amount;
+
+        OnMoneyChanged?.Invoke();
         return true;
     }
 
