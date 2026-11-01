@@ -8264,6 +8264,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1070257171}
   - component: {fileID: 1070257172}
+  - component: {fileID: 1070257173}
   m_Layer: 0
   m_Name: Board
   m_TagString: Untagged
@@ -8343,6 +8344,21 @@ MonoBehaviour:
   - {fileID: 1295199671}
   - {fileID: 622665807}
   - {fileID: 1701620108}
+--- !u!114 &1070257173
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1070257170}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4000000000000000000000000000002, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BoardOwnershipPresenter
+  boardView: {fileID: 1070257172}
+  boardSpaceResolver: {fileID: 87160992}
+  localGameSession: {fileID: 87160993}
 --- !u!1001 &1148703700
 PrefabInstance:
   m_ObjectHideFlags: 0

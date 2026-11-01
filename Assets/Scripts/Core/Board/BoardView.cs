@@ -79,6 +79,26 @@ public sealed class BoardView : MonoBehaviour
         return boardDefinition.GetSpaceAt(index);
     }
 
+    public BoardSpaceView GetSpaceView(PropertyDefinitionSO property)
+    {
+        if (property == null)
+        {
+            throw new ArgumentNullException(nameof(property));
+        }
+
+        EnsureInitialized();
+        foreach (BoardSpaceView spaceView in spaceViews)
+        {
+            if (spaceView.Definition == property)
+            {
+                return spaceView;
+            }
+        }
+
+        throw new ArgumentException(
+            $"{property.name} is not part of this board.", nameof(property));
+    }
+
     [ContextMenu("Collect Space Views In Hierarchy Order")]
     private void CollectSpaceViewsInHierarchyOrder()
     {
