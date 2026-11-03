@@ -1163,7 +1163,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c49b4cc203aa6414fae5c798d1d0e7d6, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.PhysicsRaycaster
   m_EventMask:
     serializedVersion: 2
@@ -1711,52 +1711,6 @@ MonoBehaviour:
   propertiesHeading: {fileID: 790100030}
   currentPlayerColor: {fileID: 790100006}
   playerColor: {fileID: 790100018}
---- !u!114 &675689677
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 675689673}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c5000000000000000000000000000005, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::PropertyDetailsController
-  canvasRoot: {fileID: 314393462}
-  boardSpaceResolver: {fileID: 87160992}
-  localGameSession: {fileID: 87160993}
-  interactionSourceBehaviour: {fileID: 675689679}
---- !u!114 &675689678
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 675689673}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c5000000000000000000000000000007, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::GameMessageController
-  canvasRoot: {fileID: 314393462}
-  boardSpaceResolver: {fileID: 87160992}
-  turnController: {fileID: 87160991}
-  localGameSession: {fileID: 87160993}
-  displaySeconds: 2.35
-  fadeSeconds: 0.35
---- !u!114 &675689679
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 675689673}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d5000000000000000000000000000001, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::BoardSpaceInteractionRouter
 --- !u!114 &675689676
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1774,6 +1728,52 @@ MonoBehaviour:
   propertyPanel: {fileID: 790100024}
   content: {fileID: 790100060}
   propertyCountText: {fileID: 790100047}
+--- !u!114 &675689677
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 675689673}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c5000000000000000000000000000005, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PropertyDetailsController
+  canvasRoot: {fileID: 314393462}
+  boardSpaceResolver: {fileID: 87160992}
+  localGameSession: {fileID: 87160993}
+  interactionSourceBehaviour: {fileID: 675689679}
+--- !u!114 &675689678
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 675689673}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c5000000000000000000000000000007, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameMessageController
+  canvasRoot: {fileID: 314393462}
+  boardSpaceResolver: {fileID: 87160992}
+  turnController: {fileID: 87160991}
+  localGameSession: {fileID: 87160993}
+  displaySeconds: 2.35
+  fadeSeconds: 0.35
+--- !u!114 &675689679
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 675689673}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5000000000000000000000000000001, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BoardSpaceInteractionRouter
 --- !u!1001 &691353871
 PrefabInstance:
   m_ObjectHideFlags: 0
