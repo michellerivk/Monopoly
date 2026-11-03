@@ -24,7 +24,6 @@ public enum RentCalculation
 [CreateAssetMenu(fileName = "Property", menuName = "Board/Board Space/Property")]
 public sealed class PropertyDefinitionSO : BoardSpaceSO
 {
-    [SerializeField] private string displayName;
     [SerializeField] private string cityName;
     [SerializeField] private PropertyGroup group;
     [SerializeField] private Color propertyColor = Color.white;
@@ -33,13 +32,13 @@ public sealed class PropertyDefinitionSO : BoardSpaceSO
     [SerializeField] private RentCalculation rentCalculation;
     [SerializeField] private int[] rentByDevelopmentLevel = new int[6];
 
-    public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? name : displayName;
     public string CityName => cityName;
     public PropertyGroup Group => group;
     public Color PropertyColor => propertyColor;
     public int PurchasePrice => purchasePrice;
     public int MortgageValue => mortgageValue;
     public RentCalculation RentCalculation => rentCalculation;
+    public int RentTierCount => rentByDevelopmentLevel?.Length ?? 0;
 
     // rentTier is the index of the rent value you want from the array, starting at 0.
     // For a regular street property:

@@ -5,6 +5,8 @@ using UnityEngine;
 public sealed class BoardView : MonoBehaviour
 {
     [SerializeField] private BoardDefinitionSO boardDefinition;
+    [Tooltip("Component that receives tile hover/click interactions.")]
+    [SerializeField] private MonoBehaviour interactionSinkBehaviour;
 
     [Tooltip("Physical spaces in movement order, starting with GO at index 0.")]
     [SerializeField] private List<BoardSpaceView> spaceViews = new();
@@ -38,6 +40,13 @@ public sealed class BoardView : MonoBehaviour
                 $"{boardDefinition.SpaceCount} spaces.");
         }
 
+        IBoardSpaceInteractionSink interactionSink = interactionSinkBehaviour as IBoardSpaceInteractionSink;
+        if (interactionSinkBehaviour != null && interactionSink == null)
+        {
+            throw new InvalidOperationException(
+                $"{interactionSinkBehaviour.name} does not accept board-space interactions.");
+        }
+
         for (int index = 0; index < spaceViews.Count; index++)
         {
             BoardSpaceView spaceView = spaceViews[index];
@@ -52,7 +61,7 @@ public sealed class BoardView : MonoBehaviour
                 throw new InvalidOperationException($"The board definition has no space at index {index}.");
             }
 
-            spaceView.Initialize(index, spaceDefinition);
+            spaceView.Initialize(index, spaceDefinition, interactionSink);
         }
 
         isInitialized = true;

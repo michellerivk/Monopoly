@@ -7,12 +7,17 @@ public sealed class BoardSpaceView : MonoBehaviour
     [SerializeField] private Transform pawnAnchor;
 
     private BoardSpaceVisualView visualView;
+    private BoardSpaceLabelView labelView;
+    private BoardSpacePointerView pointerView;
 
     public int BoardIndex { get; private set; } = -1;
     public BoardSpaceSO Definition { get; private set; }
     public Transform PawnAnchor => pawnAnchor != null ? pawnAnchor : transform;
 
-    public void Initialize(int boardIndex, BoardSpaceSO definition)
+    public void Initialize(
+        int boardIndex,
+        BoardSpaceSO definition,
+        IBoardSpaceInteractionSink interactionSink = null)
     {
         if (boardIndex < 0)
         {
@@ -27,6 +32,12 @@ public sealed class BoardSpaceView : MonoBehaviour
 
         visualView ??= GetComponentInChildren<BoardSpaceVisualView>(true);
         visualView?.Initialize(definition);
+
+        labelView ??= GetComponentInChildren<BoardSpaceLabelView>(true);
+        labelView?.Initialize(definition);
+
+        pointerView ??= GetComponent<BoardSpacePointerView>();
+        pointerView?.Initialize(definition, interactionSink);
     }
 
     public void SetOwnerColor(Color color)

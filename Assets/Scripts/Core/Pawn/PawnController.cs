@@ -14,6 +14,7 @@ public class PawnController : MonoBehaviour
     public bool IsMoving { get; private set; }
 
     public event Action MovementEnded;
+    public event Action<PlayerState, int> PassedGo;
 
     private void Awake()
     {
@@ -101,6 +102,7 @@ public class PawnController : MonoBehaviour
             if (nextSpaceIndex == 0)
             {
                 PlayerState.AddMoney(passGoReward);
+                PassedGo?.Invoke(PlayerState, passGoReward);
             }
         }
 

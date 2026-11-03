@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Space_01-Hatmarim_Boulevard
   m_EditorClassIdentifier: Assembly-CSharp::PropertyDefinitionSO
   spaceType: 1
-  displayName: Hatmarim Boulavard
+  displayName: Hatmarim Boulevard
   group: 0
   cityName: Eilat
   propertyColor: {r: 0.43, g: 0.28, b: 0.18, a: 1}

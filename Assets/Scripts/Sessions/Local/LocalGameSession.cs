@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class LocalGameSession : MonoBehaviour
@@ -9,6 +10,7 @@ public class LocalGameSession : MonoBehaviour
     public int ActivePlayerIndex { get; private set; }
     public bool IsGameOver { get; private set; }
     public PlayerState CurrentPlayer { get; private set; }
+    public IReadOnlyList<PawnController> PawnControllers => pawnControllers;
 
     public event Action<PlayerState> GameEnded;
     public event Action<PlayerState> TurnStarted;

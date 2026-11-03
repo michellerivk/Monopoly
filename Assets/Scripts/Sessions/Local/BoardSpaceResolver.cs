@@ -5,6 +5,8 @@ public class BoardSpaceResolver : MonoBehaviour
 {
     public event Action<PawnController, BoardSpaceType> PickedUpCard;
     public event Action<BoardSpaceSO> HandleBoardSpaceResolved;
+    public event Action<PlayerState, int, bool> TaxResolved;
+    public event Action<PlayerState> SentToJail;
 
     public event Action<PlayerState, PropertyDefinitionSO, Action<bool>> PurchaseOffered
     {
@@ -96,10 +98,14 @@ public class BoardSpaceResolver : MonoBehaviour
                 break;
 
             case BoardSpaceType.Tax:
-                if (!state.TrySpendMoney(200))
+                const int taxAmount = 200;
+                bool taxPaid = state.TrySpendMoney(taxAmount);
+                if (!taxPaid)
                 {
                     state.DeclareBankrupt();
                 }
+
+                TaxResolved?.Invoke(state, taxAmount, taxPaid);
 
                 AnnounceBoardResolved();
                 break;
@@ -108,6 +114,7 @@ public class BoardSpaceResolver : MonoBehaviour
                 pawnController.MoveDirectlyToSpace(BoardSpaceType.Jail, () =>
                 {
                     state.EnterJail();
+                    SentToJail?.Invoke(state);
                     AnnounceBoardResolved();
                 });
                 break;

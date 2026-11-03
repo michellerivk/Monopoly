@@ -27,6 +27,9 @@ public class TurnController : MonoBehaviour
     public TurnPhase Phase { get; private set; }
     public event Action<PawnController, DiceRoll, BoardSpaceSO> TurnCompleted;
     public event Action<TurnPhase> OnPhaseChanged;
+    public event Action<PlayerState> LeftJailByDoubles;
+    public event Action<PlayerState, int> JailRollFailed;
+    public event Action<PlayerState, int, bool> JailFineResolved;
 
     private void Awake()
     {
@@ -140,6 +143,7 @@ public class TurnController : MonoBehaviour
         if (roll.DieA == roll.DieB)
         {
             state.LeaveJail();
+            LeftJailByDoubles?.Invoke(state);
             BeginPawnMovement(roll.Total);
             return;
         }
@@ -147,6 +151,7 @@ public class TurnController : MonoBehaviour
         state.RecordJailTurn();
         if (state.JailTurnCount < MaximumJailTurns)
         {
+            JailRollFailed?.Invoke(state, MaximumJailTurns - state.JailTurnCount);
             Phase = TurnPhase.ResolvingSpace;
             OnPhaseChanged?.Invoke(Phase);
 
@@ -157,6 +162,7 @@ public class TurnController : MonoBehaviour
         if (!state.TrySpendMoney(JailFine))
         {
             state.DeclareBankrupt();
+            JailFineResolved?.Invoke(state, JailFine, false);
             Phase = TurnPhase.ResolvingSpace;
             OnPhaseChanged?.Invoke(Phase);
 
@@ -165,6 +171,7 @@ public class TurnController : MonoBehaviour
         }
 
         state.LeaveJail();
+        JailFineResolved?.Invoke(state, JailFine, true);
         BeginPawnMovement(roll.Total);
     }
 
