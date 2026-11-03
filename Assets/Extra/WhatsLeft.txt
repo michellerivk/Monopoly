@@ -1,77 +1,277 @@
 MONOPOLY - WHAT'S LEFT
-Updated: 2026-10-25
-Based on the current scripts; remaining work still needs playtesting.
+Updated: 2026-11-03
 
-1. Finish the local game's feedback (recommended next step)
-- Connect the HUD money display to the displayed player's actual balance.
-- Update money after purchases, rent, taxes, jail payments, and passing GO.
-- Mark owned board spaces with the owner's color so ownership is visible.
-- Add the property hover/click detail card with rent tiers and mortgage value.
-- Show short messages for purchases, rent payments, taxes, and jail events.
-- Disable the Roll Dice button when rolling is not allowed.
-
-2. Make local play easy to start and understand
-- Add a setup screen for 2-4 players, names, and pawn/color choices.
-- Use one shared board and switch the HUD to the active player.
-  Split-screen is optional; it is not required for turn-based local play.
-- Make turn changes clear, especially because buying currently ends the turn immediately.
-- Add a winner screen and restart/return-to-menu controls.
-
-3. Create Chance and Community Chest cards
-- Add card definitions, decks, shuffling, drawing, and a card popup.
-- Implement money effects, movement, jail, and Get Out of Jail Free cards.
-- Use Community Chest mainly for money events and Chance mainly for movement,
-  while allowing other effects where appropriate.
-- Resolve the destination space after card movement and handle passing GO correctly.
-- Resume the turn only after the card effect is finished.
-
-4. Complete the chosen game rules
-- Add extra rolls for doubles and jail after three consecutive doubles.
-- Add jail choices: pay to leave, attempt doubles, or use a jail card.
-- Give each tax space its own amount instead of charging 200 everywhere.
-- Decide whether declined/unaffordable properties go to auction; implement if wanted.
-- Add the chosen full-city ownership rent bonus.
-- Keep the agreed railroad rule: 25 x railroads owned (25/50/75/100).
-- Document any other house rules so the UI and calculations stay consistent.
-
-5. Add property management and proper debt handling
-- Buying/selling houses and hotels, building restrictions, and updated rent.
-- Mortgaging/unmortgaging properties and suspending rent on mortgaged properties.
-- Allow selling buildings or mortgaging before declaring bankruptcy.
-- Settle remaining money and properties when a player goes bankrupt.
-  Currently bankruptcy only marks the player out; ownership is not settled.
-- Add property/money trades between players if included in the intended game.
-
-6. Test a complete local match
-- Check buying, declining, insufficient funds, own-property landings, and rent transfers.
-- Check railroad/utility rent, passing GO, taxes, jail, and card movement.
-- Check HUD balances, city counts, ownership markers, and long property lists.
-- Check repeated clicks, closing panels, bankruptcy, and game completion.
-- Add focused automated tests for money, ownership, rent, and turn rules.
-
-7. Add online multiplayer after the local rules are stable
-- Implement NetworkGameSession (currently a placeholder).
-- Add hosting/joining, a lobby, player identity, and ready/start controls.
-- Let the host/server validate rolls, purchases, money, ownership, and turn actions.
-- Synchronize game state and handle disconnects/reconnection.
-- Keep the online HUD focused on your own money/properties, with a separate turn label.
-- Only allow the player making a decision to use its controls.
-- Test with multiple clients, including delayed messages and disconnects.
-
-8. Polish and optional extras
-- Sound, clearer animations, tooltips, and different screen-size support.
-- Save/load local matches if wanted.
-- Optional lucky number per player, similar to The Game of Life.
+Status key
+[ ] Not implemented
+[~] Partly implemented or created visually, but still needs wiring/testing
+[x] Implemented in the project; verify during a complete match
 
 
+NEXT MILESTONE: A COMPLETE LOCAL MATCH FROM MENU TO WINNER
+
+P0 - CONNECT THE FRONTEND AND PLAYER SETUP
+
+[~] Main menu presentation exists.
+    Existing: Assets/Scenes/MainMenu.unity and Main Menu Screen.prefab.
+    Still needed:
+    - Add a MainMenuView that only exposes button events.
+    - Add a MainMenuController that handles navigation.
+    - Play Local must hide Main Menu Screen and show Player Setup Screen.
+    - Add Back buttons where needed so every menu screen can return safely.
+    - How To Play and Settings must open real panels, or be disabled until those
+      panels exist.
+    - Quit Game must call Application.Quit in a build and behave safely in Editor.
+    - Play Online should open an online lobby later; until networking exists, show a
+      clear "Coming Soon" message or disable the button.
+
+[~] Local player setup presentation exists.
+    Existing: Player Setup Screen.prefab with 2-4 player rows and a Start Game button.
+    Still needed:
+    - Replace each visual name placeholder with a TMP_InputField.
+    - Make the 2/3/4 buttons activate exactly that number of player rows.
+    - Make every player choose a pawn/color.
+    - Prevent two players from selecting the same pawn/color.
+    - Validate names: trim whitespace, provide a default name, and prevent an empty
+      setup from starting.
+    - Add a PlayerSetupView that exposes the UI values/events only.
+    - Add a PlayerSetupController that performs validation and creates setup data.
+    - Keep every interface and concrete class in its own .cs file.
+
+[ ] Pass setup data from MainMenu to Gameplay.
+    - Add immutable PlayerSetupData: player name, pawn/color selection, and player ID.
+    - Add GameSetupData: selected players, mode (local/online), and starting money.
+    - Add one scene-transition/session service that survives the scene load.
+    - The Start Game button must store GameSetupData and load Gameplay.unity.
+    - Gameplay must reject missing/invalid setup data or provide a safe debug default.
+
+[ ] Create Gameplay players from the selected setup.
+    Current state: LocalGameSession always uses the four pawn controllers assigned in
+    Gameplay.unity, and PlayerRuntime gets its values from scene/prefab defaults.
+    - Enable or instantiate only the selected 2-4 pawns.
+    - Apply the chosen display names and pawn colors/models.
+    - Initialize PlayerRuntime/PlayerState from GameSetupData instead of fixed values.
+    - Populate LocalGameSession's player list before the first turn begins.
+    - Place all active pawns on GO without overlapping badly.
+    - Ensure restarting a match creates fresh PlayerState and BoardState instances.
 
 
+P0 - FIX THE REMAINING LOCAL HUD/TURN ISSUES
+
+[~] Make the HUD money value update immediately.
+    File: Assets/Scripts/Core/PlayerHUD/PlayerHUDController.cs
+    Current state: money is refreshed when ShowPlayer runs at the start of a turn, but
+    the HUD does not subscribe to PlayerState.OnMoneyChanged.
+    - Unsubscribe from the previously displayed player's OnMoneyChanged event.
+    - Subscribe to the newly displayed player's OnMoneyChanged event.
+    - Refresh the money label after purchases, rent, tax, jail fees, and passing GO.
+    - Unsubscribe in OnDisable/OnDestroy to avoid stale callbacks.
+    Acceptance: the visible balance changes during the same turn, without waiting for
+    the next player.
+
+[~] Make Roll Dice button state reliable.
+    File: Assets/Scripts/UI/RollDiceButtonController.cs
+    - Add OnDisable and unsubscribe from TurnController.OnPhaseChanged.
+    - Set the initial interactable state immediately when the component is enabled.
+    - Validate missing Button/TurnController references with a useful error.
+    - Confirm it is enabled only during TurnPhase.WaitingForRoll.
+    Acceptance: repeated enable/disable does not create duplicate subscriptions and the
+    button can never roll while dice, movement, or space resolution is active.
+
+[~] Make turn changes unmistakable.
+    - Show a short "Player Name's turn" transition/message before enabling Roll Dice.
+    - Keep the purchase/rent message visible long enough to understand why the turn
+      changed, because resolving a purchase currently completes the turn immediately.
+    - Disable purchase controls after the first Buy/Decline response.
+    - Add a message for bankruptcy caused by unpaid rent, tax, or jail fees.
+
+[x] Gameplay messages are implemented for purchases, paid rent, taxes, jail events,
+    and passing GO through GameMessageController. Verify their order and readability.
+
+[x] Property hover/click details are implemented through PropertyDetailsController.
+    Verify hover, pin-on-click, close, ownership refresh, and every rent format.
+
+[x] Board ownership colors are implemented through BoardOwnershipPresenter and the
+    Owner Marker in Tile Visual Layout. Verify all four pawn colors in play mode.
+
+[x] Tile names/default symbols, property group stripes, owner-marker locations, and
+    house/hotel anchors are present. Custom tileIcon sprites are still optional.
 
 
-Already in place
-- Local turn rotation, dice animation, pawn movement, and passing GO rewards.
-- Property buying/declining, ownership tracking, and basic rent payments.
-- Purchase panel with property details, city labels, and property colors.
-- Properties window grouped by city, refreshed for the active local player.
-- HUD player names and pawn-color indicators.
-- Basic jail handling, bankruptcy flags, and last-player-standing detection.
+P0 - CONNECT THE GAME FINISHED FLOW
+
+[~] Game Finished Screen presentation exists as a standalone prefab.
+    Existing: Assets/Prefabs/UI/Game Finished Screen.prefab.
+    - Add it under the Gameplay HUD Canvas and keep it inactive initially.
+    - Add a GameFinishedView for setting labels/colors and exposing button events.
+    - Add a GameFinishedPresenter that converts winner/game data into display data.
+    - Add a GameFinishedController that subscribes to LocalGameSession.GameEnded.
+    - Show winner name, pawn color, final money, properties, railroads/utilities, and
+      building totals.
+    - Disable dice, purchase input, and board interaction while results are visible.
+    - Play Again must reset/reload a fresh local match using the same setup.
+    - Main Menu must clear the old session data and load MainMenu.unity.
+
+[ ] Track the result statistics displayed by the finished screen.
+    - Money and owned properties already exist on PlayerState.
+    - Add per-player statistics for rent collected and any other displayed totals.
+    - Houses/hotels can only be reported after the development system exists.
+    - Do not calculate results by searching UI text; read gameplay state directly.
+
+[~] Winner detection exists in LocalGameSession when one solvent player remains.
+    Verify two-, three-, and four-player endings and ensure GameEnded fires once only.
+
+
+P1 - COMPLETE CHANCE AND COMMUNITY CHEST
+
+[~] BoardSpaceResolver can pause on a card space and later complete it, but there are
+    no decks, cards, effects, or popup yet.
+    - Add CardDefinitionSO with title, description, deck type, and effect data.
+    - Add separate Chance and Community Chest deck assets.
+    - Add a deck service that shuffles, draws, discards, and reshuffles deterministically.
+    - Add a card popup view/controller with a Continue button.
+    - Implement money gain/loss and payments to/from other players.
+    - Implement movement to a space, movement by N spaces, nearest railroad/utility,
+      Go, and Go To Jail.
+    - Implement Get Out of Jail Free ownership and returning the card to its deck.
+    - Resolve the destination board space after movement when appropriate.
+    - Award GO money only when the card's movement rules say the player passes GO.
+    - Call CompleteCardResolution only after the full effect and popup finish.
+
+
+P1 - COMPLETE THE AGREED GAME RULES
+
+[~] Jail rules are only partially implemented.
+    Current behavior: roll for doubles; after three failures, automatically pay $50 or
+    become bankrupt.
+    - Add a jail-choice panel before rolling: Pay $50, Roll for Doubles, or Use Card.
+    - Disable choices the player cannot afford/use.
+    - Consume a Get Out of Jail Free card correctly.
+    - Decide whether paying/leaving jail is followed by a normal roll, then implement
+      that rule consistently.
+
+[ ] Give tax spaces their own configured amounts.
+    Current state: BoardSpaceResolver charges a hard-coded $200 for every tax space.
+    - Add a TaxSpaceDefinitionSO or taxAmount field in the appropriate data model.
+    - Configure Income Tax and Luxury Tax separately.
+    - Display the configured amount on the tile and in gameplay messages.
+
+[ ] Complete rent rules.
+    - Add the agreed full-color-group/base-rent bonus for undeveloped streets.
+    - Keep railroad rent at 25 x railroads owned (25/50/75/100).
+    - Keep utility rent based on dice total and utility count.
+    - Add tests for every group/count/tier.
+
+[ ] Decide and document the auction rule.
+    - If auctions are included, start one after a declined or unaffordable property.
+    - If auctions are excluded, state that explicitly in the in-game rules.
+
+
+P1 - PROPERTY DEVELOPMENT, MORTGAGES, AND DEBT
+
+[ ] Add runtime state per property.
+    Suggested state: owner, development level (0-4 houses/hotel), mortgage state.
+    BoardState currently tracks only PropertyDefinitionSO -> PlayerState ownership.
+
+[ ] Add buying/selling houses and hotels.
+    - Require full color-group ownership.
+    - Enforce even building/selling across the group.
+    - Enforce house/hotel supply if using the official limit.
+    - Charge/refund the configured building price.
+    - Use the correct rent tier instead of always GetRent(0).
+    - Spawn the existing House/Hotel prefabs at BoardSpaceVisualView anchors.
+    - Add property-management UI with enabled/disabled reasons.
+
+[ ] Add mortgages.
+    - Mortgage/unmortgage actions and repayment cost.
+    - No rent while a property is mortgaged.
+    - Do not allow mortgaging a color group that still has buildings.
+    - Display mortgage state on the board, property list, and detail card.
+
+[ ] Replace immediate bankruptcy with a debt-resolution flow.
+    Current state: failed rent/tax/jail payment immediately calls DeclareBankrupt.
+    - Record the creditor and amount owed.
+    - Allow selling buildings and mortgaging before bankruptcy.
+    - On bankruptcy to a player, transfer remaining money/properties correctly.
+    - On bankruptcy to the bank, return or auction properties according to chosen rules.
+    - Remove/disable the bankrupt pawn and controls.
+    - Emit one bankruptcy event for messages and winner detection.
+
+[ ] Optional: player-to-player trading.
+    Decide whether the intended game includes money/property trades before implementing.
+
+
+P2 - ARCHITECTURE CLEANUP AND TESTING
+
+[ ] Resolve the unused session abstraction.
+    IGameSession exists, but LocalGameSession and NetworkGameSession do not implement it.
+    - Redesign IGameSession around the operations/events actually shared by local and
+      online games, then implement it, or remove it until a real abstraction exists.
+    - UI controllers should depend on narrow interfaces rather than concrete sessions
+      where practical.
+    - Keep every interface in its own script file, following the project's convention.
+
+[ ] Add EditMode tests.
+    - PlayerState money, jail cards, jail turns, and bankruptcy transitions.
+    - BoardState ownership/removal/group counts.
+    - Property purchase and rent for street/railroad/utility cases.
+    - Doubles, jail, tax, card effects, development, mortgage, and debt rules as added.
+
+[ ] Add PlayMode tests.
+    - Main Menu -> Local Setup -> Gameplay scene flow.
+    - A complete two-player match ending at Game Finished Screen.
+    - Roll button phases, purchase decision single-use behavior, and HUD money refresh.
+    - Property hover/click, message queue ordering, and ownership markers.
+
+[ ] Manual resolution/input checks.
+    - 16:9 at 1920x1080 and a smaller Game view.
+    - Different aspect ratios and text lengths.
+    - Mouse plus keyboard/gamepad navigation if supported.
+    - Long player names, long property lists, repeated clicks, and reopening panels.
+
+
+P3 - ONLINE MULTIPLAYER (AFTER LOCAL PLAY IS STABLE)
+
+[ ] Replace the empty NetworkGameSession placeholder.
+    - Choose the networking stack and define server/host authority.
+    - Host/create room, join by code, leave, ready state, and host start.
+    - Add a real Online Lobby panel in MainMenu.
+    - Synchronize player identity, selected pawn/color, turn, dice result, position,
+      money, property state, jail state, and game-over state.
+    - Only the deciding player may use roll/purchase/jail/property controls.
+    - Validate rolls, purchases, transfers, and turn actions on the authority.
+    - Handle disconnect, reconnect, host loss, and returning to menu.
+    - Test with multiple clients and delayed/out-of-order messages.
+
+
+P3 - POLISH / OPTIONAL
+
+[ ] Create actual How To Play and Settings screens.
+[ ] Sound effects/music, volume settings, and clearer transition animations.
+[ ] Save/load local matches if desired.
+[ ] Accessibility: scalable text, contrast, reduced motion, and keyboard navigation.
+[ ] Optional lucky number/start-player selection visual.
+
+
+ALREADY IN PLACE
+
+[x] MainMenu and Gameplay scenes are in build order.
+[x] Main Menu, Player Setup, and Game Finished visual prefabs exist.
+[x] One shared board with 40 configured spaces.
+[x] Local turn rotation, dice animation, pawn movement, and passing GO rewards.
+[x] Property buying/declining, ownership state, and basic rent transfers.
+[x] Purchase popup, property details card, property list, and board tile labels.
+[x] Property group stripes, owner markers, and house/hotel visual assets/anchors.
+[x] Short gameplay-message queue for the implemented transaction/jail events.
+[x] Basic jail-roll handling, bankruptcy flags, and last-player-standing detection.
+[x] Doubles.
+
+
+Recommended immediate implementation order
+1. MainMenuController + PlayerSetupController + GameSetupData handoff.
+2. Create selected Gameplay players from GameSetupData.
+3. Fix HUD money subscription and RollDiceButtonController lifecycle.
+4. Connect Game Finished Screen to LocalGameSession.GameEnded.
+5. Playtest one complete two-player local match.
+6. Implement cards and the remaining core rules.
+7. Add development/mortgage/debt handling.
+8. Start online multiplayer only after the local match is reliable.

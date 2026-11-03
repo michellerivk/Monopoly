@@ -111,12 +111,7 @@ public class BoardSpaceResolver : MonoBehaviour
                 break;
 
             case BoardSpaceType.GoToJail:
-                pawnController.MoveDirectlyToSpace(BoardSpaceType.Jail, () =>
-                {
-                    state.EnterJail();
-                    SentToJail?.Invoke(state);
-                    AnnounceBoardResolved();
-                });
+                SendToJail(pawnController, AnnounceBoardResolved);
                 break;
 
             default:
@@ -157,5 +152,31 @@ public class BoardSpaceResolver : MonoBehaviour
         currentLandedSpace = null;
         isResolving = false;
         HandleBoardSpaceResolved?.Invoke(resolvedSpace);
+    }
+    public void SendToJail(PawnController pawnController, Action completed)
+    {
+        if (pawnController == null)
+        {
+            throw new ArgumentNullException(nameof(pawnController));
+        }
+
+        if (completed == null)
+        {
+            throw new ArgumentNullException(nameof(completed));
+        }
+
+        PlayerState state = pawnController.PlayerState;
+        if (state == null)
+        {
+            throw new InvalidOperationException(
+                $"{pawnController.name} has no initialized PlayerState.");
+        }
+
+        pawnController.MoveDirectlyToSpace(BoardSpaceType.Jail, () =>
+        {
+            state.EnterJail();
+            SentToJail?.Invoke(state);
+            completed.Invoke();
+        });
     }
 }

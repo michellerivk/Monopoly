@@ -1,15 +1,6 @@
 using System;
 using UnityEngine;
 
-public enum TurnPhase
-{
-    Idle,
-    WaitingForRoll,
-    RollingDice,
-    MovingPawn,
-    ResolvingSpace
-}
-
 [RequireComponent(typeof(BoardSpaceResolver))]
 public class TurnController : MonoBehaviour
 {
@@ -23,6 +14,8 @@ public class TurnController : MonoBehaviour
 
     private PawnController activePawn;
     private DiceRoll currentRoll;
+    private IDoublesRule doublesRule;
+    private DoublesRollOutcome doublesOutcome;
 
     public TurnPhase Phase { get; private set; }
     public event Action<PawnController, DiceRoll, BoardSpaceSO> TurnCompleted;
@@ -57,6 +50,8 @@ public class TurnController : MonoBehaviour
         {
             throw new InvalidOperationException($"{name} has no BoardSpaceResolver assigned.");
         }
+
+        doublesRule = new MonopolyDoublesRule();
     }
 
     private void OnEnable()
@@ -98,6 +93,9 @@ public class TurnController : MonoBehaviour
             throw new InvalidOperationException("A bankrupt player cannot begin a turn.");
         }
 
+        doublesRule.BeginTurn();
+        doublesOutcome = DoublesRollOutcome.EndTurnAfterResolution;
+
         activePawn.MovementEnded += HandleMovementFinished;
 
         Phase = TurnPhase.WaitingForRoll;
@@ -130,11 +128,42 @@ public class TurnController : MonoBehaviour
 
         if (activePawn.PlayerState.IsInJail)
         {
+            doublesOutcome = DoublesRollOutcome.EndTurnAfterResolution;
             HandleJailRoll(roll);
+            return;
+        }
+        
+        doublesOutcome = doublesRule.Evaluate(roll);
+
+        if (doublesOutcome == DoublesRollOutcome.GoDirectlyToJail)
+        {
+            SendActivePawnToJailForThreeDoubles();
             return;
         }
 
         BeginPawnMovement(roll.Total);
+    }
+
+    private void SendActivePawnToJailForThreeDoubles()
+    {
+        doublesOutcome = DoublesRollOutcome.EndTurnAfterResolution;
+
+        PawnController pawnBeingJailed = activePawn;
+
+        Phase = TurnPhase.MovingPawn;
+        OnPhaseChanged?.Invoke(Phase);
+
+        boardSpaceResolver.SendToJail(pawnBeingJailed, () =>
+        {
+            Phase = TurnPhase.ResolvingSpace;
+            OnPhaseChanged?.Invoke(Phase);
+
+            BoardSpaceSO jailSpace =
+                boardView.GetSpaceDefinitionAt(
+                    pawnBeingJailed.CurrentSpaceIndex);
+
+            CompleteTurn(jailSpace);
+        });
     }
 
     private void HandleJailRoll(DiceRoll roll)
@@ -210,10 +239,28 @@ public class TurnController : MonoBehaviour
             return;
         }
 
+        bool canRollAgain =
+            doublesOutcome == DoublesRollOutcome.ExtraRollAfterResolution &&
+            !activePawn.PlayerState.IsInJail &&
+            !activePawn.PlayerState.IsBankrupt;
+
+        if (canRollAgain)
+        {
+            doublesOutcome = DoublesRollOutcome.EndTurnAfterResolution;
+
+            Phase = TurnPhase.WaitingForRoll;
+            OnPhaseChanged?.Invoke(Phase);
+
+            dicePairView.ShowWaitingForRoll();
+            return;
+        }
+
         PawnController completedPawn = activePawn;
 
         activePawn.MovementEnded -= HandleMovementFinished;
         activePawn = null;
+        doublesOutcome = DoublesRollOutcome.EndTurnAfterResolution;
+
         Phase = TurnPhase.Idle;
         OnPhaseChanged?.Invoke(Phase);
 
