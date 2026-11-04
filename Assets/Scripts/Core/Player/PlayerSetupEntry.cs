@@ -12,9 +12,19 @@ public sealed class PlayerSetupEntry
 
     public PlayerSetupEntry(string displayName, string pawnId)
     {
-        this.displayName = displayName;
-        this.pawnId = pawnId;
+        if (string.IsNullOrWhiteSpace(displayName))
+        {
+            throw new ArgumentException(
+                "A player setup entry needs a display name.", nameof(displayName));
+        }
 
-        Debug.Log("Name: " + displayName + ", PawnID: " + pawnId);
+        if (string.IsNullOrWhiteSpace(pawnId))
+        {
+            throw new ArgumentException(
+                "A player setup entry needs a pawn ID.", nameof(pawnId));
+        }
+
+        this.displayName = displayName.Trim();
+        this.pawnId = pawnId.Trim();
     }
 }

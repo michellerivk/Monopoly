@@ -4,6 +4,7 @@ using UnityEngine;
 [RequireComponent(typeof(PawnController))]
 public sealed class PlayerRuntime : MonoBehaviour
 {
+    [SerializeField] private string pawnId;
     [SerializeField] private string displayName;
     [SerializeField, Min(0)] private int startingMoney = 1500;
     [SerializeField, Min(0)] private int startingSpaceIndex;
@@ -11,13 +12,17 @@ public sealed class PlayerRuntime : MonoBehaviour
 
     public PlayerState State { get; private set; }
     public PawnController PawnController => pawnController;
+    public string PawnId => pawnId;
+    public string DefaultDisplayName => string.IsNullOrWhiteSpace(displayName)
+        ? name
+        : displayName.Trim();
 
     private void Awake()
     {
         EnsurePawnController();
     }
 
-    public void Initialize(int playerId)
+    public void Initialize(int playerId, PlayerSetupEntry setupEntry)
     {
         if (State != null)
         {
@@ -26,11 +31,20 @@ public sealed class PlayerRuntime : MonoBehaviour
 
         EnsurePawnController();
 
-        string resolvedDisplayName = string.IsNullOrWhiteSpace(displayName)
-            ? name
-            : displayName;
+        if (setupEntry == null)
+        {
+            throw new ArgumentNullException(nameof(setupEntry));
+        }
 
-        State = new PlayerState(playerId, resolvedDisplayName,
+        if (!string.Equals(PawnId, setupEntry.PawnId,
+                           StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ArgumentException(
+                $"Setup pawn '{setupEntry.PawnId}' does not match {name}'s pawn ID '{PawnId}'.",
+                nameof(setupEntry));
+        }
+
+        State = new PlayerState(playerId, setupEntry.DisplayName,
                                 startingMoney, startingSpaceIndex);
 
         pawnController.Initialize(State);

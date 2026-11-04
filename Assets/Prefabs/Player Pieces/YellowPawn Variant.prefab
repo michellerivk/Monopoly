@@ -52,6 +52,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: YellowPawn Variant
       objectReference: {fileID: 0}
+    - target: {fileID: 7732066017573248355, guid: a46853a35f40ddb428c3ba18068f633c, type: 3}
+      propertyPath: pawnId
+      value: yellow
+      objectReference: {fileID: 0}
     - target: {fileID: 7850282087811766438, guid: a46853a35f40ddb428c3ba18068f633c, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 

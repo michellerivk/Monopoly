@@ -21,6 +21,25 @@ public sealed class PlayerSetupData
             throw new ArgumentNullException(nameof(players));
         }
 
-        this.players = new List<PlayerSetupEntry>(players);
+        this.players = new List<PlayerSetupEntry>();
+        var pawnIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (PlayerSetupEntry player in players)
+        {
+            if (player == null)
+            {
+                throw new ArgumentException(
+                    "Player setup data cannot contain a null player.", nameof(players));
+            }
+
+            if (!pawnIds.Add(player.PawnId))
+            {
+                throw new ArgumentException(
+                    $"Pawn ID '{player.PawnId}' is assigned more than once.", nameof(players));
+            }
+
+            this.players.Add(player);
+        }
     }
 }
+

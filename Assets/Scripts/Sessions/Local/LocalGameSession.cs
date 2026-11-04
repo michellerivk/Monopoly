@@ -1,16 +1,24 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
+using UnityEngine.Serialization;
 
+[DefaultExecutionOrder(-100)]
 public class LocalGameSession : MonoBehaviour
 {
-    [SerializeField] private PawnController[] pawnControllers;
+    [FormerlySerializedAs("pawnControllers")]
+    [SerializeField] private PawnController[] availablePawnControllers;
     [SerializeField] private TurnController turnController;
+
+    private PawnController[] pawnControllers = Array.Empty<PawnController>();
 
     public int ActivePlayerIndex { get; private set; }
     public bool IsGameOver { get; private set; }
     public PlayerState CurrentPlayer { get; private set; }
+    public int PlayerCount => pawnControllers.Length;
     public IReadOnlyList<PawnController> PawnControllers => pawnControllers;
+    public PlayerSetupData SetupData { get; private set; }
 
     public event Action<PlayerState> GameEnded;
     public event Action<PlayerState> TurnStarted;
@@ -30,7 +38,11 @@ public class LocalGameSession : MonoBehaviour
 
     private void Awake()
     {
-        ValidateReferencesAndInitializePlayers();
+        ValidateReferences();
+        SetupData = PlayerSetupDataStore.HasSetup
+            ? PlayerSetupDataStore.Current
+            : BuildDefaultSetupData();
+        InitializePlayers(SetupData);
         ActivePlayerIndex = ChooseStartPlayer();
     }
 
@@ -40,25 +52,42 @@ public class LocalGameSession : MonoBehaviour
         return UnityEngine.Random.Range(0, pawnControllers.Length);
     }
 
-    private void ValidateReferencesAndInitializePlayers()
+    private void ValidateReferences()
     {
         if (turnController == null)
         {
             throw new InvalidOperationException($"{name} has no TurnController assigned.");
         }
 
-        if (pawnControllers == null || pawnControllers.Length == 0)
+        if (availablePawnControllers == null || availablePawnControllers.Length == 0)
         {
             throw new InvalidOperationException($"{name} has no pawn controllers assigned.");
         }
+    }
 
-        for (int index = 0; index < pawnControllers.Length; index++)
+    private void InitializePlayers(PlayerSetupData setupData)
+    {
+        if (setupData == null)
         {
-            PawnController pawnController = pawnControllers[index];
+            throw new ArgumentNullException(nameof(setupData));
+        }
+
+        if (setupData.PlayerCount < 2)
+        {
+            throw new InvalidOperationException(
+                "A local game needs at least two players.");
+        }
+
+        var pawnsById = new Dictionary<string, PawnController>(
+            StringComparer.OrdinalIgnoreCase);
+
+        for (int index = 0; index < availablePawnControllers.Length; index++)
+        {
+            PawnController pawnController = availablePawnControllers[index];
             if (pawnController == null)
             {
                 throw new InvalidOperationException(
-                    $"{name} has no pawn controller assigned at player index {index}.");
+                    $"{name} has no available pawn assigned at index {index}.");
             }
 
             PlayerRuntime playerRuntime = pawnController.GetComponent<PlayerRuntime>();
@@ -68,8 +97,68 @@ public class LocalGameSession : MonoBehaviour
                     $"{pawnController.name} has no PlayerRuntime component.");
             }
 
-            playerRuntime.Initialize(index);
+            if (string.IsNullOrWhiteSpace(playerRuntime.PawnId))
+            {
+                throw new InvalidOperationException(
+                    $"{pawnController.name} has no pawn ID assigned.");
+            }
+
+            if (!pawnsById.TryAdd(playerRuntime.PawnId, pawnController))
+            {
+                throw new InvalidOperationException(
+                    $"Pawn ID '{playerRuntime.PawnId}' is assigned more than once in {name}.");
+            }
         }
+
+        var selectedPawns = new List<PawnController>(setupData.PlayerCount);
+        for (int index = 0; index < setupData.PlayerCount; index++)
+        {
+            PlayerSetupEntry setupEntry = setupData.Players[index];
+            if (!pawnsById.TryGetValue(setupEntry.PawnId, out PawnController pawnController))
+            {
+                throw new InvalidOperationException(
+                    $"No gameplay pawn is configured for pawn ID '{setupEntry.PawnId}'.");
+            }
+
+            pawnController.gameObject.SetActive(true);
+            pawnController.GetComponent<PlayerRuntime>().Initialize(index, setupEntry);
+            selectedPawns.Add(pawnController);
+        }
+
+        foreach (PawnController availablePawn in availablePawnControllers)
+        {
+            if (!selectedPawns.Contains(availablePawn))
+            {
+                availablePawn.gameObject.SetActive(false);
+            }
+        }
+
+        pawnControllers = selectedPawns.ToArray();
+    }
+
+    private PlayerSetupData BuildDefaultSetupData()
+    {
+        var defaultPlayers = new List<PlayerSetupEntry>(availablePawnControllers.Length);
+
+        foreach (PawnController pawnController in availablePawnControllers)
+        {
+            if (pawnController == null)
+            {
+                continue;
+            }
+
+            PlayerRuntime playerRuntime = pawnController.GetComponent<PlayerRuntime>();
+            if (playerRuntime == null || string.IsNullOrWhiteSpace(playerRuntime.PawnId))
+            {
+                continue;
+            }
+
+            defaultPlayers.Add(new PlayerSetupEntry(
+                playerRuntime.DefaultDisplayName,
+                playerRuntime.PawnId));
+        }
+
+        return new PlayerSetupData(defaultPlayers);
     }
 
     private void OnEnable()

@@ -52,6 +52,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: BluePawn Variant
       objectReference: {fileID: 0}
+    - target: {fileID: 7732066017573248355, guid: a46853a35f40ddb428c3ba18068f633c, type: 3}
+      propertyPath: pawnId
+      value: blue
+      objectReference: {fileID: 0}
     - target: {fileID: 7114336494196625248, guid: a46853a35f40ddb428c3ba18068f633c, type: 3}
       propertyPath: pawnView
       value: 

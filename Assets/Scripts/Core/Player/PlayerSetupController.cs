@@ -34,6 +34,7 @@ public sealed class PlayerSetupController : MonoBehaviour
     private void SavePlayerInfo()
     {
         CurrentSetup = BuildSetupData();
+        PlayerSetupDataStore.Set(CurrentSetup);
         SetupSubmitted?.Invoke(CurrentSetup);
     }
 

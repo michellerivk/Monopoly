@@ -27,6 +27,7 @@ public sealed class SceneSwitcher : MonoBehaviour
 
     public void LoadMainMenu()
     {
+        PlayerSetupDataStore.Clear();
         LoadScene("MainMenu");
     }
 
