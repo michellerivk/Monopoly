@@ -13446,6 +13446,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 03399cc39b0d84d47a885d759e4e51a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BoardSpaceView
+--- !u!1001 &9000000000000000001
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 4707584068406831326, guid: 6ac490aa453f1af428e8058da854803b, type: 3}
+      propertyPath: m_Name
+      value: SceneManager
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 6ac490aa453f1af428e8058da854803b, type: 3}
+--- !u!4 &9000000000000000002 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6902443494563216321, guid: 6ac490aa453f1af428e8058da854803b, type: 3}
+  m_PrefabInstance: {fileID: 9000000000000000001}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -13460,3 +13482,4 @@ SceneRoots:
   - {fileID: 87160994}
   - {fileID: 675689674}
   - {fileID: 1914672166}
+  - {fileID: 9000000000000000002}
