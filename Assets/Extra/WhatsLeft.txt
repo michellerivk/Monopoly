@@ -24,17 +24,6 @@ P0 - CONNECT THE FRONTEND AND PLAYER SETUP
     - Play Online should open an online lobby later; until networking exists, show a
       clear "Coming Soon" message or disable the button.
 
-[ ] Create Gameplay players from the selected setup.
-    Current state: LocalGameSession always uses the four pawn controllers assigned in
-    Gameplay.unity, and PlayerRuntime gets its values from scene/prefab defaults.
-    - Enable or instantiate only the selected 2-4 pawns.
-    - Apply the chosen display names and pawn colors/models.
-    - Initialize PlayerRuntime/PlayerState from GameSetupData instead of fixed values.
-    - Populate LocalGameSession's player list before the first turn begins.
-    - Place all active pawns on GO without overlapping badly.
-    - Ensure restarting a match creates fresh PlayerState and BoardState instances.
-
-
 P0 - FIX THE REMAINING LOCAL HUD/TURN ISSUES
 
 [~] Make the HUD money value update immediately.
@@ -246,12 +235,11 @@ ALREADY IN PLACE
 [x] Doubles.
 [x] Pass setup data from MainMenu to Gameplay.
 [x] Local player setup presentation exists.
+[x] Create Gameplay players from the selected setup.
 
 
 
 Recommended immediate implementation order
-1. MainMenuController + PlayerSetupController + GameSetupData handoff.
-2. Create selected Gameplay players from GameSetupData.
 3. Fix HUD money subscription and RollDiceButtonController lifecycle.
 4. Connect Game Finished Screen to LocalGameSession.GameEnded.
 5. Playtest one complete two-player local match.
