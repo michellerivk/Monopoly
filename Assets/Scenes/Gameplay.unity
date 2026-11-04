@@ -775,6 +775,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Space 33
       objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1053,7 +1061,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 1
-  m_BackGroundColor: {r: 0.12, g: 0.13, b: 0.15, a: 1}
+  m_BackGroundColor: {r: 0.701196, g: 0.4668209, b: 0.8867924, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -1224,6 +1232,14 @@ PrefabInstance:
     - target: {fileID: 7729638652923569315, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
       propertyPath: m_Name
       value: Space 13
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1469,6 +1485,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Space 22
       objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1545,6 +1569,14 @@ PrefabInstance:
     - target: {fileID: 7729638652923569315, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
       propertyPath: m_Name
       value: Space 38
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1830,6 +1862,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Space 05
       objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2037,6 +2077,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Space 27
       objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2113,6 +2161,14 @@ PrefabInstance:
     - target: {fileID: 7729638652923569315, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
       propertyPath: m_Name
       value: Space 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -7590,6 +7646,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Space 18
       objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -7716,6 +7780,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Space 08
       objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -7793,6 +7865,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Space 14
       objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -7869,6 +7949,14 @@ PrefabInstance:
     - target: {fileID: 7729638652923569315, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
       propertyPath: m_Name
       value: Space 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -8084,6 +8172,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Space 03
       objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -8202,6 +8298,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Space 31
       objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -8241,7 +8345,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6391384946721957096, guid: 032f60b3b5ccad746bd55890c389f34f, type: 3}
       propertyPath: m_fontSize
-      value: 0.25
+      value: 0.18
       objectReference: {fileID: 0}
     - target: {fileID: 6391384946721957096, guid: 032f60b3b5ccad746bd55890c389f34f, type: 3}
       propertyPath: m_fontSizeBase
@@ -8298,6 +8402,14 @@ PrefabInstance:
     - target: {fileID: 7671921701312385892, guid: 032f60b3b5ccad746bd55890c389f34f, type: 3}
       propertyPath: m_Name
       value: Space 30 - Go To Jail
+      objectReference: {fileID: 0}
+    - target: {fileID: 8415826590937954250, guid: 032f60b3b5ccad746bd55890c389f34f, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8415826590937954250, guid: 032f60b3b5ccad746bd55890c389f34f, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -8481,6 +8593,14 @@ PrefabInstance:
     - target: {fileID: 7729638652923569315, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
       propertyPath: m_Name
       value: Space 07
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -8787,6 +8907,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Space 21
       objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -8863,6 +8991,14 @@ PrefabInstance:
     - target: {fileID: 7729638652923569315, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
       propertyPath: m_Name
       value: Space 37
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -8941,6 +9077,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Space 04
       objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -8980,7 +9124,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6391384946721957096, guid: 032f60b3b5ccad746bd55890c389f34f, type: 3}
       propertyPath: m_fontSize
-      value: 0.3
+      value: 0.18
       objectReference: {fileID: 0}
     - target: {fileID: 6391384946721957096, guid: 032f60b3b5ccad746bd55890c389f34f, type: 3}
       propertyPath: m_fontColor.b
@@ -9045,6 +9189,14 @@ PrefabInstance:
     - target: {fileID: 7671921701312385892, guid: 032f60b3b5ccad746bd55890c389f34f, type: 3}
       propertyPath: m_Name
       value: Space 20 - Free Parking
+      objectReference: {fileID: 0}
+    - target: {fileID: 8415826590937954250, guid: 032f60b3b5ccad746bd55890c389f34f, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8415826590937954250, guid: 032f60b3b5ccad746bd55890c389f34f, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -9123,6 +9275,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Space 23
       objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -9200,6 +9360,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Space 24
       objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -9276,6 +9444,14 @@ PrefabInstance:
     - target: {fileID: 7729638652923569315, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
       propertyPath: m_Name
       value: Space 26
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -9358,6 +9534,14 @@ PrefabInstance:
     - target: {fileID: 7729638652923569315, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
       propertyPath: m_Name
       value: Space 02
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -9470,6 +9654,14 @@ PrefabInstance:
     - target: {fileID: 7729638652923569315, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
       propertyPath: m_Name
       value: Space 28
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -10334,6 +10526,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Space 35
       objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -10495,6 +10695,14 @@ PrefabInstance:
     - target: {fileID: 7729638652923569315, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
       propertyPath: m_Name
       value: Space 11
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -10714,6 +10922,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Space 00 - GO
       objectReference: {fileID: 0}
+    - target: {fileID: 8415826590937954250, guid: 032f60b3b5ccad746bd55890c389f34f, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8415826590937954250, guid: 032f60b3b5ccad746bd55890c389f34f, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -10790,6 +11006,14 @@ PrefabInstance:
     - target: {fileID: 7729638652923569315, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
       propertyPath: m_Name
       value: Space 39
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -11146,6 +11370,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Space 12
       objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects:
     - {fileID: 5580286067766663020, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
@@ -11224,6 +11456,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Space 09
       objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -11300,6 +11540,14 @@ PrefabInstance:
     - target: {fileID: 7729638652923569315, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
       propertyPath: m_Name
       value: Space 29
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -11378,6 +11626,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Space 06
       objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -11455,6 +11711,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Space 17
       objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -11531,6 +11795,14 @@ PrefabInstance:
     - target: {fileID: 7729638652923569315, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
       propertyPath: m_Name
       value: Space 36
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -12322,6 +12594,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Space 32
       objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -12398,6 +12678,14 @@ PrefabInstance:
     - target: {fileID: 7729638652923569315, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
       propertyPath: m_Name
       value: Space 19
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -12476,6 +12764,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Space 25
       objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -12552,6 +12848,14 @@ PrefabInstance:
     - target: {fileID: 7729638652923569315, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
       propertyPath: m_Name
       value: Space 34
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -13038,6 +13342,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: Space 10 - Jail
       objectReference: {fileID: 0}
+    - target: {fileID: 8415826590937954250, guid: 032f60b3b5ccad746bd55890c389f34f, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8415826590937954250, guid: 032f60b3b5ccad746bd55890c389f34f, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -13109,6 +13421,14 @@ PrefabInstance:
     - target: {fileID: 7729638652923569315, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
       propertyPath: m_Name
       value: Space 01
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontSize
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8500000000000000013, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4280030996
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 400000}
+  - component: {fileID: 114800}
   m_Layer: 5
   m_Name: Player Setup Screen
   m_TagString: Untagged
@@ -37,6 +38,33 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &114800
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c5000000000000000000000000000008, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerSetupPresentation
+  minimumPlayers: 2
+  maximumPlayers: 4
+  initialPlayerCount: 2
+  playerCountSlider: {fileID: 250004}
+  playerCountLabel: {fileID: 240006}
+  playerRows:
+  - {fileID: 100010}
+  - {fileID: 100020}
+  - {fileID: 100030}
+  - {fileID: 100040}
+  playerNameFields:
+  - {fileID: 290010}
+  - {fileID: 290020}
+  - {fileID: 290030}
+  - {fileID: 290040}
 --- !u!1 &100001
 GameObject:
   m_ObjectHideFlags: 0
@@ -136,8 +164,6 @@ RectTransform:
   - {fileID: 410004}
   - {fileID: 410005}
   - {fileID: 400004}
-  - {fileID: 400005}
-  - {fileID: 400006}
   - {fileID: 410009}
   - {fileID: 400010}
   - {fileID: 400020}
@@ -240,6 +266,186 @@ MonoBehaviour:
   m_Material: {fileID: 0}
   m_Color: {r: 0.055, g: 0.42, b: 0.46, a: 1}
   m_RaycastTarget: 0
+--- !u!225 &225010
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100010}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!225 &225020
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100020}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!225 &225030
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100030}
+  m_Enabled: 1
+  m_Alpha: 0.48
+  m_Interactable: 0
+  m_BlocksRaycasts: 0
+  m_IgnoreParentGroups: 0
+--- !u!225 &225040
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100040}
+  m_Enabled: 1
+  m_Alpha: 0.48
+  m_Interactable: 0
+  m_BlocksRaycasts: 0
+  m_IgnoreParentGroups: 0
+--- !u!1001 &590010
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 400010}
+    m_Modifications:
+    - target: {fileID: 190000, guid: f5000000000000000000000000000008, type: 3}
+      propertyPath: m_Name
+      value: Player 1 Name Input
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: f5000000000000000000000000000008, type: 3}
+--- !u!224 &490010 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 490000, guid: f5000000000000000000000000000008, type: 3}
+  m_PrefabInstance: {fileID: 590010}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &290010 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 290000, guid: f5000000000000000000000000000008, type: 3}
+  m_PrefabInstance: {fileID: 590010}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2da0c512f12947e489f739169773d7ca, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TMP_InputField
+--- !u!1001 &590020
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 400020}
+    m_Modifications:
+    - target: {fileID: 190000, guid: f5000000000000000000000000000008, type: 3}
+      propertyPath: m_Name
+      value: Player 2 Name Input
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: f5000000000000000000000000000008, type: 3}
+--- !u!224 &490020 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 490000, guid: f5000000000000000000000000000008, type: 3}
+  m_PrefabInstance: {fileID: 590020}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &290020 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 290000, guid: f5000000000000000000000000000008, type: 3}
+  m_PrefabInstance: {fileID: 590020}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2da0c512f12947e489f739169773d7ca, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TMP_InputField
+--- !u!1001 &590030
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 400030}
+    m_Modifications:
+    - target: {fileID: 190000, guid: f5000000000000000000000000000008, type: 3}
+      propertyPath: m_Name
+      value: Player 3 Name Input
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: f5000000000000000000000000000008, type: 3}
+--- !u!224 &490030 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 490000, guid: f5000000000000000000000000000008, type: 3}
+  m_PrefabInstance: {fileID: 590030}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &290030 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 290000, guid: f5000000000000000000000000000008, type: 3}
+  m_PrefabInstance: {fileID: 590030}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2da0c512f12947e489f739169773d7ca, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TMP_InputField
+--- !u!1001 &590040
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 400040}
+    m_Modifications:
+    - target: {fileID: 190000, guid: f5000000000000000000000000000008, type: 3}
+      propertyPath: m_Name
+      value: Player 4 Name Input
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: f5000000000000000000000000000008, type: 3}
+--- !u!224 &490040 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 490000, guid: f5000000000000000000000000000008, type: 3}
+  m_PrefabInstance: {fileID: 590040}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &290040 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 290000, guid: f5000000000000000000000000000008, type: 3}
+  m_PrefabInstance: {fileID: 590040}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2da0c512f12947e489f739169773d7ca, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TMP_InputField
   m_Maskable: 1
   m_Sprite: {fileID: 0}
   m_Type: 0
@@ -461,7 +667,7 @@ GameObject:
   - component: {fileID: 230004}
   - component: {fileID: 250004}
   m_Layer: 5
-  m_Name: Player Count 2
+  m_Name: Player Count Slider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -479,13 +685,15 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 400005}
+  - {fileID: 400006}
   - {fileID: 410006}
   m_Father: {fileID: 400002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 338, y: -158}
-  m_SizeDelta: {x: 72, y: 48}
+  m_SizeDelta: {x: 440, y: 48}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &222004
 CanvasRenderer:
@@ -508,7 +716,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.055, g: 0.42, b: 0.46, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.001}
   m_RaycastTarget: 1
   m_Maskable: 1
   m_Sprite: {fileID: 0}
@@ -522,13 +730,46 @@ MonoBehaviour:
   m_GameObject: {fileID: 100004}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
   m_Name:
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Slider
+  m_Navigation:
+    m_Mode: 3
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 0}
+    m_SelectOnDown: {fileID: 0}
+    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnRight: {fileID: 0}
   m_Transition: 1
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.9, g: 1, b: 1, a: 1}
+    m_PressedColor: {r: 0.8, g: 0.95, b: 0.96, a: 1}
+    m_SelectedColor: {r: 0.9, g: 1, b: 1, a: 1}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.5}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
   m_Interactable: 1
-  m_TargetGraphic: {fileID: 230004}
-  m_OnClick:
+  m_TargetGraphic: {fileID: 230006}
+  m_FillRect: {fileID: 0}
+  m_HandleRect: {fileID: 400006}
+  m_Direction: 0
+  m_MinValue: 2
+  m_MaxValue: 4
+  m_WholeNumbers: 1
+  m_Value: 2
+  m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
 --- !u!1 &110006
@@ -543,7 +784,7 @@ GameObject:
   - component: {fileID: 220006}
   - component: {fileID: 240006}
   m_Layer: 5
-  m_Name: Label
+  m_Name: Player Count Value
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -563,10 +804,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 400004}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchorMin: {x: 1, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchoredPosition: {x: 54, y: 0}
+  m_SizeDelta: {x: 72, y: 48}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &220006
 CanvasRenderer:
@@ -591,7 +832,7 @@ MonoBehaviour:
   m_text: 2
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColor: {r: 0.09, g: 0.11, b: 0.14, a: 1}
   m_fontSize: 22
   m_fontSizeBase: 22
   m_fontWeight: 700
@@ -610,9 +851,8 @@ GameObject:
   - component: {fileID: 400005}
   - component: {fileID: 222005}
   - component: {fileID: 230005}
-  - component: {fileID: 250005}
   m_Layer: 5
-  m_Name: Player Count 3
+  m_Name: Slider Track
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -631,13 +871,13 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 410007}
-  m_Father: {fileID: 400002}
+  m_Father: {fileID: 400004}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 424, y: -158}
-  m_SizeDelta: {x: 72, y: 48}
-  m_Pivot: {x: 0, y: 1}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 1, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: -24, y: 10}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &222005
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -659,29 +899,11 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.78, g: 0.77, b: 0.72, a: 1}
-  m_RaycastTarget: 1
+  m_Color: {r: 0.28, g: 0.34, b: 0.35, a: 1}
+  m_RaycastTarget: 0
   m_Maskable: 1
   m_Sprite: {fileID: 0}
   m_Type: 0
---- !u!114 &250005
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 100005}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
-  m_Transition: 1
-  m_Interactable: 1
-  m_TargetGraphic: {fileID: 230005}
-  m_OnClick:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!1 &110007
 GameObject:
   m_ObjectHideFlags: 0
@@ -699,7 +921,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &410007
 RectTransform:
   m_ObjectHideFlags: 0
@@ -761,9 +983,8 @@ GameObject:
   - component: {fileID: 400006}
   - component: {fileID: 222006}
   - component: {fileID: 230006}
-  - component: {fileID: 250006}
   m_Layer: 5
-  m_Name: Player Count 4
+  m_Name: Slider Handle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -782,13 +1003,13 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 410008}
-  m_Father: {fileID: 400002}
+  m_Father: {fileID: 400004}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 1}
-  m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 510, y: -158}
-  m_SizeDelta: {x: 72, y: 48}
-  m_Pivot: {x: 0, y: 1}
+  m_AnchorMin: {x: 0, y: 0.5}
+  m_AnchorMax: {x: 0, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 34, y: 34}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &222006
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -810,29 +1031,11 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.78, g: 0.77, b: 0.72, a: 1}
+  m_Color: {r: 0.055, g: 0.42, b: 0.46, a: 1}
   m_RaycastTarget: 1
   m_Maskable: 1
   m_Sprite: {fileID: 0}
   m_Type: 0
---- !u!114 &250006
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 100006}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
-  m_Transition: 1
-  m_Interactable: 1
-  m_TargetGraphic: {fileID: 230006}
-  m_OnClick:
-    m_PersistentCalls:
-      m_Calls: []
 --- !u!1 &110008
 GameObject:
   m_ObjectHideFlags: 0
@@ -850,7 +1053,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &410008
 RectTransform:
   m_ObjectHideFlags: 0
@@ -980,6 +1183,7 @@ GameObject:
   - component: {fileID: 400010}
   - component: {fileID: 222010}
   - component: {fileID: 230010}
+  - component: {fileID: 225010}
   m_Layer: 5
   m_Name: Player 1 Row
   m_TagString: Untagged
@@ -1001,6 +1205,7 @@ RectTransform:
   m_Children:
   - {fileID: 400011}
   - {fileID: 410010}
+  - {fileID: 490010}
   m_Father: {fileID: 400002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
@@ -1154,7 +1359,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
   m_Name:
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
-  m_text: <b>PLAYER 1</b>          <color=#7A838C>Enter name...</color>                         <b>RED PAWN</b>   >
+  m_text: <b>PLAYER 1</b>                                                                  <b>RED PAWN</b>   >
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_fontColor: {r: 0.09, g: 0.11, b: 0.14, a: 1}
@@ -1176,6 +1381,7 @@ GameObject:
   - component: {fileID: 400020}
   - component: {fileID: 222020}
   - component: {fileID: 230020}
+  - component: {fileID: 225020}
   m_Layer: 5
   m_Name: Player 2 Row
   m_TagString: Untagged
@@ -1197,6 +1403,7 @@ RectTransform:
   m_Children:
   - {fileID: 400021}
   - {fileID: 410020}
+  - {fileID: 490020}
   m_Father: {fileID: 400002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
@@ -1350,7 +1557,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
   m_Name:
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
-  m_text: <b>PLAYER 2</b>          <color=#7A838C>Enter name...</color>                      <b>YELLOW PAWN</b>   >
+  m_text: <b>PLAYER 2</b>                                                                  <b>YELLOW PAWN</b>   >
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_fontColor: {r: 0.09, g: 0.11, b: 0.14, a: 1}
@@ -1372,6 +1579,7 @@ GameObject:
   - component: {fileID: 400030}
   - component: {fileID: 222030}
   - component: {fileID: 230030}
+  - component: {fileID: 225030}
   m_Layer: 5
   m_Name: Player 3 Row
   m_TagString: Untagged
@@ -1393,6 +1601,7 @@ RectTransform:
   m_Children:
   - {fileID: 400031}
   - {fileID: 410030}
+  - {fileID: 490030}
   m_Father: {fileID: 400002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
@@ -1421,7 +1630,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.48}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_Maskable: 1
   m_Sprite: {fileID: 0}
@@ -1484,7 +1693,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.05, g: 0.58, b: 0.25, a: 0.6}
+  m_Color: {r: 0.05, g: 0.58, b: 0.25, a: 1}
   m_RaycastTarget: 0
   m_Maskable: 1
   m_Sprite: {fileID: 0}
@@ -1546,10 +1755,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
   m_Name:
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
-  m_text: <b>PLAYER 3</b>          <color=#7A838C>Enabled for 3-4 players</color>                 <b>GREEN PAWN</b>   >
+  m_text: <b>PLAYER 3</b>                                                                  <b>GREEN PAWN</b>   >
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_fontColor: {r: 0.09, g: 0.11, b: 0.14, a: 0.55}
+  m_fontColor: {r: 0.09, g: 0.11, b: 0.14, a: 1}
   m_fontSize: 19
   m_fontSizeBase: 19
   m_fontWeight: 400
@@ -1568,6 +1777,7 @@ GameObject:
   - component: {fileID: 400040}
   - component: {fileID: 222040}
   - component: {fileID: 230040}
+  - component: {fileID: 225040}
   m_Layer: 5
   m_Name: Player 4 Row
   m_TagString: Untagged
@@ -1589,6 +1799,7 @@ RectTransform:
   m_Children:
   - {fileID: 400041}
   - {fileID: 410040}
+  - {fileID: 490040}
   m_Father: {fileID: 400002}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
@@ -1617,7 +1828,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0.48}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_Maskable: 1
   m_Sprite: {fileID: 0}
@@ -1680,7 +1891,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.08, g: 0.3, b: 0.85, a: 0.6}
+  m_Color: {r: 0.08, g: 0.3, b: 0.85, a: 1}
   m_RaycastTarget: 0
   m_Maskable: 1
   m_Sprite: {fileID: 0}
@@ -1742,10 +1953,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
   m_Name:
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
-  m_text: <b>PLAYER 4</b>          <color=#7A838C>Enabled for 4 players</color>                    <b>BLUE PAWN</b>   >
+  m_text: <b>PLAYER 4</b>                                                                  <b>BLUE PAWN</b>   >
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
-  m_fontColor: {r: 0.09, g: 0.11, b: 0.14, a: 0.55}
+  m_fontColor: {r: 0.09, g: 0.11, b: 0.14, a: 1}
   m_fontSize: 19
   m_fontSizeBase: 19
   m_fontWeight: 400
