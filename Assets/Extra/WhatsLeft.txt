@@ -27,8 +27,6 @@ P0 - CONNECT THE FRONTEND AND PLAYER SETUP
 [~] Local player setup presentation exists.
     Existing: Player Setup Screen.prefab with 2-4 player rows and a Start Game button.
     Still needed:
-    - Replace each visual name placeholder with a TMP_InputField.
-    - Make the 2/3/4 buttons activate exactly that number of player rows.
     - Make every player choose a pawn/color.
     - Prevent two players from selecting the same pawn/color.
     - Validate names: trim whitespace, provide a default name, and prevent an empty
