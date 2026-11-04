@@ -24,24 +24,6 @@ P0 - CONNECT THE FRONTEND AND PLAYER SETUP
     - Play Online should open an online lobby later; until networking exists, show a
       clear "Coming Soon" message or disable the button.
 
-[~] Local player setup presentation exists.
-    Existing: Player Setup Screen.prefab with 2-4 player rows and a Start Game button.
-    Still needed:
-    - Make every player choose a pawn/color.
-    - Prevent two players from selecting the same pawn/color.
-    - Validate names: trim whitespace, provide a default name, and prevent an empty
-      setup from starting.
-    - Add a PlayerSetupView that exposes the UI values/events only.
-    - Add a PlayerSetupController that performs validation and creates setup data.
-    - Keep every interface and concrete class in its own .cs file.
-
-[ ] Pass setup data from MainMenu to Gameplay.
-    - Add immutable PlayerSetupData: player name, pawn/color selection, and player ID.
-    - Add GameSetupData: selected players, mode (local/online), and starting money.
-    - Add one scene-transition/session service that survives the scene load.
-    - The Start Game button must store GameSetupData and load Gameplay.unity.
-    - Gameplay must reject missing/invalid setup data or provide a safe debug default.
-
 [ ] Create Gameplay players from the selected setup.
     Current state: LocalGameSession always uses the four pawn controllers assigned in
     Gameplay.unity, and PlayerRuntime gets its values from scene/prefab defaults.
@@ -262,6 +244,9 @@ ALREADY IN PLACE
 [x] Short gameplay-message queue for the implemented transaction/jail events.
 [x] Basic jail-roll handling, bankruptcy flags, and last-player-standing detection.
 [x] Doubles.
+[x] Pass setup data from MainMenu to Gameplay.
+[x] Local player setup presentation exists.
+
 
 
 Recommended immediate implementation order

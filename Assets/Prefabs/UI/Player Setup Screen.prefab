@@ -66,6 +66,33 @@ MonoBehaviour:
   - {fileID: 879636}
   - {fileID: 879646}
   - {fileID: 879624}
+  playerRowLabels:
+  - {fileID: 240010}
+  - {fileID: 240020}
+  - {fileID: 240030}
+  - {fileID: 240040}
+  pawnPreviewImages:
+  - {fileID: 230011}
+  - {fileID: 230021}
+  - {fileID: 230031}
+  - {fileID: 230041}
+  pawnOptions:
+  - pawnId: red
+    displayName: Red
+    previewColor: {r: 0.82, g: 0.08, b: 0.09, a: 1}
+    previewSprite: {fileID: 0}
+  - pawnId: yellow
+    displayName: Yellow
+    previewColor: {r: 0.96, g: 0.68, b: 0.04, a: 1}
+    previewSprite: {fileID: 0}
+  - pawnId: green
+    displayName: Green
+    previewColor: {r: 0.05, g: 0.58, b: 0.25, a: 1}
+    previewSprite: {fileID: 0}
+  - pawnId: blue
+    displayName: Blue
+    previewColor: {r: 0.08, g: 0.3, b: 0.85, a: 1}
+    previewSprite: {fileID: 0}
 --- !u!114 &114801
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -80,11 +107,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerSetupController
   presentation: {fileID: 114800}
   startGameButton: {fileID: 141216451527483833}
-  pawnIds:
-  - red
-  - yellow
-  - green
-  - blue
 --- !u!1 &100001
 GameObject:
   m_ObjectHideFlags: 0
@@ -3059,7 +3081,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Each player needs a unique pawn color before the game can begin.
+  m_text: Choose a player's pawn to see every available color.
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

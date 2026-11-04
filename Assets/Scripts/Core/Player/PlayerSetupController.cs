@@ -7,7 +7,6 @@ public sealed class PlayerSetupController : MonoBehaviour
 {
     [SerializeField] private PlayerSetupPresentation presentation;
     [SerializeField] private StartGameButton startGameButton;
-    [SerializeField] private string[] pawnIds;
 
     public event Action<PlayerSetupData> SetupSubmitted;
 
@@ -55,7 +54,9 @@ public sealed class PlayerSetupController : MonoBehaviour
                 displayName = $"Player {index + 1}";
             }
 
-            players.Add(new PlayerSetupEntry(displayName, pawnIds[index]));
+            players.Add(new PlayerSetupEntry(
+                displayName,
+                presentation.GetSelectedPawnId(index)));
         }
 
         return new PlayerSetupData(players);
@@ -69,25 +70,12 @@ public sealed class PlayerSetupController : MonoBehaviour
                 $"{name}'s player-setup dependencies are incomplete.");
         }
 
-        if (pawnIds == null ||
-            pawnIds.Length < presentation.PlayerNameFields.Count)
-        {
-            throw new InvalidOperationException(
-                $"{name} needs one pawn ID for every player-name field.");
-        }
-
         for (int index = 0; index < presentation.PlayerNameFields.Count; index++)
         {
             if (presentation.PlayerNameFields[index] == null)
             {
                 throw new InvalidOperationException(
                     $"{name} has no player-name field assigned at index {index}.");
-            }
-
-            if (string.IsNullOrWhiteSpace(pawnIds[index]))
-            {
-                throw new InvalidOperationException(
-                    $"{name} has no pawn ID assigned at index {index}.");
             }
         }
     }
