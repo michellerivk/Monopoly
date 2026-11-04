@@ -2,15 +2,39 @@ using UnityEngine;
 
 public class MainMenuButtons : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    [SerializeField] private GameObject playerSetupScreen;
+
+    void Awake()
     {
-        
+        if (playerSetupScreen != null)
+            playerSetupScreen.SetActive(false);
     }
 
-    // Update is called once per frame
-    void Update()
+    public void OpenLocalLobby()
     {
-        
+        if (playerSetupScreen != null)
+            playerSetupScreen.SetActive(true);
+    }
+    public void CloseLocalLobby()
+    {
+        if (playerSetupScreen != null)
+            playerSetupScreen.SetActive(false);
+    }
+    public void OpenOnlineLobby()
+    {
+        //playerSetupScreen.SetActive(true);
+    }
+    public void CloseOnlineLobby()
+    {
+        //playerSetupScreen.SetActive(false);
+    }
+
+    public void QuitGame()
+    {
+        Application.Quit();
+
+        #if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+        #endif
     }
 }

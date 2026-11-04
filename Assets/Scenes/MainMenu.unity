@@ -119,6 +119,11 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &71347282 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 100000, guid: f5000000000000000000000000000001, type: 3}
+  m_PrefabInstance: {fileID: 1671690233}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &394174744
 GameObject:
   m_ObjectHideFlags: 0
@@ -1311,6 +1316,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8030303140741098333, guid: f6000000000000000000000000000001, type: 3}
+      propertyPath: playerSetupScreen
+      value: 
+      objectReference: {fileID: 71347282}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
