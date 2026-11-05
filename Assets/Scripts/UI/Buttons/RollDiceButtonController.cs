@@ -1,18 +1,12 @@
 using UnityEngine;
-using UnityEngine.UI;
 
-public class RollDiceButtonController : MonoBehaviour
+[DisallowMultipleComponent]
+public sealed class RollDiceButtonController : TurnPhaseButtonController
 {
-    [SerializeField] private Button button;
-    [SerializeField] private TurnController turnController;
+    protected override TurnPhase InteractablePhase => TurnPhase.WaitingForRoll;
 
-    void OnEnable()
+    protected override void ExecuteCommand()
     {
-        turnController.OnPhaseChanged += ActivateButton;
-    }
-
-    private void ActivateButton(TurnPhase phase)
-    {
-        button.interactable = phase == TurnPhase.WaitingForRoll;
+        TurnController.RollDice();
     }
 }

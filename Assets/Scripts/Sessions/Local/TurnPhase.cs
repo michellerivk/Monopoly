@@ -4,5 +4,6 @@ public enum TurnPhase
     WaitingForRoll,
     RollingDice,
     MovingPawn,
-    ResolvingSpace
+    ResolvingSpace,
+    WaitingForEndTurn
 }
