@@ -9,17 +9,6 @@ Status key
 
 NEXT MILESTONE: A COMPLETE LOCAL MATCH FROM MENU TO WINNER
 
-
-P0 - FIX THE REMAINING LOCAL HUD/TURN ISSUES
-
-[~] Make turn changes unmistakable.
-    - Show a short "Player Name's turn" transition/message before enabling Roll Dice.
-    - Keep the purchase/rent message visible long enough to understand why the turn
-      changed, because resolving a purchase currently completes the turn immediately.
-    - Disable purchase controls after the first Buy/Decline response.
-    - Add a message for bankruptcy caused by unpaid rent, tax, or jail fees.
-
-
 P0 - CONNECT THE GAME FINISHED FLOW
 
 [~] Game Finished Screen presentation exists as a standalone prefab.
@@ -48,7 +37,6 @@ P1 - COMPLETE CHANCE AND COMMUNITY CHEST
 
 [~] BoardSpaceResolver can pause on a card space and later complete it, but there are
     no decks, cards, effects, or popup yet.
-    - Add CardDefinitionSO with title, description, deck type, and effect data.
     - Add separate Chance and Community Chest deck assets.
     - Add a deck service that shuffles, draws, discards, and reshuffles deterministically.
     - Add a card popup view/controller with a Continue button.

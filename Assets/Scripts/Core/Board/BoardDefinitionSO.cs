@@ -36,6 +36,26 @@ public sealed class BoardDefinitionSO : ScriptableObject
 
         throw new InvalidOperationException($"The board has no {spaceType} space.");
     }
+
+    public int FindSpaceIndex(BoardSpaceSO targetSpace)
+    {
+        if (targetSpace == null)
+        {
+            throw new ArgumentNullException(nameof(targetSpace));
+        }
+
+        for (int index = 0; index < spaces.Count; index++)
+        {
+            if (spaces[index] == targetSpace)
+            {
+                return index;
+            }
+        }
+
+        throw new InvalidOperationException(
+            $"{targetSpace.name} is not part of this board.");
+    }
+
     public int CountPropertiesInGroup(PropertyGroup group)
     {
         int count = 0;

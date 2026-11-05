@@ -124,14 +124,42 @@ public class BoardSpaceResolver : MonoBehaviour
 
     public void CompleteCardResolution()
     {
+        ValidatePendingCardResolution();
+
+        AnnounceBoardResolved();
+    }
+
+    public void ResolveCardDestination(
+        PawnController pawnController,
+        BoardSpaceSO destination,
+        int diceTotal = 0)
+    {
+        ValidatePendingCardResolution();
+
+        if (pawnController == null)
+        {
+            throw new ArgumentNullException(nameof(pawnController));
+        }
+
+        if (destination == null)
+        {
+            throw new ArgumentNullException(nameof(destination));
+        }
+
+        currentLandedSpace = null;
+        isResolving = false;
+        ResolveBoardSpace(pawnController, destination, diceTotal);
+    }
+
+    private void ValidatePendingCardResolution()
+    {
         if (!isResolving || currentLandedSpace == null ||
             (currentLandedSpace.SpaceType != BoardSpaceType.Chance &&
              currentLandedSpace.SpaceType != BoardSpaceType.CommunityChest))
         {
-            throw new InvalidOperationException("There is no card space waiting to be resolved.");
+            throw new InvalidOperationException(
+                "There is no card space waiting to be resolved.");
         }
-
-        AnnounceBoardResolved();
     }
 
     private void ResolveCardSpace(PawnController pawnController, BoardSpaceType spaceType)
