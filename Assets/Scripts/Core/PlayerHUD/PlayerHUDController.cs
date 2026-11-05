@@ -33,6 +33,11 @@ public class PlayerHUDController : MonoBehaviour
     {
         localGameSession.TurnStarted -= ShowPlayer;
         boardSpaceResolver.BoardState.OwnershipChanged -= HandleOwnershipChanged;
+        UnsubscribeFromDisplayedPlayer();
+    }
+    private void OnDestroy()
+    {
+        UnsubscribeFromDisplayedPlayer();
     }
 
     private void HandleOwnershipChanged(PropertyDefinitionSO property, PlayerState owner)
@@ -43,18 +48,38 @@ public class PlayerHUDController : MonoBehaviour
 
     public void ShowPlayer(PlayerState player)
     {
+        UnsubscribeFromDisplayedPlayer();
+
         displayedPlayer = player;
-        playerMoney.text = player.Money.ToString();
+        displayedPlayer.OnMoneyChanged += RefreshMoney;
+
+        RefreshMoney();
+        
+        //playerMoney.text = player.Money.ToString();
         currentPlayerText.text = $"{player.DisplayName}'s turn";
         playerNameText.text = player.DisplayName;
         propertiesHeading.text = $"{player.DisplayName}'s properties";
+
         Renderer pawnRenderer = localGameSession.GetPawnForPlayer(player)
             .GetComponentInChildren<Renderer>(true);
+
         Color color = pawnRenderer.sharedMaterial.color;
         color.a = 1f;
+
         currentPlayerColor.color = color;
         playerColor.color = color;
+
         RefreshProperties();
+    }
+    private void UnsubscribeFromDisplayedPlayer()
+    {
+        if (displayedPlayer == null)
+        {
+            return;
+        }
+
+        displayedPlayer.OnMoneyChanged -= RefreshMoney;
+        displayedPlayer = null;
     }
 
     private void RefreshProperties()
@@ -63,5 +88,15 @@ public class PlayerHUDController : MonoBehaviour
             return;
 
         propertiesWindow.Refresh(displayedPlayer, boardDefinition);
+    }
+
+    private void RefreshMoney()
+    {
+        if (displayedPlayer == null)
+        {
+            return;
+        }
+
+        playerMoney.text = displayedPlayer.Money.ToString();
     }
 }

@@ -9,29 +9,8 @@ Status key
 
 NEXT MILESTONE: A COMPLETE LOCAL MATCH FROM MENU TO WINNER
 
-P0 - CONNECT THE FRONTEND AND PLAYER SETUP
-
-[~] Main menu presentation exists.
-    Existing: Assets/Scenes/MainMenu.unity and Main Menu Screen.prefab.
-    Still needed:
-    - Add Back buttons where needed so every menu screen can return safely.
-    - How To Play and Settings must open real panels, or be disabled until those
-      panels exist.
-    - Play Online should open an online lobby later; until networking exists, show a
-      clear "Coming Soon" message or disable the button.
 
 P0 - FIX THE REMAINING LOCAL HUD/TURN ISSUES
-
-[~] Make the HUD money value update immediately.
-    File: Assets/Scripts/Core/PlayerHUD/PlayerHUDController.cs
-    Current state: money is refreshed when ShowPlayer runs at the start of a turn, but
-    the HUD does not subscribe to PlayerState.OnMoneyChanged.
-    - Unsubscribe from the previously displayed player's OnMoneyChanged event.
-    - Subscribe to the newly displayed player's OnMoneyChanged event.
-    - Refresh the money label after purchases, rent, tax, jail fees, and passing GO.
-    - Unsubscribe in OnDisable/OnDestroy to avoid stale callbacks.
-    Acceptance: the visible balance changes during the same turn, without waiting for
-    the next player.
 
 [~] Make Roll Dice button state reliable.
     File: Assets/Scripts/UI/RollDiceButtonController.cs
@@ -197,6 +176,17 @@ P3 - ONLINE MULTIPLAYER (AFTER LOCAL PLAY IS STABLE)
     - Test with multiple clients and delayed/out-of-order messages.
 
 
+P0 - CONNECT THE FRONTEND AND PLAYER SETUP
+
+[~] Main menu presentation exists.
+    Existing: Assets/Scenes/MainMenu.unity and Main Menu Screen.prefab.
+    Still needed:
+    - Add Back buttons where needed so every menu screen can return safely.
+    - How To Play and Settings must open real panels, or be disabled until those
+      panels exist.
+    - Play Online should open an online lobby later; until networking exists, show a
+      clear "Coming Soon" message or disable the button.
+
 P3 - POLISH / OPTIONAL
 
 [ ] Create actual How To Play and Settings screens.
@@ -229,6 +219,7 @@ ALREADY IN PLACE
     Owner Marker in Tile Visual Layout. Verify all four pawn colors in play mode.
 [x] Tile names/default symbols, property group stripes, owner-marker locations, and
     house/hotel anchors are present. Custom tileIcon sprites are still optional.
+[x] Make the HUD money value update immediately.
 
 
 
