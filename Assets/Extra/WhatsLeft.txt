@@ -14,13 +14,9 @@ P0 - CONNECT THE FRONTEND AND PLAYER SETUP
 [~] Main menu presentation exists.
     Existing: Assets/Scenes/MainMenu.unity and Main Menu Screen.prefab.
     Still needed:
-    - Add a MainMenuView that only exposes button events.
-    - Add a MainMenuController that handles navigation.
-    - Play Local must hide Main Menu Screen and show Player Setup Screen.
     - Add Back buttons where needed so every menu screen can return safely.
     - How To Play and Settings must open real panels, or be disabled until those
       panels exist.
-    - Quit Game must call Application.Quit in a build and behave safely in Editor.
     - Play Online should open an online lobby later; until networking exists, show a
       clear "Coming Soon" message or disable the button.
 
@@ -53,17 +49,6 @@ P0 - FIX THE REMAINING LOCAL HUD/TURN ISSUES
     - Disable purchase controls after the first Buy/Decline response.
     - Add a message for bankruptcy caused by unpaid rent, tax, or jail fees.
 
-[x] Gameplay messages are implemented for purchases, paid rent, taxes, jail events,
-    and passing GO through GameMessageController. Verify their order and readability.
-
-[x] Property hover/click details are implemented through PropertyDetailsController.
-    Verify hover, pin-on-click, close, ownership refresh, and every rent format.
-
-[x] Board ownership colors are implemented through BoardOwnershipPresenter and the
-    Owner Marker in Tile Visual Layout. Verify all four pawn colors in play mode.
-
-[x] Tile names/default symbols, property group stripes, owner-marker locations, and
-    house/hotel anchors are present. Custom tileIcon sprites are still optional.
 
 
 P0 - CONNECT THE GAME FINISHED FLOW
@@ -236,6 +221,15 @@ ALREADY IN PLACE
 [x] Pass setup data from MainMenu to Gameplay.
 [x] Local player setup presentation exists.
 [x] Create Gameplay players from the selected setup.
+[x] Gameplay messages are implemented for purchases, paid rent, taxes, jail events,
+    and passing GO through GameMessageController. Verify their order and readability.
+[x] Property hover/click details are implemented through PropertyDetailsController.
+    Verify hover, pin-on-click, close, ownership refresh, and every rent format.
+[x] Board ownership colors are implemented through BoardOwnershipPresenter and the
+    Owner Marker in Tile Visual Layout. Verify all four pawn colors in play mode.
+[x] Tile names/default symbols, property group stripes, owner-marker locations, and
+    house/hotel anchors are present. Custom tileIcon sprites are still optional.
+
 
 
 

@@ -6,6 +6,7 @@ using TMPro;
 public sealed class PlayerSetupController : MonoBehaviour
 {
     [SerializeField] private PlayerSetupPresentation presentation;
+    [SerializeField] private PawnSelectionController pawnSelectionController;
     [SerializeField] private StartGameButton startGameButton;
 
     public event Action<PlayerSetupData> SetupSubmitted;
@@ -56,7 +57,7 @@ public sealed class PlayerSetupController : MonoBehaviour
 
             players.Add(new PlayerSetupEntry(
                 displayName,
-                presentation.GetSelectedPawnId(index)));
+                pawnSelectionController.GetSelectedPawnId(index)));
         }
 
         return new PlayerSetupData(players);
@@ -64,7 +65,7 @@ public sealed class PlayerSetupController : MonoBehaviour
 
     private void ValidateConfiguration()
     {
-        if (presentation == null || startGameButton == null)
+        if (presentation == null || pawnSelectionController == null || startGameButton == null)
         {
             throw new InvalidOperationException(
                 $"{name}'s player-setup dependencies are incomplete.");

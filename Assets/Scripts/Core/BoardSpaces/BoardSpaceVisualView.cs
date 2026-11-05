@@ -24,7 +24,8 @@ public sealed class BoardSpaceVisualView : MonoBehaviour
             throw new ArgumentNullException(nameof(definition));
         }
 
-        if (definition is not PropertyDefinitionSO property)
+        if (definition is not PropertyDefinitionSO property ||
+            property.Group == PropertyGroup.Railroad)
         {
             gameObject.SetActive(false);
             return;
