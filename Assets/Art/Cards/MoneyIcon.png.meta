@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: bced87c06724e9844b11420b8dbb8d31
+guid: 4931722a8be193a4abec97483d110f13
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -3909937241563621937
-    second: RollDIceSelected_0
+      213: -4003021434497007468
+    second: MoneyIcon_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -102,7 +102,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: RollDIceSelected_0
+      name: MoneyIcon_0
       rect:
         serializedVersion: 2
         x: 0
@@ -117,8 +117,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: fc597866bcc1db9c0800000000000000
-      internalID: -3909937241563621937
+      spriteID: 4900888d6396278c0800000000000000
+      internalID: -4003021434497007468
       vertices: []
       indices: 
       edges: []

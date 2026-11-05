@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ca4d0000000000000000000000000002, type: 3}
   m_Name: Repairs 25 Per House 100 Per Hotel
   m_EditorClassIdentifier: Assembly-CSharp::PropertyRepairsCardEffectSO
+  icon: {fileID: 21300000, guid: 6651e0a588885ef4dbc541d78a6b3e3d, type: 3}
   amountPerHouse: 25
   amountPerHotel: 100
-

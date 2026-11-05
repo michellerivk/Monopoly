@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4c2fd0a61078f45409e3f727b8b87ee2, type: 3}
   m_Name: Money Plus 50
   m_EditorClassIdentifier: Assembly-CSharp::MoneyCardEffectSO
+  icon: {fileID: 21300000, guid: 4931722a8be193a4abec97483d110f13, type: 3}
   amount: 50
-

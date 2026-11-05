@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 92659f360f8b5944ab34cdf9916dc6d3, type: 3}
   m_Name: Get Out Of Jail
   m_EditorClassIdentifier: Assembly-CSharp::GetOutOfJailCardEffectSO
-
+  icon: {fileID: 21300000, guid: a75704feb5d79304f8b577a600366d16, type: 3}

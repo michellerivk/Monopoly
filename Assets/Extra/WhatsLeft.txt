@@ -1,5 +1,5 @@
 MONOPOLY - WHAT'S LEFT
-Updated: 2026-11-03
+Updated: 2026-11-06
 
 Status key
 [ ] Not implemented
@@ -30,23 +30,15 @@ P0 - CONNECT THE GAME FINISHED FLOW
     - Do not calculate results by searching UI text; read gameplay state directly.
 
 [~] Winner detection exists in LocalGameSession when one solvent player remains.
-    Verify two-, three-, and four-player endings and ensure GameEnded fires once only.
-
+    - Guard GameEnded explicitly so it cannot be raised more than once.
+    - Verify two-, three-, and four-player endings in PlayMode.
 
 P1 - COMPLETE CHANCE AND COMMUNITY CHEST
 
-[~] BoardSpaceResolver can pause on a card space and later complete it, but there are
-    no decks, cards, effects, or popup yet.
-    - Add separate Chance and Community Chest deck assets.
-    - Add a deck service that shuffles, draws, discards, and reshuffles deterministically.
-    - Add a card popup view/controller with a Continue button.
-    - Implement money gain/loss and payments to/from other players.
-    - Implement movement to a space, movement by N spaces, nearest railroad/utility,
-      Go, and Go To Jail.
-    - Implement Get Out of Jail Free ownership and returning the card to its deck.
-    - Resolve the destination board space after movement when appropriate.
-    - Award GO money only when the card's movement rules say the player passes GO.
-    - Call CompleteCardResolution only after the full effect and popup finish.
+[~] The complete card-resolution code is wired in Gameplay, but still needs PlayMode
+    verification.
+    - Verify that Chance and Community Chest draw from separate shuffled cycling queues.
+    - Verify that Continue hides the popup, resolves each effect once, and resumes the turn.
 
 
 P1 - COMPLETE THE AGREED GAME RULES
@@ -56,7 +48,7 @@ P1 - COMPLETE THE AGREED GAME RULES
     become bankrupt.
     - Add a jail-choice panel before rolling: Pay $50, Roll for Doubles, or Use Card.
     - Disable choices the player cannot afford/use.
-    - Consume a Get Out of Jail Free card correctly.
+    - Connect Use Card to CardResolutionController.TryUseGetOutOfJailCard.
     - Decide whether paying/leaving jail is followed by a normal roll, then implement
       that rule consistently.
 
@@ -66,7 +58,9 @@ P1 - COMPLETE THE AGREED GAME RULES
     - Configure Income Tax and Luxury Tax separately.
     - Display the configured amount on the tile and in gameplay messages.
 
-[ ] Complete rent rules.
+[~] Complete rent rules.
+    Current behavior: railroad and utility rent use their owned-count rules, while
+    streets always use their undeveloped base rent.
     - Add the agreed full-color-group/base-rent bonus for undeveloped streets.
     - Keep railroad rent at 25 x railroads owned (25/50/75/100).
     - Keep utility rent based on dice total and utility count.
@@ -79,9 +73,9 @@ P1 - COMPLETE THE AGREED GAME RULES
 
 P1 - PROPERTY DEVELOPMENT, MORTGAGES, AND DEBT
 
-[ ] Add runtime state per property.
-    Suggested state: owner, development level (0-4 houses/hotel), mortgage state.
-    BoardState currently tracks only PropertyDefinitionSO -> PlayerState ownership.
+[~] Add runtime state per property.
+    Current state: BoardState tracks owner and development level (0-4 houses/5 hotel),
+    but mortgage state is not implemented yet.
 
 [ ] Add buying/selling houses and hotels.
     - Require full color-group ownership.
@@ -199,14 +193,34 @@ ALREADY IN PLACE
     house/hotel anchors are present. Custom tileIcon sprites are still optional.
 [x] Make the HUD money value update immediately.
 [x] Make Roll Dice button state reliable.
+[x] Chance and Community Chest card-definition assets and separate 16-card deck assets.
+[x] Reusable card effects for money, player payments, movement, nearest property types,
+    Go To Jail, Get Out of Jail Free, and property repairs.
+[x] Card movement supports direct/forward movement, passing-GO rewards, destination
+    board-space resolution, and special railroad/utility rent overrides.
+[x] Reusable Card Popup visual prefab/view with title, description, effect icon, and
+    Continue button, plus separate Chance and Community Chest visual variants.
+[x] CyclingCardDeck creates a shuffled runtime queue and draws from the front. Normal
+    cards return to the back after resolution; retained cards stay out until used.
+    A fixed seed can be enabled for repeatable tests.
+[x] CardResolutionController listens for card spaces, selects the correct deck, sends
+    presentation events, executes the effect after Continue, and completes resolution
+    only after the effect callback finishes.
+[x] CardResolutionView switches between the Chance and Community Chest popup variants
+    while keeping deck selection and gameplay rules out of the UI.
+[x] BoardSpaceResolver passes the landing dice total into card-effect resolution.
+[x] Get Out of Jail Free cards are held outside their original runtime deck and
+    CardResolutionController.TryUseGetOutOfJailCard returns the used card to that deck.
+[x] The nearest-utility Chance card uses the previous landing roll and charges ten
+    times that total when the utility is owned.
 
 
 
 
 Recommended immediate implementation order
-3. Fix HUD money subscription and RollDiceButtonController lifecycle.
-4. Connect Game Finished Screen to LocalGameSession.GameEnded.
-5. Playtest one complete two-player local match.
-6. Implement cards and the remaining core rules.
-7. Add development/mortgage/debt handling.
-8. Start online multiplayer only after the local match is reliable.
+1. Connect Game Finished Screen to LocalGameSession.GameEnded.
+2. PlayMode-test the complete Chance and Community Chest resolution flow.
+3. Playtest one complete two-player local match.
+4. Implement the remaining core rules.
+5. Add development/mortgage/debt handling.
+6. Start online multiplayer only after the local match is reliable.

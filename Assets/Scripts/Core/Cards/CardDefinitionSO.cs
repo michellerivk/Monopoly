@@ -21,4 +21,5 @@ public sealed class CardDefinitionSO : ScriptableObject
     public string CardDescription => cardDescription;
     public CardDeckType DeckType => deckType;
     public CardEffectSO Effect => effect;
+    public Sprite Icon => effect != null ? effect.Icon : null;
 }

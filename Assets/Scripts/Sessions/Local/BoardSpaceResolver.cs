@@ -3,7 +3,7 @@ using UnityEngine;
 
 public class BoardSpaceResolver : MonoBehaviour
 {
-    public event Action<PawnController, BoardSpaceType> PickedUpCard;
+    public event Action<PawnController, BoardSpaceType, int> PickedUpCard;
     public event Action<BoardSpaceSO> HandleBoardSpaceResolved;
     public event Action<PlayerState, int, bool> TaxResolved;
     public event Action<PlayerState> SentToJail;
@@ -68,11 +68,17 @@ public class BoardSpaceResolver : MonoBehaviour
                 break;
 
             case BoardSpaceType.Chance:
-                ResolveCardSpace(pawnController, BoardSpaceType.Chance);
+                ResolveCardSpace(
+                    pawnController,
+                    BoardSpaceType.Chance,
+                    diceTotal);
                 break;
 
             case BoardSpaceType.CommunityChest:
-                ResolveCardSpace(pawnController, BoardSpaceType.CommunityChest);
+                ResolveCardSpace(
+                    pawnController,
+                    BoardSpaceType.CommunityChest,
+                    diceTotal);
                 break;
 
             case BoardSpaceType.FreeParking:
@@ -177,16 +183,19 @@ public class BoardSpaceResolver : MonoBehaviour
         }
     }
 
-    private void ResolveCardSpace(PawnController pawnController, BoardSpaceType spaceType)
+    private void ResolveCardSpace(
+        PawnController pawnController,
+        BoardSpaceType spaceType,
+        int diceTotal)
     {
-        Action<PawnController, BoardSpaceType> handlers = PickedUpCard;
+        Action<PawnController, BoardSpaceType, int> handlers = PickedUpCard;
         if (handlers == null)
         {
             AnnounceBoardResolved();
             return;
         }
 
-        handlers.Invoke(pawnController, spaceType);
+        handlers.Invoke(pawnController, spaceType, diceTotal);
     }
 
     private void AnnounceBoardResolved()

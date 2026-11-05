@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: cbe935329688b7943bd25e524d3c4c06
+guid: edc09fe571ae783449215a0754864fdf
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 8490459571808448786
-    second: RollDice_0
+      213: -5929223930454883387
+    second: JailIcon_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -102,7 +102,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: RollDice_0
+      name: JailIcon_0
       rect:
         serializedVersion: 2
         x: 0
@@ -117,8 +117,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 21135750ffb24d570800000000000000
-      internalID: 8490459571808448786
+      spriteID: 5c3cd77ef3a27bda0800000000000000
+      internalID: -5929223930454883387
       vertices: []
       indices: 
       edges: []

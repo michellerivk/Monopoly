@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c79ef93152eefd4e95edcdcc50b4b43, type: 3}
   m_Name: Move To Nearest Utility
   m_EditorClassIdentifier: Assembly-CSharp::MoveToNearestPropertyCardEffectSO
+  icon: {fileID: 21300000, guid: 89e9dc2de3d34a2499fe71b6296a6caf, type: 3}
   propertyType: 3
   ownershipRequirement: 0
   rentMultiplier: 1
   utilityDiceMultiplier: 10
-

@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8c79ef93152eefd4e95edcdcc50b4b43, type: 3}
   m_Name: Move To Nearest Railroad
   m_EditorClassIdentifier: Assembly-CSharp::MoveToNearestPropertyCardEffectSO
+  icon: {fileID: 21300000, guid: 271d35e13c55efb40ac6d3d35325a934, type: 3}
   propertyType: 2
   ownershipRequirement: 0
   rentMultiplier: 2
   utilityDiceMultiplier: 0
-
