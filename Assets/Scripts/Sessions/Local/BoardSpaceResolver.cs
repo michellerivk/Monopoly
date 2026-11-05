@@ -38,7 +38,9 @@ public class BoardSpaceResolver : MonoBehaviour
     public void ResolveBoardSpace(
         PawnController pawnController,
         BoardSpaceSO landedSpace,
-        int diceTotal = 0)
+        int diceTotal = 0,
+        int rentMultiplier = 1,
+        int utilityDiceMultiplier = 0)
     {
         if (pawnController == null)
         {
@@ -89,7 +91,13 @@ public class BoardSpaceResolver : MonoBehaviour
                         $"{landedSpace.name} is ownable but is not a PropertyDefinitionSO.");
                 }
 
-                PropertyResolver.Resolve(state, property, diceTotal, AnnounceBoardResolved);
+                PropertyResolver.Resolve(
+                    state,
+                    property,
+                    diceTotal,
+                    AnnounceBoardResolved,
+                    rentMultiplier,
+                    utilityDiceMultiplier);
                 break;
 
             case BoardSpaceType.Jail:
@@ -132,7 +140,9 @@ public class BoardSpaceResolver : MonoBehaviour
     public void ResolveCardDestination(
         PawnController pawnController,
         BoardSpaceSO destination,
-        int diceTotal = 0)
+        int diceTotal = 0,
+        int rentMultiplier = 1,
+        int utilityDiceMultiplier = 0)
     {
         ValidatePendingCardResolution();
 
@@ -148,7 +158,12 @@ public class BoardSpaceResolver : MonoBehaviour
 
         currentLandedSpace = null;
         isResolving = false;
-        ResolveBoardSpace(pawnController, destination, diceTotal);
+        ResolveBoardSpace(
+            pawnController,
+            destination,
+            diceTotal,
+            rentMultiplier,
+            utilityDiceMultiplier);
     }
 
     private void ValidatePendingCardResolution()

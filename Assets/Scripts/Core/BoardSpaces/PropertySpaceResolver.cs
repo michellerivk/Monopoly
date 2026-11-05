@@ -20,7 +20,9 @@ public sealed class PropertySpaceResolver
         PlayerState currentPlayer,
         PropertyDefinitionSO property,
         int diceTotal,
-        Action completed)
+        Action completed,
+        int rentMultiplier = 1,
+        int utilityDiceMultiplier = 0)
     {
         if (currentPlayer == null)
         {
@@ -42,6 +44,16 @@ public sealed class PropertySpaceResolver
             throw new ArgumentNullException(nameof(completed));
         }
 
+        if (rentMultiplier < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(rentMultiplier));
+        }
+
+        if (utilityDiceMultiplier < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(utilityDiceMultiplier));
+        }
+
         PlayerState owner = boardState.GetOwner(property);
         if (owner == null)
         {
@@ -61,7 +73,12 @@ public sealed class PropertySpaceResolver
             return;
         }
 
-        int rent = CalculateRent(property, owner, diceTotal);
+        int rent = CalculateRent(
+            property,
+            owner,
+            diceTotal,
+            rentMultiplier,
+            utilityDiceMultiplier);
         bool paid = currentPlayer.TrySpendMoney(rent);
         if (paid)
         {
@@ -133,28 +150,39 @@ public sealed class PropertySpaceResolver
     private int CalculateRent(
         PropertyDefinitionSO property,
         PlayerState owner,
-        int diceTotal)
+        int diceTotal,
+        int rentMultiplier,
+        int utilityDiceMultiplier)
     {
+        int baseRent;
         switch (property.RentCalculation)
         {
             case RentCalculation.FixedByDevelopment:
-                return property.GetRent(0);
+                baseRent = property.GetRent(0);
+                break;
 
             case RentCalculation.RailroadOwnedCount:
             {
                 int ownedRailroads = boardState.CountOwnedInGroup(owner, PropertyGroup.Railroad);
-                return checked(property.GetRent(0) * ownedRailroads);
+                baseRent = checked(property.GetRent(0) * ownedRailroads);
+                break;
             }
 
             case RentCalculation.UtilityDiceMultiplier:
             {
                 int ownedUtilities = boardState.CountOwnedInGroup(owner, PropertyGroup.Utility);
-                return checked(diceTotal * property.GetRent(ownedUtilities - 1));
+                int multiplier = utilityDiceMultiplier > 0
+                    ? utilityDiceMultiplier
+                    : property.GetRent(ownedUtilities - 1);
+                baseRent = checked(diceTotal * multiplier);
+                break;
             }
 
             default:
                 throw new ArgumentOutOfRangeException(
                     nameof(property), property.RentCalculation, "Unsupported rent calculation.");
         }
+
+        return checked(baseRent * rentMultiplier);
     }
 }

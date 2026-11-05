@@ -59,6 +59,27 @@ public sealed class CardEffectContext
     public IReadOnlyList<PlayerState> Players { get; }
     public int DiceTotal { get; }
 
+    private int destinationRentMultiplier = 1;
+    private int destinationUtilityDiceMultiplier;
+
+    public void ConfigureDestinationRent(
+        int rentMultiplier,
+        int utilityDiceMultiplier = 0)
+    {
+        if (rentMultiplier < 1)
+        {
+            throw new ArgumentOutOfRangeException(nameof(rentMultiplier));
+        }
+
+        if (utilityDiceMultiplier < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(utilityDiceMultiplier));
+        }
+
+        destinationRentMultiplier = rentMultiplier;
+        destinationUtilityDiceMultiplier = utilityDiceMultiplier;
+    }
+
     public void CompleteCardResolution(CardEffectSO effect)
     {
         if (effect == null)
@@ -78,6 +99,8 @@ public sealed class CardEffectContext
         BoardSpaceResolver.ResolveCardDestination(
             Pawn,
             destination,
-            DiceTotal);
+            DiceTotal,
+            destinationRentMultiplier,
+            destinationUtilityDiceMultiplier);
     }
 }

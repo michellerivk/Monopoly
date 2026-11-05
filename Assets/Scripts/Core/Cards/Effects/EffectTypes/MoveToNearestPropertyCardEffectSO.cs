@@ -27,11 +27,18 @@ public sealed class MoveToNearestPropertyCardEffectSO : CardEffectSO
     [SerializeField]
     private PropertyOwnershipRequirement ownershipRequirement;
 
+    [SerializeField, Min(1)] private int rentMultiplier = 1;
+    [SerializeField, Min(0)] private int utilityDiceMultiplier;
+
     public override bool ResolveDestinationSpace => true;
 
     public override void Resolve(CardEffectContext context, Action completed)
     {
         ValidateArguments(context, completed);
+
+        context.ConfigureDestinationRent(
+            rentMultiplier,
+            utilityDiceMultiplier);
 
         int spacesToMove = FindSpacesToNearestProperty(context);
         MoveForward(context.Pawn, spacesToMove, completed);
