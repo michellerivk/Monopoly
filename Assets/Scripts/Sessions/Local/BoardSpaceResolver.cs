@@ -20,10 +20,10 @@ public class BoardSpaceResolver : MonoBehaviour
         remove => PropertyResolver.PropertyPurchased -= value;
     }
 
-    public event Action<PlayerState, PlayerState, PropertyDefinitionSO, int> RentPaid
+    public event Action<PlayerState, PlayerState, PropertyDefinitionSO, int, bool> RentResolved
     {
-        add => PropertyResolver.RentPaid += value;
-        remove => PropertyResolver.RentPaid -= value;
+        add => PropertyResolver.RentResolved += value;
+        remove => PropertyResolver.RentResolved -= value;
     }
 
     private readonly BoardState boardState = new();

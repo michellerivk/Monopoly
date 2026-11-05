@@ -9,7 +9,7 @@ public sealed class PropertySpaceResolver
 
     public event Action<PlayerState, PropertyDefinitionSO, Action<bool>> PurchaseOffered;
     public event Action<PlayerState, PropertyDefinitionSO> PropertyPurchased;
-    public event Action<PlayerState, PlayerState, PropertyDefinitionSO, int> RentPaid;
+    public event Action<PlayerState, PlayerState, PropertyDefinitionSO, int, bool> RentResolved;
 
     public PropertySpaceResolver(BoardState boardState)
     {
@@ -62,13 +62,13 @@ public sealed class PropertySpaceResolver
         }
 
         int rent = CalculateRent(property, owner, diceTotal);
-        if (currentPlayer.TrySpendMoney(rent))
+        bool paid = currentPlayer.TrySpendMoney(rent);
+        if (paid)
         {
             owner.AddMoney(rent);
             Debug.Log(
                 $"[Property] {currentPlayer.DisplayName} paid ${rent} rent to " +
                 $"{owner.DisplayName} for {property.DisplayName}.");
-            RentPaid?.Invoke(currentPlayer, owner, property, rent);
         }
         else
         {
@@ -78,6 +78,7 @@ public sealed class PropertySpaceResolver
                 $"{property.DisplayName} and was declared bankrupt.");
         }
 
+        RentResolved?.Invoke(currentPlayer, owner, property, rent, paid);
         completed.Invoke();
     }
 

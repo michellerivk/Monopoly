@@ -12647,8 +12647,6 @@ MonoBehaviour:
   playerBalance: {fileID: 1672413607}
   afterPurchaseBalance: {fileID: 780000022}
   buyForXDollars: {fileID: 1912583716}
-  buyButton: {fileID: 2144320134}
-  declineButton: {fileID: 1842198474}
 --- !u!114 &1914672168
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12664,6 +12662,8 @@ MonoBehaviour:
   propertyUITextChanger: {fileID: 1914672167}
   boardSpaceResolver: {fileID: 87160992}
   purchasePanel: {fileID: 183837620}
+  buyButton: {fileID: 2144320134}
+  declineButton: {fileID: 1842198474}
 --- !u!1 &1936644960
 GameObject:
   m_ObjectHideFlags: 0

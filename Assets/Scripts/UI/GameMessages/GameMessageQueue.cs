@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -10,16 +11,31 @@ public sealed class GameMessageQueue : MonoBehaviour, IGameMessageQueue
     private float fadeSeconds;
     private Coroutine messageRoutine;
 
-    public void Initialize(IGameMessageView view, float displaySeconds, float fadeSeconds)
+    public void Initialize(
+        IGameMessageView view,
+        float defaultDisplaySeconds,
+        float fadeSeconds)
     {
-        this.view = view;
-        this.displaySeconds = displaySeconds;
+        this.view = view ?? throw new ArgumentNullException(nameof(view));
+
+        if (defaultDisplaySeconds <= 0f)
+        {
+            throw new ArgumentOutOfRangeException(nameof(defaultDisplaySeconds));
+        }
+
+        if (fadeSeconds <= 0f)
+        {
+            throw new ArgumentOutOfRangeException(nameof(fadeSeconds));
+        }
+
+        displaySeconds = defaultDisplaySeconds;
         this.fadeSeconds = fadeSeconds;
     }
 
     public void Enqueue(string message)
     {
         pendingMessages.Enqueue(message);
+
         if (messageRoutine == null && isActiveAndEnabled)
         {
             messageRoutine = StartCoroutine(DisplayQueue());

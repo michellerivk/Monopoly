@@ -5,13 +5,16 @@ public sealed class GameMessageFormatter : IGameMessageFormatter
         return $"{buyer.DisplayName} bought {property.DisplayName} for ${property.PurchasePrice}.";
     }
 
-    public string RentPaid(
+    public string RentResolved(
         PlayerState payer,
         PlayerState owner,
         PropertyDefinitionSO property,
-        int amount)
+        int amount,
+        bool paid)
     {
-        return $"{payer.DisplayName} paid {owner.DisplayName} ${amount} rent for {property.DisplayName}.";
+        return paid
+            ? $"{payer.DisplayName} paid {owner.DisplayName} ${amount} rent for {property.DisplayName}."
+            : $"{payer.DisplayName} could not pay ${amount} rent for {property.DisplayName} and went bankrupt.";
     }
 
     public string TaxResolved(PlayerState player, int amount, bool paid)

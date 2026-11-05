@@ -1,7 +1,12 @@
 public interface IGameMessageFormatter
 {
     string PropertyPurchased(PlayerState buyer, PropertyDefinitionSO property);
-    string RentPaid(PlayerState payer, PlayerState owner, PropertyDefinitionSO property, int amount);
+    string RentResolved(
+        PlayerState payer,
+        PlayerState owner,
+        PropertyDefinitionSO property,
+        int amount,
+        bool paid);
     string TaxResolved(PlayerState player, int amount, bool paid);
     string SentToJail(PlayerState player);
     string LeftJailByDoubles(PlayerState player);

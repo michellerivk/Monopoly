@@ -101,7 +101,6 @@ public class TurnController : MonoBehaviour
         activePawn.MovementEnded += HandleMovementFinished;
 
         SetPhase(TurnPhase.WaitingForRoll);
-
         dicePairView.ShowWaitingForRoll();
     }
 

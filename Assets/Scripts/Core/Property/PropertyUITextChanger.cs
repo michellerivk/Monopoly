@@ -24,10 +24,6 @@ public class PropertyUITextChanger : MonoBehaviour
     [SerializeField] private TextMeshProUGUI afterPurchaseBalance;
     [SerializeField] private TextMeshProUGUI buyForXDollars;
 
-    [Header("Buttons")]
-    [SerializeField] private Button buyButton;
-    [SerializeField] private Button declineButton;
-
     public void SetUILabels(PropertyDefinitionSO property, int balance, int balanceAfter)
     {
         SetUILabels(property.PurchasePrice, property.GetRent(0),
@@ -61,7 +57,6 @@ public class PropertyUITextChanger : MonoBehaviour
     public void SetUILabels(int purchase, int rent, 
                 int mortgage, int balance, int balanceAfter)
     {
-        buyButton.interactable = balance >= purchase;
         ChangePropertyUITexts(purchase, rent, mortgage,
                                 balance, balanceAfter);
     }

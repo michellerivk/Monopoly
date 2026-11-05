@@ -36,7 +36,7 @@ public sealed class GameMessageController : MonoBehaviour
     private void OnEnable()
     {
         boardSpaceResolver.PropertyPurchased += HandlePropertyPurchased;
-        boardSpaceResolver.RentPaid += HandleRentPaid;
+        boardSpaceResolver.RentResolved += HandleRentResolved;
         boardSpaceResolver.TaxResolved += HandleTaxResolved;
         boardSpaceResolver.SentToJail += HandleSentToJail;
         turnController.LeftJailByDoubles += HandleLeftJailByDoubles;
@@ -54,7 +54,7 @@ public sealed class GameMessageController : MonoBehaviour
         if (boardSpaceResolver != null)
         {
             boardSpaceResolver.PropertyPurchased -= HandlePropertyPurchased;
-            boardSpaceResolver.RentPaid -= HandleRentPaid;
+            boardSpaceResolver.RentResolved -= HandleRentResolved;
             boardSpaceResolver.TaxResolved -= HandleTaxResolved;
             boardSpaceResolver.SentToJail -= HandleSentToJail;
         }
@@ -85,13 +85,15 @@ public sealed class GameMessageController : MonoBehaviour
         messageQueue.Enqueue(formatter.PropertyPurchased(buyer, property));
     }
 
-    private void HandleRentPaid(
+    private void HandleRentResolved(
         PlayerState payer,
         PlayerState owner,
         PropertyDefinitionSO property,
-        int amount)
+        int amount,
+        bool paid)
     {
-        messageQueue.Enqueue(formatter.RentPaid(payer, owner, property, amount));
+        messageQueue.Enqueue(
+            formatter.RentResolved(payer, owner, property, amount, paid));
     }
 
     private void HandleTaxResolved(PlayerState player, int amount, bool paid)

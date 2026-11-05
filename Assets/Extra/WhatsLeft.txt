@@ -12,22 +12,12 @@ NEXT MILESTONE: A COMPLETE LOCAL MATCH FROM MENU TO WINNER
 
 P0 - FIX THE REMAINING LOCAL HUD/TURN ISSUES
 
-[~] Make Roll Dice button state reliable.
-    File: Assets/Scripts/UI/RollDiceButtonController.cs
-    - Add OnDisable and unsubscribe from TurnController.OnPhaseChanged.
-    - Set the initial interactable state immediately when the component is enabled.
-    - Validate missing Button/TurnController references with a useful error.
-    - Confirm it is enabled only during TurnPhase.WaitingForRoll.
-    Acceptance: repeated enable/disable does not create duplicate subscriptions and the
-    button can never roll while dice, movement, or space resolution is active.
-
 [~] Make turn changes unmistakable.
     - Show a short "Player Name's turn" transition/message before enabling Roll Dice.
     - Keep the purchase/rent message visible long enough to understand why the turn
       changed, because resolving a purchase currently completes the turn immediately.
     - Disable purchase controls after the first Buy/Decline response.
     - Add a message for bankruptcy caused by unpaid rent, tax, or jail fees.
-
 
 
 P0 - CONNECT THE GAME FINISHED FLOW
@@ -220,6 +210,7 @@ ALREADY IN PLACE
 [x] Tile names/default symbols, property group stripes, owner-marker locations, and
     house/hotel anchors are present. Custom tileIcon sprites are still optional.
 [x] Make the HUD money value update immediately.
+[x] Make Roll Dice button state reliable.
 
 
 
