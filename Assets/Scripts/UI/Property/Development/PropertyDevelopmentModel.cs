@@ -11,8 +11,10 @@ public sealed class PropertyDevelopmentModel
     public string NextRentText { get; }
     public string StatusText { get; }
     public string ActionText { get; }
+    public string SellActionText { get; }
     public int DevelopmentLevel { get; }
     public bool CanBuyDevelopment { get; }
+    public bool CanSellDevelopment { get; }
     public Color PropertyColor { get; }
 
     public PropertyDevelopmentModel(
@@ -25,8 +27,10 @@ public sealed class PropertyDevelopmentModel
         string nextRentText,
         string statusText,
         string actionText,
+        string sellActionText,
         int developmentLevel,
         bool canBuyDevelopment,
+        bool canSellDevelopment,
         Color propertyColor)
     {
         PropertyName = propertyName;
@@ -38,8 +42,10 @@ public sealed class PropertyDevelopmentModel
         NextRentText = nextRentText;
         StatusText = statusText;
         ActionText = actionText;
+        SellActionText = sellActionText;
         DevelopmentLevel = developmentLevel;
         CanBuyDevelopment = canBuyDevelopment;
+        CanSellDevelopment = canSellDevelopment;
         PropertyColor = propertyColor;
     }
 }

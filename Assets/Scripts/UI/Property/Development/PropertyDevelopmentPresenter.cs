@@ -4,15 +4,19 @@ public sealed class PropertyDevelopmentPresenter
 {
     private readonly BoardState boardState;
     private readonly PropertyDevelopmentService developmentService;
+    private readonly PropertyDevelopmentSaleService saleService;
 
     public PropertyDevelopmentPresenter(
         BoardState boardState,
-        PropertyDevelopmentService developmentService)
+        PropertyDevelopmentService developmentService,
+        PropertyDevelopmentSaleService saleService)
     {
         this.boardState = boardState ??
             throw new ArgumentNullException(nameof(boardState));
         this.developmentService = developmentService ??
             throw new ArgumentNullException(nameof(developmentService));
+        this.saleService = saleService ??
+            throw new ArgumentNullException(nameof(saleService));
     }
 
     public PropertyDevelopmentModel Present(
@@ -32,6 +36,8 @@ public sealed class PropertyDevelopmentPresenter
         int level = boardState.GetDevelopmentLevel(property);
         PropertyDevelopmentCheck check =
             developmentService.CanBuyDevelopment(player, property);
+        PropertyDevelopmentSaleCheck saleCheck =
+            saleService.CanSellDevelopment(player, property);
 
         return new PropertyDevelopmentModel(
             property.DisplayName,
@@ -43,10 +49,12 @@ public sealed class PropertyDevelopmentPresenter
                 : $"Development cost: ${property.DevelopmentCost}",
             $"Current rent: ${property.GetRent(level)}",
             FormatNextRent(property, level),
-            FormatStatus(check.FailureReason, property),
+            FormatStatus(check, saleCheck, property, level),
             FormatAction(property, level),
+            FormatSellAction(property, level),
             level,
             check.IsAllowed,
+            saleCheck.IsAllowed,
             property.PropertyColor);
     }
 
@@ -86,7 +94,46 @@ public sealed class PropertyDevelopmentPresenter
         };
     }
 
-    private static string FormatStatus(
+    private string FormatSellAction(
+        PropertyDefinitionSO property,
+        int level)
+    {
+        int refund = saleService.GetRefund(property);
+        return level switch
+        {
+            0 => "NOTHING TO SELL",
+            5 => $"SELL HOTEL  (+${refund})",
+            _ => $"SELL HOUSE  (+${refund})"
+        };
+    }
+
+    private string FormatStatus(
+        PropertyDevelopmentCheck buyCheck,
+        PropertyDevelopmentSaleCheck saleCheck,
+        PropertyDefinitionSO property,
+        int level)
+    {
+        if (buyCheck.IsAllowed && saleCheck.IsAllowed)
+        {
+            return "You can buy or sell one development here.";
+        }
+
+        if (buyCheck.IsAllowed)
+        {
+            return "You can purchase the next development.";
+        }
+
+        if (saleCheck.IsAllowed)
+        {
+            return $"You can sell one development for ${saleService.GetRefund(property)}.";
+        }
+
+        return level > 0
+            ? FormatSaleStatus(saleCheck.FailureReason, property)
+            : FormatPurchaseStatus(buyCheck.FailureReason, property);
+    }
+
+    private static string FormatPurchaseStatus(
         PropertyDevelopmentFailureReason reason,
         PropertyDefinitionSO property)
     {
@@ -110,6 +157,30 @@ public sealed class PropertyDevelopmentPresenter
                 "This property's development cost is not configured.",
             PropertyDevelopmentFailureReason.InsufficientFunds =>
                 $"You need ${property.DevelopmentCost} to build here.",
+            _ => throw new ArgumentOutOfRangeException(nameof(reason), reason, null)
+        };
+    }
+
+    private static string FormatSaleStatus(
+        PropertyDevelopmentSaleFailureReason reason,
+        PropertyDefinitionSO property)
+    {
+        return reason switch
+        {
+            PropertyDevelopmentSaleFailureReason.None =>
+                "You can sell one development.",
+            PropertyDevelopmentSaleFailureReason.PlayerIsBankrupt =>
+                "A bankrupt player cannot sell development.",
+            PropertyDevelopmentSaleFailureReason.PropertyIsNotAStreet =>
+                "Only streets can have development.",
+            PropertyDevelopmentSaleFailureReason.PropertyIsNotOwnedByPlayer =>
+                "You do not own this property.",
+            PropertyDevelopmentSaleFailureReason.PropertyHasNoDevelopment =>
+                "This property has no development to sell.",
+            PropertyDevelopmentSaleFailureReason.DevelopmentMustBeSoldEvenly =>
+                $"Sell evenly across {property.CityName}.",
+            PropertyDevelopmentSaleFailureReason.DevelopmentCostIsNotConfigured =>
+                "This property's development cost is not configured.",
             _ => throw new ArgumentOutOfRangeException(nameof(reason), reason, null)
         };
     }

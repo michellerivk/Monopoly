@@ -10,6 +10,7 @@ public sealed class PropertyDevelopmentView : MonoBehaviour, IPropertyDevelopmen
     private static readonly Color EmptySlotColor = new(0.76f, 0.78f, 0.82f, 1f);
     private static readonly Color HouseColor = new(0.20f, 0.68f, 0.22f, 1f);
     private static readonly Color HotelColor = new(0.88f, 0.20f, 0.18f, 1f);
+    private static readonly Color SellAvailableColor = new(0.90f, 0.48f, 0.10f, 1f);
 
     [Header("Property")]
     [SerializeField] private Image propertyHeader;
@@ -34,15 +35,19 @@ public sealed class PropertyDevelopmentView : MonoBehaviour, IPropertyDevelopmen
     [Header("Actions")]
     [SerializeField] private Button buyButton;
     [SerializeField] private TextMeshProUGUI actionText;
+    [SerializeField] private Button sellButton;
+    [SerializeField] private TextMeshProUGUI sellActionText;
     [SerializeField] private Button closeButton;
 
     public event Action BuyRequested;
+    public event Action SellRequested;
     public event Action CloseRequested;
 
     private void Awake()
     {
         ValidateReferences();
         buyButton.onClick.AddListener(NotifyBuyRequested);
+        sellButton.onClick.AddListener(NotifySellRequested);
         closeButton.onClick.AddListener(NotifyCloseRequested);
     }
 
@@ -58,17 +63,25 @@ public sealed class PropertyDevelopmentView : MonoBehaviour, IPropertyDevelopmen
         nextRentText.text = model.NextRentText;
         statusText.text = model.StatusText;
         actionText.text = model.ActionText;
+        sellActionText.text = model.SellActionText;
 
-        statusPanel.color = model.CanBuyDevelopment
+        bool canChangeDevelopment =
+            model.CanBuyDevelopment || model.CanSellDevelopment;
+        statusPanel.color = canChangeDevelopment
             ? new Color(0.77f, 0.94f, 0.71f, 1f)
             : new Color(1f, 0.84f, 0.80f, 1f);
-        statusText.color = model.CanBuyDevelopment
+        statusText.color = canChangeDevelopment
             ? new Color(0.05f, 0.30f, 0.07f, 1f)
             : new Color(0.45f, 0.08f, 0.06f, 1f);
 
         buyButton.interactable = model.CanBuyDevelopment;
         buyButton.GetComponent<Image>().color = model.CanBuyDevelopment
             ? AvailableColor
+            : UnavailableColor;
+
+        sellButton.interactable = model.CanSellDevelopment;
+        sellButton.GetComponent<Image>().color = model.CanSellDevelopment
+            ? SellAvailableColor
             : UnavailableColor;
 
         bool hasHotel = model.DevelopmentLevel == 5;
@@ -101,6 +114,11 @@ public sealed class PropertyDevelopmentView : MonoBehaviour, IPropertyDevelopmen
         {
             closeButton.onClick.RemoveListener(NotifyCloseRequested);
         }
+
+        if (sellButton != null)
+        {
+            sellButton.onClick.RemoveListener(NotifySellRequested);
+        }
     }
 
     private void NotifyBuyRequested()
@@ -113,6 +131,11 @@ public sealed class PropertyDevelopmentView : MonoBehaviour, IPropertyDevelopmen
         CloseRequested?.Invoke();
     }
 
+    private void NotifySellRequested()
+    {
+        SellRequested?.Invoke();
+    }
+
     private void ValidateReferences()
     {
         if (propertyHeader == null || propertyName == null || groupName == null ||
@@ -120,7 +143,7 @@ public sealed class PropertyDevelopmentView : MonoBehaviour, IPropertyDevelopmen
             currentRentText == null || nextRentText == null || statusPanel == null ||
             statusText == null || houseSlots == null || houseSlots.Length != 4 ||
             hotelSlot == null || buyButton == null || actionText == null ||
-            closeButton == null)
+            sellButton == null || sellActionText == null || closeButton == null)
         {
             throw new InvalidOperationException(
                 $"{name}'s property-development view references are incomplete.");

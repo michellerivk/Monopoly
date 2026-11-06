@@ -86,6 +86,53 @@ public sealed class BoardState : IPropertyOwnershipReader
         return false;
     }
 
+    public bool TryTransferOwner(
+        PropertyDefinitionSO property,
+        PlayerState currentOwner,
+        PlayerState newOwner)
+    {
+        if (property == null)
+        {
+            throw new ArgumentNullException(nameof(property));
+        }
+
+        if (currentOwner == null)
+        {
+            throw new ArgumentNullException(nameof(currentOwner));
+        }
+
+        if (newOwner == null)
+        {
+            throw new ArgumentNullException(nameof(newOwner));
+        }
+
+        if (currentOwner == newOwner || GetOwner(property) != currentOwner)
+        {
+            return false;
+        }
+
+        propertyOwners[property] = newOwner;
+        if (!currentOwner.RemoveProperty(property))
+        {
+            propertyOwners[property] = currentOwner;
+            return false;
+        }
+
+        try
+        {
+            newOwner.AddProperty(property);
+        }
+        catch
+        {
+            propertyOwners[property] = currentOwner;
+            currentOwner.AddProperty(property);
+            throw;
+        }
+
+        OwnershipChanged?.Invoke(property, newOwner);
+        return true;
+    }
+
     public void RemoveOwner(PropertyDefinitionSO property)
     {
         if (property == null)

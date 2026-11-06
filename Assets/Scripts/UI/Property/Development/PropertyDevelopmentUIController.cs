@@ -11,6 +11,7 @@ public sealed class PropertyDevelopmentUIController : MonoBehaviour
     [SerializeField] private PropertyDevelopmentView view;
 
     private PropertyDevelopmentService developmentService;
+    private PropertyDevelopmentSaleService saleService;
     private PropertyDevelopmentPresenter presenter;
     private PropertyDefinitionSO displayedProperty;
 
@@ -21,10 +22,15 @@ public sealed class PropertyDevelopmentUIController : MonoBehaviour
         developmentService = PropertyDevelopmentServiceFactory.Create(
             boardView.Definition,
             boardSpaceResolver.BoardState);
+        saleService = PropertyDevelopmentSaleServiceFactory.Create(
+            boardView.Definition,
+            boardSpaceResolver.BoardState);
         presenter = new PropertyDevelopmentPresenter(
             boardSpaceResolver.BoardState,
-            developmentService);
+            developmentService,
+            saleService);
         view.BuyRequested += BuyDevelopment;
+        view.SellRequested += SellDevelopment;
         view.CloseRequested += Close;
     }
 
@@ -62,6 +68,7 @@ public sealed class PropertyDevelopmentUIController : MonoBehaviour
         if (view != null)
         {
             view.BuyRequested -= BuyDevelopment;
+            view.SellRequested -= SellDevelopment;
             view.CloseRequested -= Close;
         }
     }
@@ -94,6 +101,20 @@ public sealed class PropertyDevelopmentUIController : MonoBehaviour
         }
 
         developmentService.TryBuyDevelopment(
+            localGameSession.CurrentPlayer,
+            displayedProperty);
+        Refresh();
+    }
+
+    private void SellDevelopment()
+    {
+        if (displayedProperty == null ||
+            turnController.Phase != TurnPhase.WaitingForEndTurn)
+        {
+            return;
+        }
+
+        saleService.TrySellDevelopment(
             localGameSession.CurrentPlayer,
             displayedProperty);
         Refresh();
