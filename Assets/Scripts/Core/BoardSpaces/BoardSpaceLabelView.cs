@@ -43,6 +43,11 @@ public sealed class BoardSpaceLabelView : MonoBehaviour
             return $"{property.DisplayName}\n<size=70%>${property.PurchasePrice}</size>";
         }
 
+        if (definition is TaxSpaceDefinitionSO taxSpace)
+        {
+            return $"{taxSpace.DisplayName}\n<size=70%>${taxSpace.TaxAmount}</size>";
+        }
+
         return definition.DisplayName;
     }
 

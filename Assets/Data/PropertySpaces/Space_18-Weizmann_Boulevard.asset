@@ -19,6 +19,7 @@ MonoBehaviour:
   propertyColor: {r: 0.95, g: 0.50, b: 0.12, a: 1}
   purchasePrice: 180
   mortgageValue: 90
+  developmentCost: 100
   rentCalculation: 0
   rentByDevelopmentLevel:
   - 14
