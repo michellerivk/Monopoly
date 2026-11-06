@@ -7,6 +7,7 @@ public sealed class BoardState : IPropertyOwnershipReader
     private readonly Dictionary<PropertyDefinitionSO, int> developmentLevels = new();
 
     public event Action<PropertyDefinitionSO, PlayerState> OwnershipChanged;
+    public event Action<PropertyDefinitionSO, int> DevelopmentLevelChanged;
 
     public PlayerState GetOwner(PropertyDefinitionSO property)
     {
@@ -98,8 +99,14 @@ public sealed class BoardState : IPropertyOwnershipReader
         }
 
         propertyOwners.Remove(property);
-        developmentLevels.Remove(property);
+        bool removedDevelopment = developmentLevels.Remove(property);
         owner.RemoveProperty(property);
+
+        if (removedDevelopment)
+        {
+            DevelopmentLevelChanged?.Invoke(property, 0);
+        }
+
         OwnershipChanged?.Invoke(property, null);
     }
 
@@ -153,6 +160,11 @@ public sealed class BoardState : IPropertyOwnershipReader
                 $"{property.DisplayName} has no owner.");
         }
 
+        if (GetDevelopmentLevel(property) == level)
+        {
+            return;
+        }
+
         if (level == 0)
         {
             developmentLevels.Remove(property);
@@ -161,5 +173,7 @@ public sealed class BoardState : IPropertyOwnershipReader
         {
             developmentLevels[property] = level;
         }
+
+        DevelopmentLevelChanged?.Invoke(property, level);
     }
 }

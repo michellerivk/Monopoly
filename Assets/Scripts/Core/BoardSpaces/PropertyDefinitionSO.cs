@@ -29,6 +29,7 @@ public sealed class PropertyDefinitionSO : BoardSpaceSO
     [SerializeField] private Color propertyColor = Color.white;
     [SerializeField, Min(0)] private int purchasePrice;
     [SerializeField, Min(0)] private int mortgageValue;
+    [SerializeField, Min(0)] private int developmentCost;
     [SerializeField] private RentCalculation rentCalculation;
     [SerializeField] private int[] rentByDevelopmentLevel = new int[6];
 
@@ -37,6 +38,7 @@ public sealed class PropertyDefinitionSO : BoardSpaceSO
     public Color PropertyColor => propertyColor;
     public int PurchasePrice => purchasePrice;
     public int MortgageValue => mortgageValue;
+    public int DevelopmentCost => developmentCost;
     public RentCalculation RentCalculation => rentCalculation;
     public int RentTierCount => rentByDevelopmentLevel?.Length ?? 0;
 
