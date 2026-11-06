@@ -52,12 +52,6 @@ P1 - COMPLETE THE AGREED GAME RULES
     - Decide whether paying/leaving jail is followed by a normal roll, then implement
       that rule consistently.
 
-[ ] Give tax spaces their own configured amounts.
-    Current state: BoardSpaceResolver charges a hard-coded $200 for every tax space.
-    - Add a TaxSpaceDefinitionSO or taxAmount field in the appropriate data model.
-    - Configure Income Tax and Luxury Tax separately.
-    - Display the configured amount on the tile and in gameplay messages.
-
 [~] Complete rent rules.
     Current behavior: railroad and utility rent use their owned-count rules, while
     streets always use their undeveloped base rent.
@@ -67,8 +61,7 @@ P1 - COMPLETE THE AGREED GAME RULES
     - Add tests for every group/count/tier.
 
 [ ] Decide and document the auction rule.
-    - If auctions are included, start one after a declined or unaffordable property.
-    - If auctions are excluded, state that explicitly in the in-game rules.
+    - Start an auction after a declined or unaffordable property.
 
 
 P1 - PROPERTY DEVELOPMENT, MORTGAGES, AND DEBT
@@ -213,6 +206,7 @@ ALREADY IN PLACE
     CardResolutionController.TryUseGetOutOfJailCard returns the used card to that deck.
 [x] The nearest-utility Chance card uses the previous landing roll and charges ten
     times that total when the utility is owned.
+[x] Give tax spaces their own configured amounts.
 
 
 

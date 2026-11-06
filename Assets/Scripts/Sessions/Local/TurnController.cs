@@ -106,16 +106,22 @@ public class TurnController : MonoBehaviour
 
     public void RollDice()
     {
-        if (Phase != TurnPhase.WaitingForRoll)
+        if (!CanRollDice())
         {
-            Debug.LogWarning("The dice cannot be rolled during this turn phase.");
             return;
         }
 
-        SetPhase(TurnPhase.RollingDice);
+        StartDiceRoll(diceController.RollDice());
+    }
 
-        currentRoll = diceController.RollDice();
-        dicePairView.PlayRoll(currentRoll);
+    public void RollDice(DiceRoll roll)
+    {
+        if (!CanRollDice())
+        {
+            return;
+        }
+
+        StartDiceRoll(roll);
     }
 
     private void HandleRollFinished(DiceRoll roll)
@@ -291,6 +297,24 @@ public class TurnController : MonoBehaviour
 
         Phase = phase;
         OnPhaseChanged?.Invoke(phase);
+    }
+
+    private bool CanRollDice()
+    {
+        if (Phase == TurnPhase.WaitingForRoll)
+        {
+            return true;
+        }
+
+        Debug.LogWarning("The dice cannot be rolled during this turn phase.");
+        return false;
+    }
+
+    private void StartDiceRoll(DiceRoll roll)
+    {
+        SetPhase(TurnPhase.RollingDice);
+        currentRoll = roll;
+        dicePairView.PlayRoll(currentRoll);
     }
     
 }

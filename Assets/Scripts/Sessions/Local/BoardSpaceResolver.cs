@@ -112,15 +112,24 @@ public class BoardSpaceResolver : MonoBehaviour
                 break;
 
             case BoardSpaceType.Tax:
-                const int taxAmount = 200;
+                if (landedSpace is not TaxSpaceDefinitionSO taxSpace)
+                {
+                    currentLandedSpace = null;
+                    isResolving = false;
+
+                    throw new InvalidOperationException(
+                        $"{landedSpace.name} is a tax space but is not a TaxSpaceDefinitionSO.");
+                }
+
+                int taxAmount = taxSpace.TaxAmount;
                 bool taxPaid = state.TrySpendMoney(taxAmount);
+
                 if (!taxPaid)
                 {
                     state.DeclareBankrupt();
                 }
 
                 TaxResolved?.Invoke(state, taxAmount, taxPaid);
-
                 AnnounceBoardResolved();
                 break;
 

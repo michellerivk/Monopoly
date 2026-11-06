@@ -9,8 +9,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 97a5cce33c975b842aec01739b60e793, type: 3}
+  m_Script: {fileID: 11500000, guid: e086b58d825ffd744bf8215dce734e3e, type: 3}
   m_Name: Space_04-Income_Tax
-  m_EditorClassIdentifier: Assembly-CSharp::BoardSpaceSO
+  m_EditorClassIdentifier: Assembly-CSharp::TaxSpaceDefinitionSO
   spaceType: 4
-  Index: 4
+  displayName: Income Tax
+  tileIcon: {fileID: 0}
+  taxAmount: 200
