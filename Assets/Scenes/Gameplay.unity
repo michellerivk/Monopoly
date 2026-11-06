@@ -1282,6 +1282,7 @@ RectTransform:
   - {fileID: 790100001}
   - {fileID: 790100013}
   - {fileID: 790100025}
+  - {fileID: 314399901}
   m_Father: {fileID: 675689674}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -2165,6 +2166,7 @@ GameObject:
   - component: {fileID: 675689677}
   - component: {fileID: 675689678}
   - component: {fileID: 675689679}
+  - component: {fileID: 675689680}
   m_Layer: 0
   m_Name: PlayerHUD
   m_TagString: Untagged
@@ -2242,6 +2244,7 @@ MonoBehaviour:
   canvasRoot: {fileID: 314393462}
   boardSpaceResolver: {fileID: 87160992}
   localGameSession: {fileID: 87160993}
+  turnController: {fileID: 87160991}
   interactionSourceBehaviour: {fileID: 675689679}
 --- !u!114 &675689678
 MonoBehaviour:
@@ -2273,6 +2276,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d5000000000000000000000000000001, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BoardSpaceInteractionRouter
+--- !u!114 &675689680
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 675689673}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dfdbda6f9c9848c192ab1f3e58fe93e5, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PropertyDevelopmentUIController
+  boardView: {fileID: 1070257172}
+  boardSpaceResolver: {fileID: 87160992}
+  localGameSession: {fileID: 87160993}
+  turnController: {fileID: 87160991}
+  propertyDetailsController: {fileID: 675689677}
+  view: {fileID: 314399902}
 --- !u!1001 &691353871
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9119,6 +9140,7 @@ GameObject:
   - component: {fileID: 1070257171}
   - component: {fileID: 1070257172}
   - component: {fileID: 1070257173}
+  - component: {fileID: 1070257174}
   m_Layer: 0
   m_Name: Board
   m_TagString: Untagged
@@ -9214,6 +9236,22 @@ MonoBehaviour:
   boardView: {fileID: 1070257172}
   boardSpaceResolver: {fileID: 87160992}
   localGameSession: {fileID: 87160993}
+--- !u!114 &1070257174
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1070257170}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b7b64347be644a8a74b1e5f97afba17, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::BoardDevelopmentPresenter
+  boardView: {fileID: 1070257172}
+  boardSpaceResolver: {fileID: 87160992}
+  housePrefab: {fileID: 100300000, guid: b1000000000000000000000000000003, type: 3}
+  hotelPrefab: {fileID: 100400000, guid: b1000000000000000000000000000004, type: 3}
 --- !u!1 &1114782533
 GameObject:
   m_ObjectHideFlags: 0
@@ -14649,6 +14687,35 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 6ac490aa453f1af428e8058da854803b, type: 3}
+--- !u!1001 &314399900
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 314393462}
+    m_Modifications: []
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: aed0b2a430a49ec4f9fda13a3046caea, type: 3}
+--- !u!224 &314399901 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 6293225360573281476, guid: aed0b2a430a49ec4f9fda13a3046caea, type: 3}
+  m_PrefabInstance: {fileID: 314399900}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &314399902 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 2398608439540045758, guid: aed0b2a430a49ec4f9fda13a3046caea, type: 3}
+  m_PrefabInstance: {fileID: 314399900}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 48567bad65bc4e6297c2ac74a22df314, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PropertyDevelopmentView
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

@@ -16,8 +16,10 @@ public sealed class PropertyDetailsView : MonoBehaviour, IPropertyDetailsView
     private TextMeshProUGUI mortgageValue;
     private TextMeshProUGUI rentRows;
     private Button closeButton;
+    private Button developmentButton;
 
     public event Action CloseRequested;
+    public event Action DevelopmentRequested;
 
     public void Initialize(
         Image header,
@@ -28,7 +30,8 @@ public sealed class PropertyDetailsView : MonoBehaviour, IPropertyDetailsView
         TextMeshProUGUI purchasePrice,
         TextMeshProUGUI mortgageValue,
         TextMeshProUGUI rentRows,
-        Button closeButton)
+        Button closeButton,
+        Button developmentButton)
     {
         this.header = header;
         this.propertyName = propertyName;
@@ -39,7 +42,9 @@ public sealed class PropertyDetailsView : MonoBehaviour, IPropertyDetailsView
         this.mortgageValue = mortgageValue;
         this.rentRows = rentRows;
         this.closeButton = closeButton;
+        this.developmentButton = developmentButton;
         closeButton.onClick.AddListener(NotifyCloseRequested);
+        developmentButton.onClick.AddListener(NotifyDevelopmentRequested);
     }
 
     public void Render(PropertyDetailsModel model)
@@ -67,17 +72,34 @@ public sealed class PropertyDetailsView : MonoBehaviour, IPropertyDetailsView
         }
     }
 
+    public void SetDevelopmentAction(bool visible, bool interactable)
+    {
+        developmentButton.gameObject.SetActive(visible);
+        developmentButton.interactable = interactable;
+    }
+
     private void OnDestroy()
     {
         if (closeButton != null)
         {
             closeButton.onClick.RemoveListener(NotifyCloseRequested);
         }
+
+
+        if (developmentButton != null)
+        {
+            developmentButton.onClick.RemoveListener(NotifyDevelopmentRequested);
+        }
     }
 
     private void NotifyCloseRequested()
     {
         CloseRequested?.Invoke();
+    }
+
+    private void NotifyDevelopmentRequested()
+    {
+        DevelopmentRequested?.Invoke();
     }
 
     private static Color GetContrastingTextColor(Color background)

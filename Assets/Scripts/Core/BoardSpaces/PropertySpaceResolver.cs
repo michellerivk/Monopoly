@@ -158,7 +158,8 @@ public sealed class PropertySpaceResolver
         switch (property.RentCalculation)
         {
             case RentCalculation.FixedByDevelopment:
-                baseRent = property.GetRent(0);
+                int developmentLevel = boardState.GetDevelopmentLevel(property);
+                baseRent = property.GetRent(developmentLevel);
                 break;
 
             case RentCalculation.RailroadOwnedCount:

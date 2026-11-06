@@ -49,4 +49,15 @@ public sealed class BoardSpaceView : MonoBehaviour
     {
         visualView?.ClearOwner();
     }
+
+    public void SetDevelopmentLevel(
+        int developmentLevel,
+        GameObject housePrefab,
+        GameObject hotelPrefab)
+    {
+        visualView?.SetDevelopmentLevel(
+            developmentLevel,
+            housePrefab,
+            hotelPrefab);
+    }
 }

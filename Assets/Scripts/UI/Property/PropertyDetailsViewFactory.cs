@@ -20,11 +20,13 @@ public sealed class PropertyDetailsViewFactory : IPropertyDetailsViewFactory
         TextMeshProUGUI mortgageValue = CreateInfoRow(root.transform, "Mortgage Value", -202f);
         CreateRentHeading(root.transform);
         TextMeshProUGUI rentRows = CreateRentRows(root.transform);
+        Button developmentButton = CreateDevelopmentButton(root.transform);
 
         PropertyDetailsView view = root.AddComponent<PropertyDetailsView>();
         view.Initialize(
             header, propertyName, subtitle, ownerText, ownerColor,
-            purchasePrice, mortgageValue, rentRows, closeButton);
+            purchasePrice, mortgageValue, rentRows, closeButton, developmentButton);
+        view.SetDevelopmentAction(false, false);
         view.SetVisible(false);
         return view;
     }
@@ -153,8 +155,26 @@ public sealed class PropertyDetailsViewFactory : IPropertyDetailsViewFactory
         GameplayUIFactory.SetRect(
             rows.rectTransform,
             new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0.5f, 1f),
-            new Vector2(0f, -304f), new Vector2(-48f, 258f));
+            new Vector2(0f, -304f), new Vector2(-48f, 202f));
         rows.lineSpacing = 11f;
         return rows;
+    }
+
+    private static Button CreateDevelopmentButton(Transform parent)
+    {
+        Button button = GameplayUIFactory.CreateButton(
+            "Develop Property", parent, new Color(0.14f, 0.55f, 0.18f, 1f));
+        GameplayUIFactory.SetRect(
+            button.GetComponent<RectTransform>(),
+            new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
+            new Vector2(0f, 18f), new Vector2(230f, 48f));
+
+        TextMeshProUGUI label = GameplayUIFactory.CreateText(
+            "Develop Label", button.transform, "DEVELOP", 20f, Color.white);
+        GameplayUIFactory.SetRect(
+            label.rectTransform, Vector2.zero, Vector2.one,
+            new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+        label.fontStyle = FontStyles.Bold;
+        return button;
     }
 }
