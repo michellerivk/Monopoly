@@ -10,16 +10,25 @@ public sealed class BoardSpaceInteractionRouter : MonoBehaviour,
 
     public void Enter(PropertyDefinitionSO property)
     {
-        PropertyEntered?.Invoke(property);
+        if (isActiveAndEnabled)
+        {
+            PropertyEntered?.Invoke(property);
+        }
     }
 
     public void Exit(PropertyDefinitionSO property)
     {
-        PropertyExited?.Invoke(property);
+        if (isActiveAndEnabled)
+        {
+            PropertyExited?.Invoke(property);
+        }
     }
 
     public void Click(PropertyDefinitionSO property)
     {
-        PropertyClicked?.Invoke(property);
+        if (isActiveAndEnabled)
+        {
+            PropertyClicked?.Invoke(property);
+        }
     }
 }

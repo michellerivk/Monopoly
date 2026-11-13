@@ -15,6 +15,7 @@ public sealed class PlayerState
     public int JailTurnCount { get; private set; }
     public int GetOutOfJailCardCount { get; private set; }
     public bool IsBankrupt { get; private set; }
+    public PlayerMatchStatistics MatchStatistics { get; } = new();
     public IReadOnlyList<PropertyDefinitionSO> OwnedProperties => ownedPropertiesView;
 
     public event Action OnMoneyChanged;

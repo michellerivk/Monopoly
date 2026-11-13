@@ -83,6 +83,7 @@ public sealed class PropertySpaceResolver
         if (paid)
         {
             owner.AddMoney(rent);
+            owner.MatchStatistics.RecordRentCollected(rent);
             Debug.Log(
                 $"[Property] {currentPlayer.DisplayName} paid ${rent} rent to " +
                 $"{owner.DisplayName} for {property.DisplayName}.");

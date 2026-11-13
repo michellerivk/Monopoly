@@ -9,13 +9,14 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 400000}
+  - component: {fileID: 114900}
   m_Layer: 5
   m_Name: Game Finished Screen
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &400000
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1862,3 +1863,27 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_TextWrappingMode: 0
   m_RaycastTarget: 0
+--- !u!114 &114900
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27f9046ece44478d926594851c22b7c4, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::GameFinishedView
+  screen: {fileID: 100000}
+  heading: {fileID: 240004}
+  winnerName: {fileID: 240006}
+  pawnLabel: {fileID: 240007}
+  pawnColorBand: {fileID: 230004}
+  finalMoney: {fileID: 240011}
+  properties: {fileID: 241020}
+  railroadsAndUtilities: {fileID: 241021}
+  buildings: {fileID: 241022}
+  rentCollected: {fileID: 241023}
+  playAgainButton: {fileID: 250030}
+  mainMenuButton: {fileID: 250031}

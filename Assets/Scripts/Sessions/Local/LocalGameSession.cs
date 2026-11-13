@@ -15,6 +15,7 @@ public class LocalGameSession : MonoBehaviour
 
     public int ActivePlayerIndex { get; private set; }
     public bool IsGameOver { get; private set; }
+    public PlayerState Winner { get; private set; }
     public PlayerState CurrentPlayer { get; private set; }
     public int PlayerCount => pawnControllers.Length;
     public IReadOnlyList<PawnController> PawnControllers => pawnControllers;
@@ -228,6 +229,11 @@ public class LocalGameSession : MonoBehaviour
 
     private bool TryEndGame()
     {
+        if (IsGameOver)
+        {
+            return true;
+        }
+
         int activePlayerCount = 0;
         PlayerState winner = null;
 
@@ -248,6 +254,8 @@ public class LocalGameSession : MonoBehaviour
         }
 
         IsGameOver = true;
+        Winner = winner;
+        turnController.FinishGame();
         GameEnded?.Invoke(winner);
         return true;
     }

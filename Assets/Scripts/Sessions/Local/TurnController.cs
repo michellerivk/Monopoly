@@ -288,6 +288,19 @@ public class TurnController : MonoBehaviour
         TurnCompleted?.Invoke(completedPawn, currentRoll, completedSpace);
     }
 
+    public void FinishGame()
+    {
+        if (activePawn != null)
+        {
+            activePawn.MovementEnded -= HandleMovementFinished;
+        }
+
+        activePawn = null;
+        pendingResolvedSpace = null;
+        doublesOutcome = DoublesRollOutcome.EndTurnAfterResolution;
+        SetPhase(TurnPhase.GameOver);
+    }
+
     private void SetPhase(TurnPhase phase)
     {
         if (Phase == phase)

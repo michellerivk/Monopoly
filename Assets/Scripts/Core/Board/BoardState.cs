@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-public sealed class BoardState : IPropertyOwnershipReader
+public sealed class BoardState : IPropertyOwnershipReader, IPropertyDevelopmentReader
 {
     private readonly Dictionary<PropertyDefinitionSO, PlayerState> propertyOwners = new();
     private readonly Dictionary<PropertyDefinitionSO, int> developmentLevels = new();
