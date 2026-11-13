@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 public sealed class GetOutOfJailCardStore
 {
-    private readonly Dictionary<PlayerState, Queue<HeldCard>> cardsByPlayer = new();
+    private readonly Dictionary<PlayerState, Queue<HeldJailCard>> cardsByPlayer = new();
 
     public void Hold(
         PlayerState player,
@@ -32,13 +32,13 @@ public sealed class GetOutOfJailCardStore
                 nameof(card));
         }
 
-        if (!cardsByPlayer.TryGetValue(player, out Queue<HeldCard> heldCards))
+        if (!cardsByPlayer.TryGetValue(player, out Queue<HeldJailCard> heldCards))
         {
-            heldCards = new Queue<HeldCard>();
+            heldCards = new Queue<HeldJailCard>();
             cardsByPlayer.Add(player, heldCards);
         }
 
-        heldCards.Enqueue(new HeldCard(card, sourceDeck));
+        heldCards.Enqueue(new HeldJailCard(card, sourceDeck));
     }
 
     public bool TryUse(PlayerState player)
@@ -48,7 +48,7 @@ public sealed class GetOutOfJailCardStore
             throw new ArgumentNullException(nameof(player));
         }
 
-        if (!cardsByPlayer.TryGetValue(player, out Queue<HeldCard> heldCards) ||
+        if (!cardsByPlayer.TryGetValue(player, out Queue<HeldJailCard> heldCards) ||
             heldCards.Count == 0)
         {
             return false;
@@ -60,7 +60,7 @@ public sealed class GetOutOfJailCardStore
                 $"{player.DisplayName}'s jail-card count does not match the held cards.");
         }
 
-        HeldCard usedCard = heldCards.Dequeue();
+        HeldJailCard usedCard = heldCards.Dequeue();
         usedCard.SourceDeck.ReturnToBottom(usedCard.Card);
 
         if (heldCards.Count == 0)
@@ -71,17 +71,24 @@ public sealed class GetOutOfJailCardStore
         return true;
     }
 
-    private sealed class HeldCard
+    public void SettleCards(PlayerState debtor, PlayerState creditor)
     {
-        public HeldCard(
-            CardDefinitionSO card,
-            CyclingCardDeck sourceDeck)
+        if (cardsByPlayer.TryGetValue(debtor, out Queue<HeldJailCard> held))
         {
-            Card = card;
-            SourceDeck = sourceDeck;
+            while (held.Count > 0)
+            {
+                HeldJailCard card = held.Dequeue();
+                debtor.TryUseGetOutOfJailCard();
+                if (creditor == null) card.SourceDeck.ReturnToBottom(card.Card);
+                else
+                {
+                    Hold(creditor, card.Card, card.SourceDeck);
+                    creditor.ReceiveGetOutOfJailCard();
+                }
+            }
+            cardsByPlayer.Remove(debtor);
         }
-
-        public CardDefinitionSO Card { get; }
-        public CyclingCardDeck SourceDeck { get; }
+        // Also clear any count assigned directly by debug tools.
+        while (debtor.TryUseGetOutOfJailCard()) { }
     }
 }

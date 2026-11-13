@@ -21,12 +21,14 @@ public sealed class PropertyDetailsViewFactory : IPropertyDetailsViewFactory
         CreateRentHeading(root.transform);
         TextMeshProUGUI rentRows = CreateRentRows(root.transform);
         Button developmentButton = CreateDevelopmentButton(root.transform);
+        Button financeButton = CreateFinanceButton(root.transform);
 
         PropertyDetailsView view = root.AddComponent<PropertyDetailsView>();
         view.Initialize(
             header, propertyName, subtitle, ownerText, ownerColor,
-            purchasePrice, mortgageValue, rentRows, closeButton, developmentButton);
+            purchasePrice, mortgageValue, rentRows, closeButton, developmentButton, financeButton);
         view.SetDevelopmentAction(false, false);
+        view.SetFinanceAction(false, false);
         view.SetVisible(false);
         return view;
     }
@@ -37,7 +39,7 @@ public sealed class PropertyDetailsViewFactory : IPropertyDetailsViewFactory
         GameplayUIFactory.SetRect(
             root.GetComponent<RectTransform>(),
             new Vector2(1f, 0.5f), new Vector2(1f, 0.5f), new Vector2(1f, 0.5f),
-            new Vector2(-28f, 0f), new Vector2(400f, 590f));
+            new Vector2(-28f, 0f), new Vector2(400f, 650f));
         Outline outline = root.AddComponent<Outline>();
         outline.effectColor = new Color(0.05f, 0.06f, 0.08f, 0.45f);
         outline.effectDistance = new Vector2(3f, -3f);
@@ -167,7 +169,7 @@ public sealed class PropertyDetailsViewFactory : IPropertyDetailsViewFactory
         GameplayUIFactory.SetRect(
             button.GetComponent<RectTransform>(),
             new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0.5f, 0f),
-            new Vector2(0f, 18f), new Vector2(230f, 48f));
+            new Vector2(0f, 78f), new Vector2(230f, 48f));
 
         TextMeshProUGUI label = GameplayUIFactory.CreateText(
             "Develop Label", button.transform, "DEVELOP", 20f, Color.white);
@@ -175,6 +177,17 @@ public sealed class PropertyDetailsViewFactory : IPropertyDetailsViewFactory
             label.rectTransform, Vector2.zero, Vector2.one,
             new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
         label.fontStyle = FontStyles.Bold;
+        return button;
+    }
+
+    private static Button CreateFinanceButton(Transform parent)
+    {
+        Button button = GameplayUIFactory.CreateButton("Manage Mortgage", parent, new Color(0.12f, 0.35f, 0.50f));
+        GameplayUIFactory.SetRect(button.GetComponent<RectTransform>(), new Vector2(0.5f, 0f),
+            new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 18f), new Vector2(290f, 48f));
+        TextMeshProUGUI label = GameplayUIFactory.CreateText("Label", button.transform, "MANAGE / MORTGAGE", 19f, Color.white);
+        GameplayUIFactory.SetRect(label.rectTransform, Vector2.zero, Vector2.one,
+            new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
         return button;
     }
 }

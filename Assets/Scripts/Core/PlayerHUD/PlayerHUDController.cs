@@ -21,6 +21,7 @@ public class PlayerHUDController : MonoBehaviour
     {
         localGameSession.TurnStarted += ShowPlayer;
         boardSpaceResolver.BoardState.OwnershipChanged += HandleOwnershipChanged;
+        boardSpaceResolver.BoardState.Mortgages.Changed += HandleMortgageChanged;
 
         // Also refresh if the HUD is enabled after the turn has already started.
         if (localGameSession.CurrentPlayer != null)
@@ -33,6 +34,7 @@ public class PlayerHUDController : MonoBehaviour
     {
         localGameSession.TurnStarted -= ShowPlayer;
         boardSpaceResolver.BoardState.OwnershipChanged -= HandleOwnershipChanged;
+        boardSpaceResolver.BoardState.Mortgages.Changed -= HandleMortgageChanged;
         UnsubscribeFromDisplayedPlayer();
     }
     private void OnDestroy()
@@ -45,6 +47,8 @@ public class PlayerHUDController : MonoBehaviour
         // Refresh on removals too, where owner is null.
         RefreshProperties();
     }
+
+    private void HandleMortgageChanged(PropertyDefinitionSO property, bool mortgaged) => RefreshProperties();
 
     public void ShowPlayer(PlayerState player)
     {
@@ -87,7 +91,7 @@ public class PlayerHUDController : MonoBehaviour
         if (displayedPlayer == null)
             return;
 
-        propertiesWindow.Refresh(displayedPlayer, boardDefinition);
+        propertiesWindow.Refresh(displayedPlayer, boardDefinition, boardSpaceResolver.BoardState.Mortgages);
     }
 
     private void RefreshMoney()

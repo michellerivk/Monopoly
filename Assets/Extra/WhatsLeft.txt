@@ -1,231 +1,178 @@
 MONOPOLY - WHAT'S LEFT
-Updated: 2026-11-13
+Updated: 2026-11-14
 
 Status key
-[ ] Not implemented
-[~] Partly implemented or created visually, but still needs wiring/testing
-[x] Implemented in the project; verify during a complete match
+[x] Implemented, decided, or verified as stated
+[ ] Remaining work or verification
+[~] Additional coverage or ongoing improvement
 
-Based on the current scripts and saved scenes/prefabs. Game-finished runtime and
-Editor/test code compile with the project's Unity compiler/reference assemblies.
-The two managed statistics checks passed outside Unity. The reported Editor run
-failed the three flow fixtures on expected gameplay logs. Explicit log expectations
-have been added; an Editor rerun and a complete manual match are still pending.
+LOCAL GAME STATUS
 
-P1 - COMPLETE THE AGREED GAME RULES
+The local game is feature-complete for the agreed scope and current custom rules.
+On 2026-11-14, the user reported that all tests passed after the shared scene-flow
+startup/frame fixes. This supersedes the earlier report of 34 scene-test failures.
+The latest passing result is user-reported; no new XML report was provided here.
 
-[~] Jail rules are only partially implemented.
-    Current behavior: roll for doubles; after three failures, automatically pay $50 or
-    become bankrupt.
-    - Add a jail-choice panel before rolling: Pay $50, Roll for Doubles, or Use Card.
-    - Disable choices the player cannot afford/use.
-    - Connect Use Card to CardResolutionController.TryUseGetOutOfJailCard.
-    - Decide whether paying/leaving jail is followed by a normal roll, then implement
-      that rule consistently.
-
-[~] Complete rent rules.
-    Current behavior:
-    - Streets use BoardState's development level and the configured rent tier.
-    - Railroad rent is 25 x railroads owned (25/50/75/100 in the current assets).
-      The resolver multiplies the base rent by count rather than reading higher
-      configured tiers; keep the display/data consistent with this rule, or change
-      both calculation and data if a different schedule is chosen.
-    - Utility rent uses the landing dice total and owned-utility multiplier.
-    - Card effects can override railroad and utility rent multipliers.
-    Still needed:
-    - Confirm/document whether undeveloped full-color-group rent bonuses are intended;
-      no such bonus is currently applied.
-    - Add tests for every group/count/tier.
-
-[ ] Decide and document the auction rule.
-    Current behavior: declined or unsuccessful purchases simply complete resolution.
-    - Start an auction after a declined or unaffordable property.
+There are no known unfinished local gameplay features in the agreed scope.
+Complete manual matches, standalone-build testing, and visual/usability checks
+remain before considering the local release ready. Passing automated tests does
+not mark those checks complete or guarantee every possible match scenario.
 
 
-P1 - MORTGAGES, DEBT, AND REMAINING PROPERTY RULES
+AGREED RULES AND CURRENT SCOPE
 
-[ ] Decide/document whether finite bank house/hotel supplies are part of the rules.
-    No shared building-supply inventory or shortage restriction is implemented.
-
-[ ] Add mortgages.
-    Existing: PropertyDefinitionSO contains MortgageValue and the UI displays that
-    configured value. This is not runtime mortgage state or a mortgage action.
-    - Mortgage/unmortgage actions and repayment cost.
-    - No rent while a property is mortgaged.
-    - Do not allow mortgaging a color group that still has buildings.
-    - Display mortgage state on the board, property list, and detail card.
-
-[ ] Replace immediate bankruptcy with a debt-resolution flow.
-    Current state: failed rent/tax/jail/card payments immediately call DeclareBankrupt.
-    DeclareBankrupt only sets a flag. Turn rotation skips bankrupt players, but their
-    money, properties, held jail cards, and pawns are not resolved by a bankruptcy flow.
-    - Record the creditor and amount owed.
-    - Allow selling buildings and mortgaging before bankruptcy.
-    - On bankruptcy to a player, transfer remaining money/properties correctly.
-    - On bankruptcy to the bank, return or auction properties according to chosen rules.
-    - Remove/disable the bankrupt pawn and controls.
-    - Emit one bankruptcy event for messages and winner detection.
-
-[~] Optional: player-to-player trading has service groundwork, but no gameplay UI.
-    Existing: PropertySaleService, PropertyOwnershipTransferService, validators, and
-    BoardState.TryTransferOwner support property-for-money sales/ownership changes.
-    Transfers require an undeveloped color group. No player-facing offer/accept flow
-    calls these services yet. Decide the intended scope before adding trading UI.
+[x] Full color groups do not give an undeveloped rent bonus.
+[x] Houses and hotels have unlimited supply; no finite bank inventory is planned.
+[x] Streets charge their configured development-tier rent.
+[x] Current railroad rent is $25 x railroads owned ($25/$50/$75/$100).
+[x] Utilities use the landing dice total and configured owned-utility multiplier.
+[x] Card effects can override railroad/utility rent multipliers.
+[x] Mortgaged properties collect no rent.
+[x] Every building in a color group must be sold before mortgaging or trading its
+    properties. A mortgaged street blocks building throughout its color group.
+[x] Unmortgaging costs principal plus 10%, with the fee rounded up.
+[x] Mortgages stay with properties transferred to another player. There is no
+    transfer-time fee; principal plus 10% is paid when redeeming later.
+[x] Bankruptcy to the bank returns properties to unowned status and clears their
+    mortgages/development. No immediate bank auctions are part of this rule.
+[x] Building sales refund half the configured development cost per level. A hotel
+    represents five invested levels in the current development system.
+[x] Trading supports cash and multiple properties on both sides, including gifts.
+    Held jail cards, counteroffer negotiation, and trade history are outside the
+    current trading scope. Trading is unavailable during debt resolution.
+[x] Existing Main Menu controls are accepted for this version. How To Play,
+    Settings, and Play Online are future work at the user's request.
 
 
-P2 - ARCHITECTURE CLEANUP AND TESTING
-
-[ ] Extract the existing nested/co-located classes into their own top-level files.
-    - PropertyRentFormatter.cs contains PropertyRentFormatter, three formatting
-      strategies, and RentRowText (five classes in one file).
-    - GetOutOfJailCardStore.cs contains the nested HeldCard class.
-    - Preserve behavior while meeting the project's one-class-per-file/no-nesting rules.
-
-[ ] Update Assets/BoardVisuals/README.md.
-    It still says development state and runtime building visuals do not exist.
-
-[ ] Resolve the unused session abstraction.
-    IGameSession exists, but LocalGameSession and NetworkGameSession do not implement it.
-    - Redesign IGameSession around the operations/events actually shared by local and
-      online games, then implement it, or remove it until a real abstraction exists.
-    - UI controllers should depend on narrow interfaces rather than concrete sessions
-      where practical.
-    - Keep every interface in its own script file, following the project's convention.
-
-[~] Extend EditMode tests.
-    Existing: Assets/Tests/Editor/GameFinished contains statistics, rent tracking,
-    and results-presenter fixtures. They compile; Unity execution is pending.
-    - PlayerState money, jail cards, jail turns, and bankruptcy transitions.
-    - BoardState ownership/removal/group counts.
-    - Property purchase and rent for street/railroad/utility cases.
-    - Doubles, jail, tax, card effects, development, mortgage, and debt rules as added.
-
-[~] Extend PlayMode coverage.
-    Existing: GameFinishedFlowTests is an Editor fixture that enters PlayMode for
-    two-, three-, and four-player endings, results/input, replay, and menu cleanup.
-    It compiles; Unity execution is pending. Add coverage for the remaining flows:
-    - Main Menu -> Local Setup -> Gameplay scene flow.
-    - A complete two-player match ending at Game Finished Screen.
-    - Roll button phases, purchase decision single-use behavior, and HUD money refresh.
-    - Property hover/click, message queue ordering, and ownership markers.
-    - Separate Chance/Community Chest decks, single-use Continue, chained card
-      destinations, purchases/rent after card movement, and turn resumption.
-    - Held jail cards leave their source deck and return when used.
-    - Development availability, even building/selling, hotel transitions, and visuals.
-
-[ ] Manual resolution/input checks.
-    - 16:9 at 1920x1080 and a smaller Game view.
-    - Different aspect ratios and text lengths.
-    - Mouse plus keyboard/gamepad navigation if supported.
-    - Long player names, long property lists, repeated clicks, and reopening panels.
-
-
-P3 - ONLINE MULTIPLAYER (AFTER LOCAL PLAY IS STABLE)
-
-[ ] Replace the empty NetworkGameSession placeholder.
-    - Choose the networking stack and define server/host authority.
-    - Host/create room, join by code, leave, ready state, and host start.
-    - Add a real Online Lobby panel in MainMenu.
-    - Synchronize player identity, selected pawn/color, turn, dice result, position,
-      money, property state, jail state, and game-over state.
-    - Only the deciding player may use roll/purchase/jail/property controls.
-    - Validate rolls, purchases, transfers, and turn actions on the authority.
-    - Handle disconnect, reconnect, host loss, and returning to menu.
-    - Test with multiple clients and delayed/out-of-order messages.
-
-
-P0 - CONNECT THE FRONTEND AND PLAYER SETUP
-
-[~] Local setup/start is connected; finish the remaining menu actions/navigation.
-    Existing: Assets/Scenes/MainMenu.unity and Main Menu Screen.prefab.
-    Play Local opens Player Setup; Start Game saves the setup and loads Gameplay.
-    Gameplay creates the selected players/pawns. Quit is wired. How To Play,
-    Settings, and Play Online are enabled buttons without implemented actions.
-    Still needed:
-    - Add Back buttons where needed so every menu screen can return safely.
-    - How To Play and Settings must open real panels, or be disabled until those
-      panels exist.
-    - Play Online should open an online lobby later; until networking exists, show a
-      clear "Coming Soon" message or disable the button.
-
-P3 - POLISH / OPTIONAL
-
-[ ] Create actual How To Play and Settings screens.
-[ ] Sound effects/music, volume settings, and clearer transition animations.
-[ ] Save/load local matches if desired.
-[ ] Accessibility: scalable text, contrast, reduced motion, and keyboard navigation.
-[ ] Optional lucky number/start-player selection visual.
-
-
-ALREADY IN PLACE
+IMPLEMENTED LOCAL GAME
 
 [x] MainMenu and Gameplay scenes are in build order.
-[x] Main Menu, Player Setup, and Game Finished visual prefabs exist.
-[x] Game Finished Screen is placed in Gameplay, starts hidden, and shows winner
-    results on GameEnded. Replay/menu buttons, input blocking, and rent-collected
-    statistics are implemented; the new Unity verification fixtures are still pending.
+[x] Play Local -> player setup -> Gameplay, with selected names and pawns retained.
+[x] Fresh local matches start with $1,500 configured for each selected pawn.
 [x] One shared board with 40 configured spaces.
-[x] Local turn rotation, dice animation, pawn movement, and passing GO rewards.
-[x] Property buying/declining, ownership state, and basic rent transfers.
-[x] Purchase popup, property details card, property list, and board tile labels.
-[x] Property group stripes, owner markers, and house/hotel visual assets/anchors.
-[x] Short gameplay-message queue for the implemented transaction/jail events.
-[x] Basic jail-roll handling, bankruptcy flags, and last-player-standing detection.
-[x] Doubles.
-[x] Pass setup data from MainMenu to Gameplay.
-[x] Local player setup presentation exists.
-[x] Create Gameplay players from the selected setup.
-[x] Gameplay messages are implemented for purchases, paid rent, taxes, jail events,
-    and passing GO through GameMessageController. Verify their order and readability.
-[x] Property hover/click details are implemented through PropertyDetailsController.
-    Verify hover, pin-on-click, close, ownership refresh, and every rent format.
-[x] Board ownership colors are implemented through BoardOwnershipPresenter and the
-    Owner Marker in Tile Visual Layout. Verify all four pawn colors in play mode.
-[x] Tile names/default symbols, property group stripes, owner-marker locations, and
-    house/hotel anchors are present. Custom tileIcon sprites are still optional.
-[x] HUD money subscribes to PlayerState.OnMoneyChanged for immediate refresh.
-[x] Roll Dice and End Turn buttons follow their allowed turn phases; commands also
-    guard against use in the wrong phase. Verify repeated clicks in PlayMode.
-[x] Chance and Community Chest card-definition assets and separate 16-card deck assets.
-[x] Reusable card effects for money, player payments, movement, nearest property types,
-    Go To Jail, Get Out of Jail Free, and property repairs.
-[x] Card movement supports direct/forward movement, passing-GO rewards, destination
-    board-space resolution, and special railroad/utility rent overrides.
-[x] Reusable Card Popup visual prefab/view with title, description, effect icon, and
-    Continue button, plus separate Chance and Community Chest visual variants.
-[x] CyclingCardDeck creates a shuffled runtime queue and draws from the front. Normal
-    cards return to the back after resolution; retained cards stay out until used.
-    A fixed seed can be enabled for repeatable tests.
-[x] CardResolutionController listens for card spaces, selects the correct deck, sends
-    presentation events, executes the effect after Continue, and completes resolution
-    only after the effect callback finishes.
-[x] CardResolutionView switches between the Chance and Community Chest popup variants
-    while keeping deck selection and gameplay rules out of the UI.
-[x] BoardSpaceResolver passes the landing dice total into card-effect resolution.
-[x] Get Out of Jail Free cards are held outside their original runtime deck and
-    CardResolutionController.TryUseGetOutOfJailCard returns the used card to that deck.
-[x] The nearest-utility Chance card uses the previous landing roll and charges ten
-    times that total when the utility is owned.
-[x] Tax spaces have their own configured amounts: Income Tax $200, Luxury Tax $100.
-[x] House/hotel buying, selling, development-based street rent, management UI, and
-    board development visuals are implemented (see property-rule verification above).
-[x] Connect the existing Game Finished Screen to the end of a match.
-[x] Connect available result data and add rent-collected statistics.
-[x] Winner detection has an explicit one-shot guard.
-[x] Rerun GameFinishedFlowTests in the open Editor after the log-expectation fix.
-[x] Runtime ownership and development state exist in BoardState.
-[x] Buying/selling houses and hotels is implemented and wired in Gameplay.
+[x] Turn rotation, dice animation, pawn movement, passing GO rewards, and doubles.
+[x] Property purchase offers, declining, ownership, and street/railroad/utility rent.
+[x] Auctions after declined, unaffordable, or unsuccessful property purchases.
+    Bidding, withdrawals, winning-price payment, unsold results, and continuation.
+[x] House/hotel buying and selling, even development rules, and board building visuals.
+[x] Property details, property lists, ownership colors, mortgage labels, and HUD money.
+[x] Separate shuffled Chance and Community Chest runtime decks with 16 cards each.
+[x] Money, player-payment, movement, nearest-property, jail, retained-card, and
+    property-repair effects; destination resolution waits for its continuation.
+[x] Held Get Out of Jail Free cards leave their source deck and return when used.
+[x] Jail choices: Pay $50, Roll for Doubles, or Use Card, with unavailable choices
+    disabled. Paying/using a card restores a normal roll; mandatory fines use debt.
+[x] Taxes: Income Tax $200 and Luxury Tax $100.
+[x] Runtime mortgages and mortgage/redemption actions in the finance panel.
+[x] Debt resolution for rent, tax, mandatory jail fines, card payments, and repairs.
+    Debtor/creditor/amount/reason are recorded; building sales and mortgages can
+    raise funds before Pay Debt or an eligible bankruptcy declaration.
+[x] Player bankruptcy settles remaining cash, properties, buildings, and held cards.
+    Bank bankruptcy returns cards to their source decks and properties to the bank.
+[x] Bankruptcy disables the pawn, advances an eliminated player's turn when needed,
+    and emits one settlement event for messages and guarded winner detection.
+[x] Local hotseat trading: choose a solvent partner, select assets/cash, Send Offer,
+    recipient review, Accept/Decline, Back to Edit, and Cancel/Continue.
+    Acceptance revalidates the immutable offer and commits assets once. Mortgages
+    are retained. Dice, End Turn, and board input are blocked while trading.
+[x] Gameplay messages and immediate money/property/ownership display refresh.
+[x] Game Finished results: winner/pawn color, final cash, properties, railroads,
+    utilities, houses, hotels, and rent collected, read directly from game state.
+[x] Results block gameplay input. Play Again reloads a fresh match with retained
+    setup; Main Menu clears PlayerSetupDataStore and loads MainMenu.
+[x] Winner completion is explicitly guarded against duplicate GameEnded callbacks.
 
 
+VERIFICATION COMPLETED
+
+[x] User reported the full existing Unity test suite passing on 2026-11-14,
+    including the trade integration and shared scene-flow startup/frame fix.
+[x] GameFinishedFlowTests: two-, three-, and four-player endings, results, input
+    blocking, duplicate completion, replay, and Main Menu cleanup.
+[x] JailChoiceFlowTests: choices/availability, source-deck card returns, release
+    rolls, failed attempts, the mandatory fine, debt rescue, and bankruptcy.
+[x] PropertyAuctionFlowTests: bidding, withdrawals, unavailable purchases, card
+    destinations, controller lifecycle, unsold outcomes, and game-over cleanup.
+[x] DebtFlowTests: mortgage displays, selling buildings, player/bank settlement,
+    held cards, card bills, off-turn debts, turn advancement, and fresh replay state.
+[x] TradeFlowTests: property/cash/mortgage exchanges, review and repeated acceptance,
+    decline/cancel/edit/reopen, unavailable choices, partner selection, blocked
+    commands, restoring the turn phase, debt interruption, and game-over cleanup.
+[x] GameplaySceneLifecycleTests: repeated 2-/3-/2-player loads, initialized players,
+    and continued runtime-frame advancement.
+[x] Shared scene readiness waits for the requested player count, current player,
+    runtime UI, and actual runtime frames. Log assertions remain strict. The scoped
+    frame driver restores prior runtime settings at teardown.
+[x] Runtime and Editor/test compilation were checked during implementation;
+    92 managed rule/fixture regression cases also passed outside Unity.
+
+Test instructions and manual scenarios are documented under:
+    Assets/Tests/Editor/GameFinished/README.md
+    Assets/Tests/Editor/Jail/README.md
+    Assets/Tests/Editor/Auction/README.md
+    Assets/Tests/Editor/Economy/README.md
+    Assets/Tests/Editor/Trade/README.md
+    Assets/Tests/Editor/Support/README.md
+Those READMEs contain historical test-run notes; the latest overall status is above.
+Rerun affected tests after future code changes.
 
 
+REMAINING LOCAL RELEASE CHECKS
 
-Recommended immediate implementation order
-1. Run the new game-finished fixtures in the open Editor and verify the results layout.
-2. Confirm/document rent rules and verify the current rent calculations/data.
-3. PlayMode-test cards, development, and one complete two-player local match.
-4. Add mortgages and debt/bankruptcy resolution, including card-payment failures.
-5. Finish jail choices, the auction decision/flow, and unfinished menu navigation.
-6. Add automated coverage and verify three-/four-player matches; complete focused
-   architecture cleanup alongside the affected work.
-7. Start online multiplayer only after the local match is reliable.
+[ ] Play complete manual two-, three-, and four-player matches from Main Menu
+    through results, replay, and returning to the menu.
+[ ] Build and test the intended standalone target, including scene loading, input,
+    gameplay, results, replay, and Quit outside the Editor.
+[ ] Inspect trade, jail, purchase, auction, debt, development, and results panels
+    at 1920x1080, a smaller window, and different aspect ratios.
+[ ] Check long player/property names, long scrollable property lists, repeated
+    clicks, reopening panels, message readability, and ownership/building visuals.
+[ ] Check keyboard/gamepad navigation where supported and decide any remaining
+    input/accessibility expectations for the release.
+[ ] Fix any issues found by these manual/build checks and rerun relevant tests.
+
+
+ENGINEERING AND COVERAGE BACKLOG
+These improve maintainability and confidence; they are not missing local features.
+
+[~] Extend rent tests to every configured group/count/development tier and card
+    multiplier. Keep the agreed no-color-group-bonus rule.
+[~] Expand full-match, development/hotel-transition, menu-to-game, and input/UI
+    coverage where existing fixtures do not yet exercise the complete scenario.
+[ ] Extract the remaining co-located classes from PropertyRentFormatter.cs into
+    separate files, preserving behavior and following the project's coding rules.
+[ ] Resolve the unused IGameSession abstraction when the session boundary is next
+    changed. LocalGameSession and NetworkGameSession do not implement it currently.
+[ ] Update Assets/BoardVisuals/README.md, which still describes development state
+    and runtime building visuals as unimplemented.
+
+
+FUTURE FEATURES / OPTIONAL POLISH
+
+[ ] How To Play and Settings screens, plus their navigation, when requested.
+[ ] Sound effects/music, volume controls, and transition polish.
+[ ] Save/load local matches if desired.
+[ ] Accessibility improvements: scalable text, contrast, reduced motion, and
+    broader keyboard/controller navigation.
+[ ] Optional start-player/lucky-number selection presentation.
+[ ] Trading extensions such as held jail cards, counteroffers, or history, if desired.
+
+
+ONLINE MULTIPLAYER - SEPARATE FUTURE MILESTONE
+
+[ ] Replace the empty NetworkGameSession placeholder and choose the networking stack.
+[ ] Define host/server authority and validation for rolls, purchases, auctions,
+    trades, property management, jail/debt choices, and turn progression.
+[ ] Host/join room, room codes, lobby, ready state, start, leave, and menu navigation.
+[ ] Synchronize identities/pawns, dice, positions, turns, money, properties,
+    development/mortgages, jail/cards, debts, auctions/trades, and game-over state.
+[ ] Restrict decisions and controls to the appropriate player.
+[ ] Handle disconnects, reconnects, host loss, and returning to the menu.
+[ ] Test multiple clients and delayed/out-of-order messages.
+
+
+NEXT STEP
+
+Perform the manual-match and standalone-build checks. The agreed local gameplay
+implementation is complete and the user-reported automated suite is green.
+Choose future menu/polish or online work after the local release checks.

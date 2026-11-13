@@ -4,26 +4,64 @@ using UnityEngine;
 [RequireComponent(typeof(BoardSpaceResolver))]
 public class TurnController : MonoBehaviour
 {
-    private const int MaximumJailTurns = 3;
-    private const int JailFine = 50;
+    private const int MaximumJailTurns = JailChoiceService.MaximumJailTurns;
+    private const int JailFine = JailChoiceService.Fine;
 
     [SerializeField] private DiceController diceController;
     [SerializeField] private DicePairView dicePairView;
     [SerializeField] private BoardView boardView;
     [SerializeField] private BoardSpaceResolver boardSpaceResolver;
+    [Tooltip("Component that implements IJailCardUser and returns used cards to their source deck.")]
+    [SerializeField] private MonoBehaviour jailCardUserBehaviour;
 
     private PawnController activePawn;
     private DiceRoll currentRoll;
     private IDoublesRule doublesRule;
     private DoublesRollOutcome doublesOutcome;
     private BoardSpaceSO pendingResolvedSpace;
+    private JailChoiceService jailChoices;
+    private TurnPhase phaseBeforeDebt;
+    private TurnPhase phaseBeforeTrade;
+
+    public bool TryBeginTrade()
+    {
+        if (Phase != TurnPhase.WaitingForRoll && Phase != TurnPhase.WaitingForEndTurn) return false;
+        if (ActivePlayer == null || ActivePlayer.IsBankrupt || boardSpaceResolver.Payments.CurrentDebt != null) return false;
+        phaseBeforeTrade = Phase;
+        SetPhase(TurnPhase.Trading);
+        return true;
+    }
+
+    public void EndTrade()
+    {
+        if (Phase == TurnPhase.Trading) SetPhase(phaseBeforeTrade);
+        else if (Phase == TurnPhase.ResolvingDebt && phaseBeforeDebt == TurnPhase.Trading)
+            phaseBeforeDebt = phaseBeforeTrade;
+    }
+
+    public void SuspendForDebt()
+    {
+        if (Phase == TurnPhase.ResolvingDebt || Phase == TurnPhase.GameOver) return;
+        phaseBeforeDebt = Phase;
+        SetPhase(TurnPhase.ResolvingDebt);
+    }
+
+    public void ResumeAfterDebt()
+    {
+        if (Phase == TurnPhase.ResolvingDebt) SetPhase(phaseBeforeDebt);
+    }
 
     public TurnPhase Phase { get; private set; }
+    public PlayerState ActivePlayer => activePawn != null ? activePawn.PlayerState : null;
+    public bool CanPayJailFine => Phase == TurnPhase.WaitingForJailChoice && jailChoices.CanPay(ActivePlayer);
+    public bool CanUseJailCard => Phase == TurnPhase.WaitingForJailChoice && jailChoices.CanUseCard(ActivePlayer);
+    public bool CanRollForDoubles => Phase == TurnPhase.WaitingForJailChoice && jailChoices.CanChoose(ActivePlayer);
     public event Action<PawnController, DiceRoll, BoardSpaceSO> TurnCompleted;
     public event Action<TurnPhase> OnPhaseChanged;
     public event Action<PlayerState> LeftJailByDoubles;
     public event Action<PlayerState, int> JailRollFailed;
     public event Action<PlayerState, int, bool> JailFineResolved;
+    public event Action<PlayerState> JailCardUsed;
 
     private void Awake()
     {
@@ -53,6 +91,9 @@ public class TurnController : MonoBehaviour
         }
 
         doublesRule = new MonopolyDoublesRule();
+        IJailCardUser jailCards = jailCardUserBehaviour as IJailCardUser ??
+            throw new InvalidOperationException($"{name} has no IJailCardUser assigned.");
+        jailChoices = new JailChoiceService(jailCards);
     }
 
     private void OnEnable()
@@ -100,8 +141,58 @@ public class TurnController : MonoBehaviour
 
         activePawn.MovementEnded += HandleMovementFinished;
 
-        SetPhase(TurnPhase.WaitingForRoll);
+        SetPhase(activePawn.PlayerState.IsInJail
+            ? TurnPhase.WaitingForJailChoice
+            : TurnPhase.WaitingForRoll);
         dicePairView.ShowWaitingForRoll();
+    }
+
+    public bool TryPayJailFine()
+    {
+        if (!CanPayJailFine || !jailChoices.TryPay(ActivePlayer))
+        {
+            return false;
+        }
+
+        PlayerState player = ActivePlayer;
+        SetPhase(TurnPhase.WaitingForRoll);
+        JailFineResolved?.Invoke(player, JailFine, true);
+        return true;
+    }
+
+    public bool TryUseGetOutOfJailCard()
+    {
+        if (!CanUseJailCard || !jailChoices.TryUseCard(ActivePlayer))
+        {
+            return false;
+        }
+
+        PlayerState player = ActivePlayer;
+        SetPhase(TurnPhase.WaitingForRoll);
+        JailCardUsed?.Invoke(player);
+        return true;
+    }
+
+    public bool TryRollForDoubles()
+    {
+        if (!CanRollForDoubles)
+        {
+            return false;
+        }
+
+        StartDiceRoll(diceController.RollDice());
+        return true;
+    }
+
+    public bool TryRollForDoubles(DiceRoll roll)
+    {
+        if (!CanRollForDoubles)
+        {
+            return false;
+        }
+
+        StartDiceRoll(roll);
+        return true;
     }
 
     public void RollDice()
@@ -191,20 +282,20 @@ public class TurnController : MonoBehaviour
             return;
         }
 
-        if (!state.TrySpendMoney(JailFine))
+        boardSpaceResolver.Payments.Request(new PaymentRequest(state, null, JailFine, PaymentReason.JailFine), result =>
         {
-            state.DeclareBankrupt();
-            JailFineResolved?.Invoke(state, JailFine, false);
-            SetPhase(TurnPhase.ResolvingSpace);
-
-            HandleBoardSpaceResolved(
-                boardView.GetSpaceDefinitionAt(activePawn.CurrentSpaceIndex));
-            return;
-        }
-
-        state.LeaveJail();
-        JailFineResolved?.Invoke(state, JailFine, true);
-        BeginPawnMovement(roll.Total);
+            JailFineResolved?.Invoke(state, JailFine, result.PaidInFull);
+            if (result.PaidInFull)
+            {
+                state.LeaveJail();
+                BeginPawnMovement(roll.Total);
+            }
+            else
+            {
+                SetPhase(TurnPhase.ResolvingSpace);
+                HandleBoardSpaceResolved(boardView.GetSpaceDefinitionAt(activePawn.CurrentSpaceIndex));
+            }
+        });
     }
 
     private void BeginPawnMovement(int spacesToMove)

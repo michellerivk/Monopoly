@@ -51,4 +51,9 @@ public sealed class GameMessageFormatter : IGameMessageFormatter
     {
         return $"{player.DisplayName} passed GO and collected ${amount}.";
     }
+
+    public string JailCardUsed(PlayerState player)
+    {
+        return $"{player.DisplayName} used a Get Out of Jail Free card and left jail.";
+    }
 }

@@ -3,7 +3,6 @@ using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
 using TMPro;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -12,26 +11,8 @@ using UnityEngine.UI;
 namespace Monopoly.Tests
 {
     // These Editor tests enter PlayMode and exercise the actual saved Gameplay scene.
-    public sealed class GameFinishedFlowTests
+    public sealed class GameFinishedFlowTests : PlayModeFlowFixture
     {
-        [UnitySetUp]
-        public IEnumerator EnterRuntime()
-        {
-            bool expectsDomainReload = !EditorSettings.enterPlayModeOptionsEnabled ||
-                (EditorSettings.enterPlayModeOptions & EnterPlayModeOptions.DisableDomainReload) == 0;
-            yield return new EnterPlayMode(expectsDomainReload);
-        }
-
-        [UnityTearDown]
-        public IEnumerator LeaveRuntime()
-        {
-            PlayerSetupDataStore.Clear();
-            if (Application.isPlaying)
-            {
-                yield return new ExitPlayMode();
-            }
-        }
-
         [UnityTest]
         public IEnumerator TwoPlayerEndingAndNavigation() => VerifyEndingAndNavigation(2);
 
@@ -47,8 +28,7 @@ namespace Monopoly.Tests
             PlayerSetupData setup = new(Enumerable.Range(0, playerCount)
                 .Select(index => new PlayerSetupEntry($"Player {index + 1}", pawnIds[index])));
             PlayerSetupDataStore.Set(setup);
-            yield return SceneManager.LoadSceneAsync("Gameplay");
-            yield return null;
+            yield return GameplayFlowScene.Load(playerCount);
 
             LocalGameSession session = Object.FindAnyObjectByType<LocalGameSession>();
             TurnController turns = Object.FindAnyObjectByType<TurnController>();
@@ -57,6 +37,11 @@ namespace Monopoly.Tests
             Assert.That(session.PlayerCount, Is.EqualTo(playerCount));
             Assert.That(view.gameObject.activeSelf, Is.False, "Results must start hidden.");
 
+            int[] configuredCash = session.PawnControllers.Select(pawn =>
+                GameplayTestPlayers.ConfiguredStartingCash(pawn.GetComponent<PlayerRuntime>())).ToArray();
+            int[] configuredSpaces = session.PawnControllers.Select(pawn =>
+                GameplayTestPlayers.ConfiguredStartingSpace(pawn.GetComponent<PlayerRuntime>())).ToArray();
+            GameplayTestPlayers.Arrange(session);
             PlayerState payer = session.CurrentPlayer;
             PlayerState winner = session.PawnControllers.Select(pawn => pawn.PlayerState)
                 .First(player => player != payer);
@@ -89,14 +74,15 @@ namespace Monopoly.Tests
             LogAssert.Expect(LogType.Log, "Landed on: Tax");
             turns.RollDice(new DiceRoll(1, 3));
             float deadline = Time.realtimeSinceStartup + 20f;
-            while (turns.Phase != TurnPhase.WaitingForEndTurn && Time.realtimeSinceStartup < deadline)
+            while (turns.Phase != TurnPhase.ResolvingDebt && Time.realtimeSinceStartup < deadline)
             {
                 yield return null;
             }
 
-            Assert.That(turns.Phase, Is.EqualTo(TurnPhase.WaitingForEndTurn));
+            Assert.That(turns.Phase, Is.EqualTo(TurnPhase.ResolvingDebt));
+            Assert.That(payer.IsBankrupt, Is.False, "An unpaid tax must offer debt resolution first.");
+            Assert.That(resolver.Payments.TryDeclareBankruptcy(), Is.True);
             Assert.That(payer.IsBankrupt, Is.True);
-            turns.EndTurn();
             Assert.That(session.IsGameOver, Is.True);
             Assert.That(session.Winner, Is.SameAs(winner));
             Assert.That(turns.Phase, Is.EqualTo(TurnPhase.GameOver));
@@ -144,7 +130,7 @@ namespace Monopoly.Tests
                 yield return null;
             }
             Assert.That(session == null, Is.True, "Play Again must unload the old session.");
-            yield return null;
+            yield return GameplayFlowScene.WaitUntilReady(playerCount);
 
             session = Object.FindAnyObjectByType<LocalGameSession>();
             Assert.That(session, Is.Not.Null);
@@ -157,13 +143,13 @@ namespace Monopoly.Tests
                 PlayerState freshPlayer = session.PawnControllers[index].PlayerState;
                 Assert.That(freshPlayer.DisplayName, Is.EqualTo(setup.Players[index].DisplayName));
                 Assert.That(session.PawnControllers[index].GetComponent<PlayerRuntime>().PawnId, Is.EqualTo(pawnIds[index]));
-                Assert.That(freshPlayer.Money, Is.EqualTo(1500));
+                Assert.That(freshPlayer.Money, Is.EqualTo(configuredCash[index]));
                 Assert.That(freshPlayer.OwnedProperties, Is.Empty);
                 Assert.That(freshPlayer.MatchStatistics.RentCollected, Is.Zero);
                 Assert.That(freshPlayer.IsBankrupt, Is.False);
                 Assert.That(freshPlayer.IsInJail, Is.False);
                 Assert.That(freshPlayer.GetOutOfJailCardCount, Is.Zero);
-                Assert.That(freshPlayer.CurrentSpaceIndex, Is.Zero);
+                Assert.That(freshPlayer.CurrentSpaceIndex, Is.EqualTo(configuredSpaces[index]));
             }
 
             foreach (PawnController pawn in session.PawnControllers.Skip(1))

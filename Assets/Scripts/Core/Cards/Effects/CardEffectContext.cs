@@ -58,6 +58,7 @@ public sealed class CardEffectContext
     public BoardDefinitionSO BoardDefinition { get; }
     public IReadOnlyList<PlayerState> Players { get; }
     public int DiceTotal { get; }
+    public IRequiredPaymentService Payments => BoardSpaceResolver.Payments;
 
     private int destinationRentMultiplier = 1;
     private int destinationUtilityDiceMultiplier;

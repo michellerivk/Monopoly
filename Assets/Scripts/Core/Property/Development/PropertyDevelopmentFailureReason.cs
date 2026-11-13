@@ -8,5 +8,6 @@ public enum PropertyDevelopmentFailureReason
     DevelopmentMustBeEven,
     PropertyAlreadyHasHotel,
     DevelopmentCostIsNotConfigured,
-    InsufficientFunds
+    InsufficientFunds,
+    ColorGroupIsMortgaged
 }

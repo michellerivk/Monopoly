@@ -67,6 +67,12 @@ public sealed class PropertyDevelopmentValidator
                 PropertyDevelopmentFailureReason.DevelopmentMustBeEven);
         }
 
+        foreach (PropertyDefinitionSO member in player.OwnedProperties)
+        {
+            if (member.Group == property.Group && boardState.Mortgages.IsMortgaged(member))
+                return PropertyDevelopmentCheck.Denied(PropertyDevelopmentFailureReason.ColorGroupIsMortgaged);
+        }
+
         if (property.DevelopmentCost <= 0)
         {
             return PropertyDevelopmentCheck.Denied(

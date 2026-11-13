@@ -39,9 +39,13 @@ namespace Monopoly.Tests
             PropertyDefinitionSO property = GameFinishedTestAssets.Property("Space_05-Reading_Railroad");
             BoardState board = new();
             board.TrySetOwner(property, owner);
-            PropertySpaceResolver resolver = new(board);
+            RequiredPaymentService payments = new(new BankruptcySettlementService(board));
+            PropertySpaceResolver resolver = new(board, payments: payments);
 
             resolver.Resolve(payer, property, 7, () => { });
+            Assert.That(payer.IsBankrupt, Is.False);
+            Assert.That(payments.CurrentDebt, Is.Not.Null);
+            Assert.That(payments.TryDeclareBankruptcy(), Is.True);
             resolver.Resolve(owner, property, 7, () => { });
 
             Assert.That(payer.IsBankrupt, Is.True);

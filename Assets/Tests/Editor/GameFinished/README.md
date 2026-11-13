@@ -15,9 +15,26 @@ The flow tests enter and exit PlayMode themselves. They use the existing project
 scenes and do not save scenes or property assets. They deliberately use the low-level
 board state API to arrange the winner's properties/buildings before the final turn.
 
-Current validation: runtime and Editor/test code compile with the project's Unity
-compiler and reference assemblies. The two managed statistics checks also passed
-outside Unity. The reported Editor run failed the three flow fixtures because their
-final strict log check rejected the normal rent and tax-landing messages. Those
-messages are now explicitly expected before the corresponding actions; rerunning
-the three flow fixtures in the Editor is pending.
+The fixtures prepare runtime cash at $1,500 and position at GO before the rent/tax
+scenario. Replay checks use each pawn's saved starting cash and space index, so a
+Gameplay scene saved with $0 for manual checks does not break these tests. Serialized
+pawn settings are read only. Expected rent and tax-landing logs remain checked.
+
+All flow fixtures share the PlayMode entry/exit base in `../Support`. PlayMode entry
+ends before scene setup begins, providing a fresh log scope under Fast Enter Play Mode.
+Runtime and Editor/test code compile; eight managed fixture-isolation regression
+cases passed. Rerunning the three ending fixtures in the Editor is pending.
+
+Compulsory payment failure now opens debt resolution. The ending fixtures wait for
+ResolvingDebt and confirm bankruptcy before asserting results; the settlement event
+checks the winner without requiring an eliminated player to press End Turn.
+
+User verification update (2026-11-13): the existing tests were reported passing
+in Unity before trade integration. Rerun as regression coverage after trade changes;
+new trade tests are documented in ../Trade/README.md.
+
+Scene-flow verification update (2026-11-13): the supplied 173-test run passed
+139 cases and failed 34 scene cases. A shared startup/frame fix now replaces the
+one-Editor-update assumption with GameplayFlowScene readiness checks and scoped
+runtime-frame driving in PlayModeFlowEnvironment. Full rerun is pending. Include
+GameplaySceneLifecycleTests when rerunning; keep the existing strict log checks.

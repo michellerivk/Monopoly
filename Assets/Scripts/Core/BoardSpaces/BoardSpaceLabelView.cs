@@ -9,6 +9,13 @@ public sealed class BoardSpaceLabelView : MonoBehaviour
     [SerializeField] private TMP_Text symbolLabel;
     [SerializeField] private Image iconImage;
 
+    public void SetMortgageState(PropertyDefinitionSO property, bool mortgaged)
+    {
+        if (nameLabel != null) nameLabel.text = mortgaged
+            ? $"{property.DisplayName}\n<size=70%><color=#A51D28>MORTGAGED</color></size>"
+            : BuildName(property);
+    }
+
     public void Initialize(BoardSpaceSO definition)
     {
         if (definition == null)

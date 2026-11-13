@@ -323,6 +323,8 @@ GameObject:
   - component: {fileID: 87160993}
   - component: {fileID: 87160992}
   - component: {fileID: 87160991}
+  - component: {fileID: 790240010}
+  - component: {fileID: 790250010}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -346,6 +348,7 @@ MonoBehaviour:
   dicePairView: {fileID: 1198747363}
   boardView: {fileID: 1070257172}
   boardSpaceResolver: {fileID: 87160992}
+  jailCardUserBehaviour: {fileID: 864943116}
 --- !u!114 &87160992
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2561,7 +2564,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8655432418878828012, guid: eed93e72d7456434c850f3d1acea01c2, type: 3}
       propertyPath: startingMoney
-      value: 0
+      value: 1500
       objectReference: {fileID: 0}
     - target: {fileID: 8655432418878828012, guid: eed93e72d7456434c850f3d1acea01c2, type: 3}
       propertyPath: pawnController
@@ -2988,7 +2991,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7805244868400507910, guid: fe60feee44130bf43b31ae945b3d40f4, type: 3}
       propertyPath: startingMoney
-      value: 0
+      value: 1500
       objectReference: {fileID: 0}
     - target: {fileID: 7805244868400507910, guid: fe60feee44130bf43b31ae945b3d40f4, type: 3}
       propertyPath: pawnController
@@ -8254,11 +8257,15 @@ MonoBehaviour:
   - {fileID: 790200003}
   - {fileID: 790200004}
   - {fileID: 790200005}
+  - {fileID: 790220005}
+  - {fileID: 790230005}
   interactionControllers:
   - {fileID: 675689679}
   - {fileID: 675689677}
   - {fileID: 675689680}
   - {fileID: 1914672168}
+  - {fileID: 790220006}
+  - {fileID: 790230006}
 --- !u!225 &790200003
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -8295,6 +8302,327 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!1 &790220000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 790220001}
+  - component: {fileID: 790220002}
+  - component: {fileID: 790220003}
+  - component: {fileID: 790220004}
+  - component: {fileID: 790220005}
+  - component: {fileID: 790220006}
+  m_Layer: 5
+  m_Name: Jail Choice UI
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &790220001
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 790220000}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0, y: 0, z: 0}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 790220101}
+  m_Father: {fileID: 1052592529}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0, y: 0}
+--- !u!223 &790220002
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 790220000}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 0
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_UseReflectionProbes: 0
+  m_AdditionalShaderChannelsFlag: 25
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 40
+  m_TargetDisplay: 0
+--- !u!114 &790220003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 790220000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
+  m_UiScaleMode: 1
+  m_ReferencePixelsPerUnit: 100
+  m_ScaleFactor: 1
+  m_ReferenceResolution: {x: 1920, y: 1080}
+  m_ScreenMatchMode: 0
+  m_MatchWidthOrHeight: 0.5
+  m_PhysicalUnit: 3
+  m_FallbackScreenDPI: 96
+  m_DefaultSpriteDPI: 96
+  m_DynamicPixelsPerUnit: 1
+  m_PresetInfoIsWorld: 0
+--- !u!114 &790220004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 790220000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.GraphicRaycaster
+  m_IgnoreReversedGraphics: 1
+  m_BlockingObjects: 0
+  m_BlockingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+--- !u!225 &790220005
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 790220000}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &790220006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 790220000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a69e5bf5192473c819aaa672ba18b89, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::JailChoiceController
+  turnController: {fileID: 87160991}
+  view: {fileID: 790220102}
+--- !u!1001 &790220100
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 790220001}
+    m_Modifications: []
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 437d27f8fbc6433ea82d6d629b478b10, type: 3}
+--- !u!224 &790220101 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 400000, guid: 437d27f8fbc6433ea82d6d629b478b10, type: 3}
+  m_PrefabInstance: {fileID: 790220100}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &790220102 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 114900, guid: 437d27f8fbc6433ea82d6d629b478b10, type: 3}
+  m_PrefabInstance: {fileID: 790220100}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4c4b75fbfb2475ebdb78bc16815459d, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::JailChoiceView
+--- !u!1 &790230000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 790230001}
+  - component: {fileID: 790230002}
+  - component: {fileID: 790230003}
+  - component: {fileID: 790230004}
+  - component: {fileID: 790230005}
+  - component: {fileID: 790230006}
+  m_Layer: 5
+  m_Name: Property Auction UI
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &790230001
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 790230000}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0, y: 0, z: 0}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 790230101}
+  m_Father: {fileID: 1052592529}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0, y: 0}
+--- !u!223 &790230002
+Canvas:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 790230000}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_RenderMode: 0
+  m_Camera: {fileID: 0}
+  m_PlaneDistance: 100
+  m_PixelPerfect: 0
+  m_ReceivesEvents: 1
+  m_OverrideSorting: 1
+  m_OverridePixelPerfect: 0
+  m_SortingBucketNormalizedSize: 0
+  m_VertexColorAlwaysGammaSpace: 0
+  m_UseReflectionProbes: 0
+  m_AdditionalShaderChannelsFlag: 25
+  m_UpdateRectTransformForStandalone: 0
+  m_SortingLayerID: 0
+  m_SortingOrder: 60
+  m_TargetDisplay: 0
+--- !u!114 &790230003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 790230000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
+  m_UiScaleMode: 1
+  m_ReferencePixelsPerUnit: 100
+  m_ScaleFactor: 1
+  m_ReferenceResolution: {x: 1920, y: 1080}
+  m_ScreenMatchMode: 0
+  m_MatchWidthOrHeight: 0.5
+  m_PhysicalUnit: 3
+  m_FallbackScreenDPI: 96
+  m_DefaultSpriteDPI: 96
+  m_DynamicPixelsPerUnit: 1
+  m_PresetInfoIsWorld: 0
+--- !u!114 &790230004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 790230000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.GraphicRaycaster
+  m_IgnoreReversedGraphics: 1
+  m_BlockingObjects: 0
+  m_BlockingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+--- !u!225 &790230005
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 790230000}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &790230006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 790230000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: efe0a29102e0495da70d88e3fae59eda, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PropertyAuctionController
+  boardSpaceResolver: {fileID: 87160992}
+  gameSession: {fileID: 87160993}
+  view: {fileID: 790230102}
+--- !u!1001 &790230100
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 790230001}
+    m_Modifications: []
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 894c96aae25e40a3b4f8f088dd98e3ab, type: 3}
+--- !u!224 &790230101 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 400000, guid: 894c96aae25e40a3b4f8f088dd98e3ab, type: 3}
+  m_PrefabInstance: {fileID: 790230100}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &790230102 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 114900, guid: 894c96aae25e40a3b4f8f088dd98e3ab, type: 3}
+  m_PrefabInstance: {fileID: 790230100}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22939fbba0084d7f94296e7193ec4ea3, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::PropertyAuctionView
 --- !u!224 &791200001 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6561119748196327251, guid: 4d185da3794817f409625aa8eb0167d9, type: 3}
@@ -9538,6 +9866,8 @@ Transform:
   - {fileID: 1914672166}
   - {fileID: 864943114}
   - {fileID: 1863708602}
+  - {fileID: 790220001}
+  - {fileID: 790230001}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1064594328
@@ -12234,7 +12564,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4635011546544951405, guid: 8b38d1c84a46775428fc46885c307886, type: 3}
       propertyPath: startingMoney
-      value: 0
+      value: 1500
       objectReference: {fileID: 0}
     - target: {fileID: 4635011546544951405, guid: 8b38d1c84a46775428fc46885c307886, type: 3}
       propertyPath: pawnController
@@ -13853,7 +14183,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6341022313216454336, guid: 82561f50ff28d114d8c3a86b8b4d427d, type: 3}
       propertyPath: startingMoney
-      value: 0
+      value: 1500
       objectReference: {fileID: 0}
     - target: {fileID: 6341022313216454336, guid: 82561f50ff28d114d8c3a86b8b4d427d, type: 3}
       propertyPath: pawnController
@@ -15373,3 +15703,54 @@ SceneRoots:
   - {fileID: 87160994}
   - {fileID: 1052592529}
   - {fileID: 9000000000000000001}
+--- !u!114 &790240010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 87160990}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b325f92c9e0d4f558f06a2843a2835cd, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::GameEconomyBootstrap
+  resolver: {fileID: 87160992}
+  session: {fileID: 87160993}
+  turns: {fileID: 87160991}
+  boardView: {fileID: 1070257172}
+  cards: {fileID: 864943116}
+  details: {fileID: 675689677}
+  canvasParent: {fileID: 1052592529}
+  gameplayCanvases:
+  - {fileID: 790200003}
+  - {fileID: 790200004}
+  - {fileID: 790200005}
+  - {fileID: 790220005}
+  - {fileID: 790230005}
+  boardInteraction: {fileID: 675689679}
+--- !u!114 &790250010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 87160990}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6674977f3b6474a892e615f28a3fd26, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::TradeBootstrap
+  game: {fileID: 87160993}
+  turns: {fileID: 87160991}
+  resolver: {fileID: 87160992}
+  boardView: {fileID: 1070257172}
+  canvasParent: {fileID: 1052592529}
+  hudCanvas: {fileID: 314393462}
+  gameplayCanvases:
+  - {fileID: 790200003}
+  - {fileID: 790200004}
+  - {fileID: 790200005}
+  - {fileID: 790220005}
+  - {fileID: 790230005}
+  boardInteraction: {fileID: 675689679}

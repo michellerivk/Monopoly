@@ -41,7 +41,7 @@ public class PropertiesWindowView : MonoBehaviour
     }
 
     public void Refresh(PlayerState player,
-                        BoardDefinitionSO boardDefinition)
+                        BoardDefinitionSO boardDefinition, IMortgageStateReader mortgages = null)
     {
         propertyCountText.text = $"Properties · {player.OwnedProperties.Count}                        +";
 
@@ -79,7 +79,8 @@ public class PropertiesWindowView : MonoBehaviour
             GameObject rowObject = Instantiate(propertyRowPrefab, cityGroup);
 
             TextMeshProUGUI rowText = rowObject.GetComponent<TextMeshProUGUI>();
-            rowText.text = $"    {property.DisplayName}";
+            rowText.text = $"    {property.DisplayName}" +
+                (mortgages?.IsMortgaged(property) == true ? " <color=#A51D28>[MORTGAGED]</color>" : string.Empty);
         }
     }
 

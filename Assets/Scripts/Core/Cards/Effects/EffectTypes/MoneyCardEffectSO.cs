@@ -18,10 +18,9 @@ public sealed class MoneyCardEffectSO : CardEffectSO
         else if (amount < 0)
         {
             int payment = checked(-amount);
-            if (!context.Player.TrySpendMoney(payment))
-            {
-                context.Player.DeclareBankrupt();
-            }
+            context.Payments.Request(new PaymentRequest(context.Player, null, payment, PaymentReason.Card),
+                _ => completed.Invoke());
+            return;
         }
 
         completed.Invoke();

@@ -17,9 +17,11 @@ public sealed class PropertyDetailsView : MonoBehaviour, IPropertyDetailsView
     private TextMeshProUGUI rentRows;
     private Button closeButton;
     private Button developmentButton;
+    private Button financeButton;
 
     public event Action CloseRequested;
     public event Action DevelopmentRequested;
+    public event Action FinanceRequested;
 
     public void Initialize(
         Image header,
@@ -31,7 +33,7 @@ public sealed class PropertyDetailsView : MonoBehaviour, IPropertyDetailsView
         TextMeshProUGUI mortgageValue,
         TextMeshProUGUI rentRows,
         Button closeButton,
-        Button developmentButton)
+        Button developmentButton, Button financeButton)
     {
         this.header = header;
         this.propertyName = propertyName;
@@ -43,8 +45,10 @@ public sealed class PropertyDetailsView : MonoBehaviour, IPropertyDetailsView
         this.rentRows = rentRows;
         this.closeButton = closeButton;
         this.developmentButton = developmentButton;
+        this.financeButton = financeButton;
         closeButton.onClick.AddListener(NotifyCloseRequested);
         developmentButton.onClick.AddListener(NotifyDevelopmentRequested);
+        financeButton.onClick.AddListener(NotifyFinanceRequested);
     }
 
     public void Render(PropertyDetailsModel model)
@@ -78,8 +82,17 @@ public sealed class PropertyDetailsView : MonoBehaviour, IPropertyDetailsView
         developmentButton.interactable = interactable;
     }
 
+    public void SetFinanceAction(bool visible, bool interactable)
+    {
+        financeButton.gameObject.SetActive(visible);
+        financeButton.interactable = interactable;
+    }
+
+    private void NotifyFinanceRequested() => FinanceRequested?.Invoke();
+
     private void OnDestroy()
     {
+        if (financeButton != null) financeButton.onClick.RemoveListener(NotifyFinanceRequested);
         if (closeButton != null)
         {
             closeButton.onClick.RemoveListener(NotifyCloseRequested);

@@ -31,11 +31,7 @@ public sealed class PropertyRepairsCardEffectSO : CardEffectSO
             }
         }
 
-        if (!context.Player.TrySpendMoney(total))
-        {
-            context.Player.DeclareBankrupt();
-        }
-
-        completed.Invoke();
+        context.Payments.Request(new PaymentRequest(context.Player, null, total, PaymentReason.Repairs),
+            _ => completed.Invoke());
     }
 }

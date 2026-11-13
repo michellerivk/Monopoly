@@ -12,5 +12,6 @@ public interface IGameMessageFormatter
     string LeftJailByDoubles(PlayerState player);
     string JailRollFailed(PlayerState player, int turnsRemaining);
     string JailFineResolved(PlayerState player, int amount, bool paid);
+    string JailCardUsed(PlayerState player);
     string PassedGo(PlayerState player, int amount);
 }

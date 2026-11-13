@@ -14,6 +14,12 @@ public class BoardSpaceResolver : MonoBehaviour
         remove => PropertyResolver.PurchaseOffered -= value;
     }
 
+    public event Action<PlayerState, PropertyDefinitionSO, Action> AuctionRequested
+    {
+        add => PropertyResolver.AuctionRequested += value;
+        remove => PropertyResolver.AuctionRequested -= value;
+    }
+
     public event Action<PlayerState, PropertyDefinitionSO> PropertyPurchased
     {
         add => PropertyResolver.PropertyPurchased += value;
@@ -30,10 +36,19 @@ public class BoardSpaceResolver : MonoBehaviour
     private PropertySpaceResolver propertyResolver;
     private BoardSpaceSO currentLandedSpace;
     private bool isResolving;
+    private RequiredPaymentService payments;
 
     public BoardState BoardState => boardState;
+    public RequiredPaymentService Payments => payments ??=
+        new RequiredPaymentService(new BankruptcySettlementService(boardState));
+    public void InitializePayments(RequiredPaymentService service)
+    {
+        if (payments != null || propertyResolver != null)
+            throw new InvalidOperationException("Payments must be configured before board resolution is used.");
+        payments = service ?? throw new ArgumentNullException(nameof(service));
+    }
     private PropertySpaceResolver PropertyResolver =>
-        propertyResolver ??= new PropertySpaceResolver(boardState);
+        propertyResolver ??= new PropertySpaceResolver(boardState, payments: Payments);
 
     public void ResolveBoardSpace(
         PawnController pawnController,
@@ -122,15 +137,11 @@ public class BoardSpaceResolver : MonoBehaviour
                 }
 
                 int taxAmount = taxSpace.TaxAmount;
-                bool taxPaid = state.TrySpendMoney(taxAmount);
-
-                if (!taxPaid)
+                Payments.Request(new PaymentRequest(state, null, taxAmount, PaymentReason.Tax), result =>
                 {
-                    state.DeclareBankrupt();
-                }
-
-                TaxResolved?.Invoke(state, taxAmount, taxPaid);
-                AnnounceBoardResolved();
+                    TaxResolved?.Invoke(state, taxAmount, result.PaidInFull);
+                    AnnounceBoardResolved();
+                });
                 break;
 
             case BoardSpaceType.GoToJail:

@@ -6,5 +6,8 @@ public enum TurnPhase
     MovingPawn,
     ResolvingSpace,
     WaitingForEndTurn,
-    GameOver
+    GameOver,
+    WaitingForJailChoice,
+    ResolvingDebt,
+    Trading
 }

@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class CardResolutionController : MonoBehaviour
+public sealed class CardResolutionController : MonoBehaviour, IJailCardUser, IBankruptcyCardSettlement
 {
     [Header("Game")]
     [SerializeField] private BoardSpaceResolver boardSpaceResolver;
@@ -33,6 +33,8 @@ public sealed class CardResolutionController : MonoBehaviour
 
     public event Action<CardDefinitionSO> CardPresentationRequested;
     public event Action CardDismissalRequested;
+    public void SettleCards(PlayerState debtor, PlayerState creditor) =>
+        getOutOfJailCards.SettleCards(debtor, creditor);
 
     private void Awake()
     {
@@ -137,6 +139,16 @@ public sealed class CardResolutionController : MonoBehaviour
 
     public bool TryUseGetOutOfJailCard(PlayerState player)
     {
+        if (player == null)
+        {
+            throw new ArgumentNullException(nameof(player));
+        }
+
+        if (!player.IsInJail || player.IsBankrupt)
+        {
+            return false;
+        }
+
         return getOutOfJailCards.TryUse(player);
     }
 

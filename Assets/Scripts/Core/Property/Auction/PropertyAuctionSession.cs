@@ -1,0 +1,99 @@
+using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+
+public sealed class PropertyAuctionSession
+{
+    private readonly List<PlayerState> participants;
+    private readonly ReadOnlyCollection<PlayerState> participantsView;
+    private readonly HashSet<PlayerState> withdrawn = new();
+    private int bidderIndex;
+
+    public IReadOnlyList<PlayerState> Participants => participantsView;
+    public PlayerState CurrentBidder { get; private set; }
+    public PlayerState HighestBidder { get; private set; }
+    public int HighestBid { get; private set; }
+    public int MinimumBid => HighestBid == int.MaxValue ? 0 : HighestBid + 1;
+    public bool IsComplete { get; private set; }
+
+    public PropertyAuctionSession(IEnumerable<PlayerState> players, PlayerState firstBidder)
+    {
+        if (players == null) throw new ArgumentNullException(nameof(players));
+        if (firstBidder == null) throw new ArgumentNullException(nameof(firstBidder));
+
+        participants = new List<PlayerState>();
+        HashSet<int> playerIds = new();
+        foreach (PlayerState player in players)
+        {
+            if (player == null || !playerIds.Add(player.PlayerId))
+            {
+                throw new ArgumentException("Auction players must be non-null and have unique IDs.", nameof(players));
+            }
+
+            participants.Add(player);
+        }
+
+        participantsView = participants.AsReadOnly();
+        bidderIndex = participants.IndexOf(firstBidder);
+        if (bidderIndex < 0)
+        {
+            throw new ArgumentException("The first bidder must belong to the auction.", nameof(firstBidder));
+        }
+
+        AdvanceFrom(bidderIndex);
+    }
+
+    public bool CanBid(PlayerState player, int amount)
+    {
+        return !IsComplete && player != null && player == CurrentBidder &&
+            !player.IsBankrupt && !withdrawn.Contains(player) &&
+            amount > HighestBid && amount <= player.Money;
+    }
+
+    public bool TryBid(PlayerState player, int amount)
+    {
+        RefreshEligibility();
+        if (!CanBid(player, amount)) return false;
+
+        HighestBidder = player;
+        HighestBid = amount;
+        AdvanceFrom((bidderIndex + 1) % participants.Count);
+        return true;
+    }
+
+    public bool TryWithdraw(PlayerState player)
+    {
+        RefreshEligibility();
+        if (IsComplete || player == null || player != CurrentBidder) return false;
+
+        withdrawn.Add(player);
+        AdvanceFrom((bidderIndex + 1) % participants.Count);
+        return true;
+    }
+
+    public void RefreshEligibility()
+    {
+        if (!IsComplete && !CanOutbid(CurrentBidder)) AdvanceFrom(bidderIndex);
+    }
+
+    private bool CanOutbid(PlayerState player)
+    {
+        return player != null && player != HighestBidder && !player.IsBankrupt &&
+            !withdrawn.Contains(player) && HighestBid < int.MaxValue && player.Money > HighestBid;
+    }
+
+    private void AdvanceFrom(int startIndex)
+    {
+        CurrentBidder = null;
+        for (int offset = 0; offset < participants.Count; offset++)
+        {
+            int index = (startIndex + offset) % participants.Count;
+            if (!CanOutbid(participants[index])) continue;
+            bidderIndex = index;
+            CurrentBidder = participants[index];
+            return;
+        }
+
+        IsComplete = true;
+    }
+}

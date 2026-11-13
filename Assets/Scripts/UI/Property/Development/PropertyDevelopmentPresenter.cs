@@ -47,7 +47,7 @@ public sealed class PropertyDevelopmentPresenter
             level >= PropertyDevelopmentValidator.HotelDevelopmentLevel
                 ? "Development complete"
                 : $"Development cost: ${property.DevelopmentCost}",
-            $"Current rent: ${property.GetRent(level)}",
+            $"Current rent: ${(boardState.Mortgages.IsMortgaged(property) ? 0 : property.GetRent(level))}",
             FormatNextRent(property, level),
             FormatStatus(check, saleCheck, property, level),
             FormatAction(property, level),
@@ -141,6 +141,8 @@ public sealed class PropertyDevelopmentPresenter
         {
             PropertyDevelopmentFailureReason.None =>
                 "You can purchase the next development.",
+            PropertyDevelopmentFailureReason.ColorGroupIsMortgaged =>
+                "Unmortgage every street in this group before building.",
             PropertyDevelopmentFailureReason.PlayerIsBankrupt =>
                 "A bankrupt player cannot develop property.",
             PropertyDevelopmentFailureReason.PropertyIsNotAStreet =>

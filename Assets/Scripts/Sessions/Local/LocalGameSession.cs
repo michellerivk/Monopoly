@@ -227,6 +227,8 @@ public class LocalGameSession : MonoBehaviour
         throw new InvalidOperationException("There are no solvent players remaining.");
     }
 
+    public bool CheckForGameEnd() => TryEndGame();
+
     private bool TryEndGame()
     {
         if (IsGameOver)

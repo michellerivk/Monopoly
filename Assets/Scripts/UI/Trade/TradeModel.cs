@@ -1,0 +1,12 @@
+public sealed class TradeModel
+{
+    public string Heading { get; set; }
+    public string PartnerText { get; set; }
+    public string Status { get; set; }
+    public TradeStage Stage { get; set; }
+    public TradeSideModel Offered { get; set; }
+    public TradeSideModel Requested { get; set; }
+    public bool CanPropose { get; set; }
+    public bool CanAccept { get; set; }
+    public bool CanChangePartner { get; set; }
+}

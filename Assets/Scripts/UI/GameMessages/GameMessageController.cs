@@ -39,9 +39,11 @@ public sealed class GameMessageController : MonoBehaviour
         boardSpaceResolver.RentResolved += HandleRentResolved;
         boardSpaceResolver.TaxResolved += HandleTaxResolved;
         boardSpaceResolver.SentToJail += HandleSentToJail;
+        boardSpaceResolver.Payments.BankruptcySettled += HandleBankruptcy;
         turnController.LeftJailByDoubles += HandleLeftJailByDoubles;
         turnController.JailRollFailed += HandleJailRollFailed;
         turnController.JailFineResolved += HandleJailFineResolved;
+        turnController.JailCardUsed += HandleJailCardUsed;
 
         foreach (PawnController pawn in localGameSession.PawnControllers)
         {
@@ -57,6 +59,7 @@ public sealed class GameMessageController : MonoBehaviour
             boardSpaceResolver.RentResolved -= HandleRentResolved;
             boardSpaceResolver.TaxResolved -= HandleTaxResolved;
             boardSpaceResolver.SentToJail -= HandleSentToJail;
+            boardSpaceResolver.Payments.BankruptcySettled -= HandleBankruptcy;
         }
 
         if (turnController != null)
@@ -64,6 +67,7 @@ public sealed class GameMessageController : MonoBehaviour
             turnController.LeftJailByDoubles -= HandleLeftJailByDoubles;
             turnController.JailRollFailed -= HandleJailRollFailed;
             turnController.JailFineResolved -= HandleJailFineResolved;
+            turnController.JailCardUsed -= HandleJailCardUsed;
         }
 
         if (localGameSession != null)
@@ -85,6 +89,9 @@ public sealed class GameMessageController : MonoBehaviour
         messageQueue.Enqueue(formatter.PropertyPurchased(buyer, property));
     }
 
+    private void HandleBankruptcy(BankruptcyResult result) =>
+        messageQueue.Enqueue(BankruptcyMessageFormatter.Format(result));
+
     private void HandleRentResolved(
         PlayerState payer,
         PlayerState owner,
@@ -92,13 +99,13 @@ public sealed class GameMessageController : MonoBehaviour
         int amount,
         bool paid)
     {
-        messageQueue.Enqueue(
-            formatter.RentResolved(payer, owner, property, amount, paid));
+        if (paid) messageQueue.Enqueue(
+            formatter.RentResolved(payer, owner, property, amount, true));
     }
 
     private void HandleTaxResolved(PlayerState player, int amount, bool paid)
     {
-        messageQueue.Enqueue(formatter.TaxResolved(player, amount, paid));
+        if (paid) messageQueue.Enqueue(formatter.TaxResolved(player, amount, true));
     }
 
     private void HandleSentToJail(PlayerState player)
@@ -118,11 +125,16 @@ public sealed class GameMessageController : MonoBehaviour
 
     private void HandleJailFineResolved(PlayerState player, int amount, bool paid)
     {
-        messageQueue.Enqueue(formatter.JailFineResolved(player, amount, paid));
+        if (paid) messageQueue.Enqueue(formatter.JailFineResolved(player, amount, true));
     }
 
     private void HandlePassedGo(PlayerState player, int amount)
     {
         messageQueue.Enqueue(formatter.PassedGo(player, amount));
+    }
+
+    private void HandleJailCardUsed(PlayerState player)
+    {
+        messageQueue.Enqueue(formatter.JailCardUsed(player));
     }
 }

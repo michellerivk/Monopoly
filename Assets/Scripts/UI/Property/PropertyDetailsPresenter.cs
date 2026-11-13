@@ -6,11 +6,12 @@ public sealed class PropertyDetailsPresenter : IPropertyDetailsPresenter
     private readonly IPropertyOwnershipReader ownershipReader;
     private readonly IPlayerColorProvider colorProvider;
     private readonly IPropertyRentFormatter rentFormatter;
+    private readonly IMortgageStateReader mortgages;
 
     public PropertyDetailsPresenter(
         IPropertyOwnershipReader ownershipReader,
         IPlayerColorProvider colorProvider,
-        IPropertyRentFormatter rentFormatter)
+        IPropertyRentFormatter rentFormatter, IMortgageStateReader mortgages = null)
     {
         this.ownershipReader = ownershipReader ??
             throw new ArgumentNullException(nameof(ownershipReader));
@@ -18,6 +19,7 @@ public sealed class PropertyDetailsPresenter : IPropertyDetailsPresenter
             throw new ArgumentNullException(nameof(colorProvider));
         this.rentFormatter = rentFormatter ??
             throw new ArgumentNullException(nameof(rentFormatter));
+        this.mortgages = mortgages;
     }
 
     public PropertyDetailsModel Present(PropertyDefinitionSO property)
@@ -32,8 +34,10 @@ public sealed class PropertyDetailsPresenter : IPropertyDetailsPresenter
             subtitle,
             owner == null ? "Owner:  Unowned" : $"Owner:  {owner.DisplayName}",
             $"Purchase price                         ${property.PurchasePrice}",
-            $"Mortgage value                      ${property.MortgageValue}",
-            rentFormatter.Format(property),
+            mortgages?.IsMortgaged(property) == true
+                ? $"MORTGAGED | Repay ${MortgageRepaymentCost.Calculate(property.MortgageValue)}"
+                : $"Mortgage value                      ${property.MortgageValue}",
+            mortgages?.IsMortgaged(property) == true ? "No rent while mortgaged." : rentFormatter.Format(property),
             property.PropertyColor,
             owner == null ? new Color(0.45f, 0.46f, 0.48f, 1f) : colorProvider.GetColor(owner));
     }

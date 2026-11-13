@@ -16,6 +16,7 @@ public sealed class PropertyDetailsController : MonoBehaviour
     private bool isPinned;
 
     public event Action<PropertyDefinitionSO> DevelopmentRequested;
+    public event Action<PropertyDefinitionSO> FinanceRequested;
 
     private void Awake()
     {
@@ -40,12 +41,13 @@ public sealed class PropertyDetailsController : MonoBehaviour
                 new StreetRentFormattingStrategy(),
                 new RailroadRentFormattingStrategy(),
                 new UtilityRentFormattingStrategy()
-            }));
+            }), boardSpaceResolver.BoardState.Mortgages);
         interactionSource = interactionSourceBehaviour as IBoardSpaceInteractionSource ??
             throw new InvalidOperationException(
                 $"{interactionSourceBehaviour.name} does not provide board-space interactions.");
         view.CloseRequested += Close;
         view.DevelopmentRequested += HandleDevelopmentRequested;
+        view.FinanceRequested += HandleFinanceRequested;
     }
 
     private void OnEnable()
@@ -54,6 +56,7 @@ public sealed class PropertyDetailsController : MonoBehaviour
         interactionSource.PropertyExited += HandlePropertyExited;
         interactionSource.PropertyClicked += HandlePropertyClicked;
         boardSpaceResolver.BoardState.OwnershipChanged += HandleOwnershipChanged;
+        boardSpaceResolver.BoardState.Mortgages.Changed += HandleMortgageChanged;
         localGameSession.TurnStarted += HandleTurnStarted;
         turnController.OnPhaseChanged += HandlePhaseChanged;
     }
@@ -69,6 +72,7 @@ public sealed class PropertyDetailsController : MonoBehaviour
         if (boardSpaceResolver != null)
         {
             boardSpaceResolver.BoardState.OwnershipChanged -= HandleOwnershipChanged;
+            boardSpaceResolver.BoardState.Mortgages.Changed -= HandleMortgageChanged;
         }
 
 
@@ -89,6 +93,7 @@ public sealed class PropertyDetailsController : MonoBehaviour
         {
             view.CloseRequested -= Close;
             view.DevelopmentRequested -= HandleDevelopmentRequested;
+            view.FinanceRequested -= HandleFinanceRequested;
         }
     }
 
@@ -129,6 +134,16 @@ public sealed class PropertyDetailsController : MonoBehaviour
         view.Render(presenter.Present(property));
         RefreshDevelopmentAction();
         view.SetVisible(true);
+    }
+
+    private void HandleMortgageChanged(PropertyDefinitionSO property, bool mortgaged)
+    {
+        if (property == displayedProperty) Display(property);
+    }
+
+    private void HandleFinanceRequested()
+    {
+        if (displayedProperty != null) FinanceRequested?.Invoke(displayedProperty);
     }
 
     private void Close()
@@ -173,5 +188,8 @@ public sealed class PropertyDetailsController : MonoBehaviour
             turnController.Phase == TurnPhase.WaitingForEndTurn;
 
         view.SetDevelopmentAction(visible, interactable);
+        bool canManage = turnController.Phase == TurnPhase.WaitingForRoll ||
+            turnController.Phase == TurnPhase.WaitingForEndTurn;
+        view.SetFinanceAction(isOwnedByCurrentPlayer, isOwnedByCurrentPlayer && canManage);
     }
 }

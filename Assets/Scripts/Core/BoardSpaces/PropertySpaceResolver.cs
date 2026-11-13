@@ -4,16 +4,36 @@ using UnityEngine;
 public sealed class PropertySpaceResolver
 {
     private readonly BoardState boardState;
+    private readonly IPropertyAcquisitionResolver acquisition;
+    private readonly IRequiredPaymentService payments;
 
     public BoardState BoardState => boardState;
 
-    public event Action<PlayerState, PropertyDefinitionSO, Action<bool>> PurchaseOffered;
-    public event Action<PlayerState, PropertyDefinitionSO> PropertyPurchased;
+    public event Action<PlayerState, PropertyDefinitionSO, Action<bool>> PurchaseOffered
+    {
+        add => acquisition.PurchaseOffered += value;
+        remove => acquisition.PurchaseOffered -= value;
+    }
+
+    public event Action<PlayerState, PropertyDefinitionSO> PropertyPurchased
+    {
+        add => acquisition.PropertyPurchased += value;
+        remove => acquisition.PropertyPurchased -= value;
+    }
+
+    public event Action<PlayerState, PropertyDefinitionSO, Action> AuctionRequested
+    {
+        add => acquisition.AuctionRequested += value;
+        remove => acquisition.AuctionRequested -= value;
+    }
     public event Action<PlayerState, PlayerState, PropertyDefinitionSO, int, bool> RentResolved;
 
-    public PropertySpaceResolver(BoardState boardState)
+    public PropertySpaceResolver(BoardState boardState, IPropertyAcquisitionResolver acquisition = null,
+        IRequiredPaymentService payments = null)
     {
         this.boardState = boardState ?? throw new ArgumentNullException(nameof(boardState));
+        this.acquisition = acquisition ?? new PropertyAcquisitionResolver(this.boardState);
+        this.payments = payments ?? new RequiredPaymentService(new BankruptcySettlementService(boardState));
     }
 
     public void Resolve(
@@ -60,7 +80,13 @@ public sealed class PropertySpaceResolver
             Debug.Log(
                 $"[Property] {currentPlayer.DisplayName} landed on unowned " +
                 $"{property.DisplayName} (${property.PurchasePrice}).");
-            OfferPurchase(currentPlayer, property, completed);
+            acquisition.Resolve(currentPlayer, property, completed);
+            return;
+        }
+
+        if (boardState.Mortgages.IsMortgaged(property))
+        {
+            completed.Invoke();
             return;
         }
 
@@ -79,71 +105,15 @@ public sealed class PropertySpaceResolver
             diceTotal,
             rentMultiplier,
             utilityDiceMultiplier);
-        bool paid = currentPlayer.TrySpendMoney(rent);
-        if (paid)
+        payments.Request(new PaymentRequest(currentPlayer, owner, rent, PaymentReason.Rent), result =>
         {
-            owner.AddMoney(rent);
-            owner.MatchStatistics.RecordRentCollected(rent);
-            Debug.Log(
+            if (result.PaidInFull) Debug.Log(
                 $"[Property] {currentPlayer.DisplayName} paid ${rent} rent to " +
                 $"{owner.DisplayName} for {property.DisplayName}.");
-        }
-        else
-        {
-            currentPlayer.DeclareBankrupt();
-            Debug.Log(
+            else Debug.Log(
                 $"[Property] {currentPlayer.DisplayName} could not pay ${rent} rent for " +
                 $"{property.DisplayName} and was declared bankrupt.");
-        }
-
-        RentResolved?.Invoke(currentPlayer, owner, property, rent, paid);
-        completed.Invoke();
-    }
-
-    private void OfferPurchase(
-        PlayerState currentPlayer,
-        PropertyDefinitionSO property,
-        Action completed)
-    {
-        Action<PlayerState, PropertyDefinitionSO, Action<bool>> handlers = PurchaseOffered;
-        if (handlers == null)
-        {
-            Debug.Log(
-                $"[Property] No purchase UI is listening; {currentPlayer.DisplayName} " +
-                $"declined {property.DisplayName}.");
-            completed.Invoke();
-            return;
-        }
-
-        bool decisionHandled = false;
-        handlers.Invoke(currentPlayer, property, shouldPurchase =>
-        {
-            if (decisionHandled)
-            {
-                return;
-            }
-
-            decisionHandled = true;
-            if (shouldPurchase && boardState.TryPurchase(property, currentPlayer))
-            {
-                Debug.Log(
-                    $"[Property] {currentPlayer.DisplayName} purchased " +
-                    $"{property.DisplayName} for ${property.PurchasePrice} and now has {currentPlayer.Money}.");
-                PropertyPurchased?.Invoke(currentPlayer, property);
-            }
-            else if (shouldPurchase)
-            {
-                Debug.Log(
-                    $"[Property] {currentPlayer.DisplayName} could not purchase " +
-                    $"{property.DisplayName} and still has {currentPlayer.Money}.");
-            }
-            else
-            {
-                Debug.Log(
-                    $"[Property] {currentPlayer.DisplayName} declined " +
-                    $"{property.DisplayName} and still has {currentPlayer.Money}.");
-            }
-
+            RentResolved?.Invoke(currentPlayer, owner, property, rent, result.PaidInFull);
             completed.Invoke();
         });
     }

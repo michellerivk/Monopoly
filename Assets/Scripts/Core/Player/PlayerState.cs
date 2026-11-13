@@ -19,6 +19,15 @@ public sealed class PlayerState
     public IReadOnlyList<PropertyDefinitionSO> OwnedProperties => ownedPropertiesView;
 
     public event Action OnMoneyChanged;
+    public event Action OnJailCardsChanged;
+
+    internal void SetMoneyWithoutNotification(int balance)
+    {
+        if (balance < 0) throw new ArgumentOutOfRangeException(nameof(balance));
+        Money = balance;
+    }
+
+    internal void NotifyMoneyChanged() => OnMoneyChanged?.Invoke();
 
     public PlayerState(int playerId, string displayName, int startingMoney, int startingSpaceIndex = 0)
     {
@@ -118,6 +127,7 @@ public sealed class PlayerState
     {
         // checked makes C# throw an OverflowException instead of silently producing corrupted data
         GetOutOfJailCardCount = checked(GetOutOfJailCardCount + 1);
+        OnJailCardsChanged?.Invoke();
     }
 
     public bool TryUseGetOutOfJailCard()
@@ -128,6 +138,7 @@ public sealed class PlayerState
         }
 
         GetOutOfJailCardCount--;
+        OnJailCardsChanged?.Invoke();
         return true;
     }
 
