@@ -24,6 +24,7 @@
   <Project Path="Unity.AI.Navigation.csproj" />
   <Project Path="Unity.VisualScripting.SettingsProvider.Editor.csproj" />
   <Project Path="com.IvanMurzak.Unity.MCP.DependencyResolver.csproj" />
+  <Project Path="Monopoly.Domain.csproj" />
   <Project Path="Unity.InputSystem.TestFramework.csproj" />
   <Project Path="Unity.VisualScripting.Shared.Editor.csproj" />
   <Project Path="Unity.Profiling.Core.csproj" />
@@ -34,5 +35,6 @@
   <Project Path="com.IvanMurzak.Unity.MCP.Editor.Rql.Physics.csproj" />
   <Project Path="Unity.InputSystem.DocCodeSamples.csproj" />
   <Project Path="Unity.VisualScripting.DocCodeExamples.csproj" />
+  <Project Path="Monopoly.Application.csproj" />
   <Project Path="Unity.PlasticSCM.Editor.Entities.csproj" />
 </Solution>

@@ -16,6 +16,7 @@ public class TurnController : MonoBehaviour
 
     private PawnController activePawn;
     private DiceRoll currentRoll;
+    private IDiceRollSource diceRollSource;
     private IDoublesRule doublesRule;
     private DoublesRollOutcome doublesOutcome;
     private BoardSpaceSO pendingResolvedSpace;
@@ -90,6 +91,7 @@ public class TurnController : MonoBehaviour
             throw new InvalidOperationException($"{name} has no BoardSpaceResolver assigned.");
         }
 
+        diceRollSource = diceController;
         doublesRule = new MonopolyDoublesRule();
         IJailCardUser jailCards = jailCardUserBehaviour as IJailCardUser ??
             throw new InvalidOperationException($"{name} has no IJailCardUser assigned.");
@@ -180,7 +182,7 @@ public class TurnController : MonoBehaviour
             return false;
         }
 
-        StartDiceRoll(diceController.RollDice());
+        StartDiceRoll(diceRollSource.RollDice());
         return true;
     }
 
@@ -202,7 +204,7 @@ public class TurnController : MonoBehaviour
             return;
         }
 
-        StartDiceRoll(diceController.RollDice());
+        StartDiceRoll(diceRollSource.RollDice());
     }
 
     public void RollDice(DiceRoll roll)

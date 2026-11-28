@@ -1,6 +1,6 @@
 # Monopoly architecture
 
-**Stage 0 — Implemented.** Source, serialized wiring, and test infrastructure audited. The descriptions marked **Existing** reflect the current project. **Verified** identifies specific checks actually performed. **Planned** identifies proposed changes awaiting their own approval. **In Progress** is reserved for approved work underway.
+**Stage 0 — Implemented. Stage 1 — Verified.** The audit below records the Stage 0 baseline. Stage 1 changes and verification appear in §12. **Existing** identifies baseline behavior. **Implemented** identifies delivered changes, and **Verified** identifies checks actually performed. **Planned** identifies proposed changes awaiting their own approval. **In Progress** applies to approved work underway.
 
 ## 1. Project and goals
 
@@ -10,7 +10,7 @@
 
 ## 2. Current architecture and coupling
 
-**Existing — source dependency diagram.** Arrows point from a consumer to the types it uses. This diagram describes source dependencies within the current Unity runtime assembly. The cycle between session and turn in the runtime flow below uses events.
+**Existing at Stage 0 — source dependency diagram.** Arrows point from a consumer to the types it uses. This diagram describes the Stage 0 runtime assembly. The cycle between session and turn in the runtime flow below uses events.
 
 ```mermaid
 flowchart LR
@@ -58,7 +58,7 @@ flowchart LR
 
 - [`Dice Pair.prefab`](Assets/Prefabs/Dice/Dice%20Pair.prefab) has `DiceController` and `DicePairView`, with die children and Animator references. [`Pawn.prefab`](Assets/Prefabs/Player%20Pieces/Pawn.prefab) carries `PlayerRuntime` and `PawnController`; scene instances provide the board/pawn bindings. `Player Setup Screen.prefab` wires the setup controller and Start button and configures 2–4 rows of selectable players.
 - Board order and economic configuration come from [`Assets/Data/Board/Board.asset`](Assets/Data/Board/Board.asset) and referenced definitions. Card/deck assets under [`Assets/Data/Cards`](Assets/Data/Cards) encode effect parameters and initial contents. Existing board indices, display names, prefab references and asset GUIDs are Unity authoring identifiers.
-- [Unity 6000.6.0f1](ProjectSettings/ProjectVersion.txt) uses [build settings](ProjectSettings/EditorBuildSettings.asset) for both scenes. [`manifest.json`](Packages/manifest.json) declares URP 17.6.0, Input System 1.20.0, UGUI 2.6.0, Test Framework 1.8.0, Unity MCP 1.15.0 and PlayerPrefsEx 2.1.5. The manifest and lockfile list no Photon dependencies. `Assets` contains no project `.asmdef` or `.asmref`; runtime scripts compile into `Assembly-CSharp` and Editor scripts/tests into `Assembly-CSharp-Editor`. Fast Enter Play Mode disables both domain and scene reload in [`EditorSettings.asset`](ProjectSettings/EditorSettings.asset).
+- [Unity 6000.6.0f1](ProjectSettings/ProjectVersion.txt) uses [build settings](ProjectSettings/EditorBuildSettings.asset) for both scenes. [`manifest.json`](Packages/manifest.json) declares URP 17.6.0, Input System 1.20.0, UGUI 2.6.0, Test Framework 1.8.0, Unity MCP 1.15.0 and PlayerPrefsEx 2.1.5. The manifest and lockfile list no Photon dependencies. At Stage 0, project runtime scripts compiled into `Assembly-CSharp` and Editor scripts/tests into `Assembly-CSharp-Editor`. Stage 1 adds two project asmdefs for the dice slice. Fast Enter Play Mode disables both domain and scene reload in [`EditorSettings.asset`](ProjectSettings/EditorSettings.asset).
 
 **Verified — handoff reconciliation.** Compared 388 embedded files in [`Monopoly-Architecture-Handoff.html`](Documentation/Monopoly-Architecture-Handoff.html) with disk after normalizing line endings, BOM and trailing newlines. Three had content differences. `LocalGameSession.cs` drops an unused `using System.Linq;` and keeps the same session logic. The manifest and lockfile now include Unity MCP and PlayerPrefsEx, with the OpenUPM registry in the manifest and updated resolution in the lockfile. The handoff leaves topology/reconnect policy open. The requested target now selects Fusion 2 Host Mode, authenticated reserved seats, reconnect, timeout actions and recovery. Handoff references to an earlier 173-case run are historical. Stage 0 test discovery and results are recorded in §10.
 
@@ -114,15 +114,17 @@ flowchart TD
 | Presentation | Consume read models and committed events, collect decisions, and play the existing visual sequence. Keep cosmetic animation/randomness and input gating in Unity. |
 | Composition Root | Assemble explicit dependencies and select Local, Host, or online Client adapters. Inject ordinary services through constructors and bind scene adapters through explicit serialized references during migration. |
 
-**Planned assembly strategy.** Stage 1 compiles an isolated dice slice in `Monopoly.Domain` and `Monopoly.Application`, with Unity engine references disabled for both. The current predefined assemblies can consume the slice through auto-references. Keep scene-bound scripts in the predefined runtime assembly during early migration. Enforce remaining outer assembly boundaries after the dependencies have moved inward and serialized wiring is covered by tests. `Core` is an existing folder name; its contents span rules, Unity adapters and UI.
+**Implemented assembly foundation.** Stage 1 introduces an isolated dice slice in `Monopoly.Domain` and `Monopoly.Application`, with Unity engine references disabled for both. Application references Domain. The predefined assemblies consume the slice through auto-references.
+
+**Planned assembly strategy.** Keep scene-bound scripts in the predefined runtime assembly during early migration. Enforce remaining outer assembly boundaries after the dependencies have moved inward and serialized wiring is covered by tests. `Core` is an existing folder name. Its contents span rules, Unity adapters and UI.
 
 ## 5. Interfaces and Local mode
 
-**Planned contracts.** The table describes responsibilities. Command, reader and checkpoint signatures will be specified and approved with their corresponding stages.
+The table distinguishes the implemented dice port from planned contracts. Command, reader and checkpoint signatures will be specified and approved with their corresponding stages.
 
 | Contract | Responsibility and stage |
 | --- | --- |
-| `IDiceRollSource` | Stage 1 Application port returning a `DiceRoll` for an accepted local roll attempt. Stage 1 routes existing normal/jail roll calls through it. The Unity adapter retains the random implementation. |
+| `IDiceRollSource` | **Implemented** in Stage 1. Application port returning a `DiceRoll` for an accepted local roll attempt. Normal and jail roll calls use the port. The Unity adapter retains the random implementation. |
 | `IGameCommandDispatcher` | Stage 3 Application entry point. Accept a typed command and a trusted actor context at the authority boundary. Return a typed result, revision, and rejection code when applicable. |
 | `IGameStateReader` | Introduce with migrated consumers in Stages 3–4. Provide immutable, revisioned read models and a post-commit change feed. Presentation receives a projection appropriate to the viewer. |
 | `IGameCheckpointStore` | Stage 5 Application port for saving and loading committed checkpoint data. JSON encoding and filesystem I/O belong to its adapter. |
@@ -242,7 +244,7 @@ sequenceDiagram
 | Stage | Status | Scope and exit check |
 | --- | --- | --- |
 | 0. Audit and baseline | **Implemented** | Current code, serialized dependencies, test inventory and proposed architecture recorded in this file. |
-| 1. Domain/Application foundation | **Planned** | Move the dice value and doubles rule into an isolated Domain assembly and introduce the consumed Application roll source. Verify the same Unity wiring and results. |
+| 1. Domain/Application foundation | **Verified** | The dice value and doubles rule compile in Domain, and the Application roll source is in use. The full Unity Editor suite and both random-roll entry points passed. |
 | 2. Decouple turns | **Planned** | Move turn phases, logical movement/GO and landing orchestration behind a testable Application boundary. Keep scene-bound `TurnController` and visuals as adapters. Migrate logical movement for jail and card travel as part of this seam. Verify doubles, jail, interrupted landings and completion without visual callbacks. |
 | 3. Commands and authorization | **Planned** | Route local mutations through the shared command lifecycle. Cover input paths for purchase, jail, debt, auction, trade, development and finance, including off-turn authorization. |
 | 4. Explicit match state | **Planned** | Make pending decisions, landing effects, card chains, debts, auctions and trades restorable as data. Verify it can be captured and rebuilt at each stable boundary. |
@@ -250,30 +252,47 @@ sequenceDiagram
 | 6. Local integration and cleanup | **Planned** | Finish composition and retire temporary concrete access paths when call sites have migrated. Verify complete Hotseat play independently from networking. |
 | 7. Fusion Host Mode design | **Planned** | Design the runner lifecycle, input authentication, roster and scene synchronization, read-model replication, reconnect, timeouts, checkpoint transfer and migration recovery. Networking implementation requires separate explicit approval. |
 
-### Stage 1 proposal for approval
+### Stage 1 implementation
 
-**Planned — exact file scope.** The assembly split will keep current public dice type names and APIs so current dice UI, debug and test references continue to bind. Use one top-level type per source file in the new slice.
+**Implemented.** The assembly split preserves the public dice type names and APIs used by dice UI, debugging and tests. Each file in the split dice slice declares one top-level type.
+
+**Implemented — compile-time dependencies for the dice slice.** Arrows point from consumer to referenced assembly. At runtime, the serialized Unity component supplies the roll through the Application port.
+
+```mermaid
+flowchart LR
+    Legacy["Assembly-CSharp: TurnController, DiceController and DicePairView"] --> App["Monopoly.Application: IDiceRollSource"]
+    Legacy --> Domain["Monopoly.Domain: DiceRoll and doubles rule"]
+    App --> Domain
+    Tests["Assembly-CSharp-Editor: dice tests"] --> Domain
+```
 
 | Operation | Paths and changes |
 | --- | --- |
-| Add | `Assets/Scripts/Domain/Monopoly.Domain.asmdef` and `Assets/Scripts/Application/Monopoly.Application.asmdef`. Set `noEngineReferences` on both and reference Domain from Application. Keep auto-reference enabled for existing predefined assemblies. |
-| Extract | `Assets/Scripts/Domain/Dice/DiceRoll.cs` from `Assets/Scripts/Core/Dice/DiceController.cs`. Keep the same immutable fields, constructor validation and total. |
-| Move | `Assets/Scripts/Core/Dice/Doubles/{DoublesRollOutcome,IDoublesRule,MonopolyDoublesRule}.cs` to `Assets/Scripts/Domain/Dice/Doubles/`, along with the three existing script metas. Preserve implementations and global type names. |
-| Add | `Assets/Scripts/Application/Dice/IDiceRollSource.cs`, a single-method port returning `DiceRoll`. |
-| Modify | `Assets/Scripts/Core/Dice/DiceController.cs` implements the port with the current two `UnityEngine.Random.Range(1, 7)` calls. Keep the component's script path, GUID and public method. |
-| Modify | `Assets/Scripts/Sessions/Local/TurnController.cs` binds the port from the existing serialized `DiceController` field during `Awake`; normal and jail random roll methods use the port. Keep forced-roll overloads, subscriptions, phase order and serialized field types. |
-| Add | `Assets/Tests/Editor/Dice/MonopolyDoublesRuleTests.cs` for ordinary rolls, the first and second doubles, third-doubles jail, turn reset, and die value/total behavior. Tests remain in the existing Editor assembly. |
-| Update | `ARCHITECTURE.md` with the implemented boundaries and verification after approval and execution. |
+| Added | `Assets/Scripts/Domain/Monopoly.Domain.asmdef` and `Assets/Scripts/Application/Monopoly.Application.asmdef`. Both disable Unity engine references, and Application references Domain. Auto-reference lets the predefined assemblies consume both. |
+| Extracted | `Assets/Scripts/Domain/Dice/DiceRoll.cs` from `Assets/Scripts/Core/Dice/DiceController.cs`. It retains the same immutable properties, constructor validation and total. |
+| Moved | `Assets/Scripts/Core/Dice/Doubles/{DoublesRollOutcome,IDoublesRule,MonopolyDoublesRule}.cs` to `Assets/Scripts/Domain/Dice/Doubles/`, along with the three existing script metas. Source and global type names are preserved. |
+| Added | `Assets/Scripts/Application/Dice/IDiceRollSource.cs`, a single-method port returning `DiceRoll`. |
+| Modified | `Assets/Scripts/Core/Dice/DiceController.cs` implements the port with the same two `UnityEngine.Random.Range(1, 7)` calls, script path, GUID and public method. |
+| Modified | `Assets/Scripts/Sessions/Local/TurnController.cs` binds the port from the serialized `DiceController` field in `Awake`. Both random roll paths use the port. The forced-roll overloads, subscriptions, phase order and serialized fields are preserved. |
+| Added | `Assets/Tests/Editor/Dice/MonopolyDoublesRuleTests.cs` covers ordinary rolls, the first and second doubles, third-doubles jail, turn reset, and die values and totals. It compiles in the existing Editor assembly. |
+| Updated | `ARCHITECTURE.md` records the implementation and verification. |
+| Regenerated by Unity | `Monopoly.slnx` gained the two new project entries. `Monopoly.Domain.csproj` and `Monopoly.Application.csproj` are generated and Git-ignored. |
 
 Stage 1 includes standard Unity metas for new source/assembly files and folders: `Assets/Scripts/Domain.meta`, `Assets/Scripts/Domain/Dice.meta`, the relocated `Doubles.meta`, `Assets/Scripts/Application.meta`, `Assets/Scripts/Application/Dice.meta`, and `Assets/Tests/Editor/Dice.meta`. The two new asmdefs and three new C# files receive corresponding metas. The scope preserves the scene, prefabs, authored content, package configuration and existing component script metas. It retains the current `IGameSession` and `NetworkGameSession` placeholders pending later design approval.
 
-| Area | Existing | After proposed Stage 1 |
+| Area | Stage 0 | Stage 1 |
 | --- | --- | --- |
 | Roll source | `TurnController` calls concrete `DiceController`. | It calls `IDiceRollSource` bound to the same serialized `DiceController`. Dice values and RNG call order are identical. |
 | Dice rules | Roll value and doubles logic compile in the runtime assembly. | They compile in Unity-independent Domain. Three consecutive doubles and the per-turn reset use the same rule code. |
 | User flow | Animations and callbacks coordinate dice, movement and landing. | The same views, callbacks and phases produce the same flow. Stage 2 changes the progression boundary. |
 
-**Stage 1 regression risks.** The assembly move can expose unexpected type or reflection dependencies, and an adapter binding error could prevent normal or jail rolling. Verify import/compilation through the open Editor, the two new assemblies' references, preserved GUID/serialized fields and zero scene/prefab diffs. Run the new dice tests and the existing `Assembly-CSharp-Editor` suite, especially jail, auction, debt, trade and results flows. Exercise a normal roll and jail roll through the scene wiring where the available Editor tooling permits. Compare with the Stage 0 results including any existing failures.
+**Stage 1 regression risks.** Assembly-qualified type lookups could break after the move, and an adapter binding error could prevent normal or jail rolling. The acceptance checks are Unity compilation, assembly references, preserved GUIDs and serialized fields, the full Editor suite, and both random roll paths through scene wiring.
+
+**Verified — Stage 1.** The open Unity Editor compiled the changes and the `Assembly-CSharp-Editor` EditMode suite reported **183 passed, 0 failed, 0 skipped** in **2m 23s**. This adds eight dice cases to the 175-case Stage 0 baseline. The existing `JailChoiceFlowTests.UnavailableChoicesAreDisabledAndOrdinaryRollCannotBypassThePanel` exercises the random jail-roll button. A separate Play Mode smoke test in `Gameplay` exercised the normal roll button against the saved scene references. With the same Unity random state, the button produced the expected face values and started the dice animation. Full landing behavior was covered by existing forced-roll scene flows.
+
+Live assembly inspection confirmed the compiled dependency from `Monopoly.Application` to `Monopoly.Domain`, neither assembly referenced Unity engine/editor assemblies, and the two scene components remained in `Assembly-CSharp`. The moved source and metas matched their originals after line-ending normalization. Git showed no changes to scenes, prefabs, authored data, package configuration, project settings or either component's meta. Verification covered Unity automation and a focused runtime smoke test.
+
+**Remaining coupling.** Stage 1 only isolates the dice slice. Logical turn progression still waits for the dice view and pawn movement, and pending landing/debt/trade/card state still depends on scene-controlled continuations. Stage 2 requires its own approved implementation plan.
 
 ### Risks and remaining decisions
 
@@ -283,4 +302,4 @@ Stage 1 includes standard Unity metas for new source/assembly files and folders:
 - **High — migration and identity.** Select and validate the authentication provider, reservation rules, timeout table, protected checkpoint carrier and Unity/Fusion version compatibility in Stage 7. Prove successor access before promising host-loss recovery.
 - **Medium — Unity wiring and coverage.** Serialized references, execution order, test fixture reflection and Fast Enter Play Mode constrain code moves. Preserve script metas, compare YAML and use scene flows. Session startup, dedicated command invariants, save/restore and eight-seat presentation need staged coverage.
 
-**Approval gate.** Stage 1 is proposed. Implementation starts after explicit approval of that stage.
+**Approval gate.** Stage 1 is complete. Stage 2 remains planned and requires separate approval.
