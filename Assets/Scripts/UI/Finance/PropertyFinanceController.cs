@@ -4,36 +4,41 @@ public sealed class PropertyFinanceController : IDisposable
 {
     private readonly PropertyFinanceView view;
     private readonly PropertyFinancePresenter presenter;
-    private readonly RequiredPaymentService payments;
-    private readonly LocalCommandInput commands;
-    private readonly BoardState board;
-    private readonly LocalGameSession session;
-    private readonly TurnController turns;
+    private readonly IRequiredPaymentReader payments;
+    private readonly Func<IGameCommandBinding> bindDebt;
+    private readonly Func<PropertyDefinitionSO, int> propertyIndexOf;
+    private readonly IBoardChangeReader board;
+    private readonly ILocalMatchView session;
+    private readonly ITurnPresentationState turns;
+    private readonly IGameplayPresentationQueue presentation;
     private readonly PropertyDetailsController details;
-    private readonly FinanceInputGate input;
+    private readonly IGameplayModalInput input;
     private PlayerState actor;
-    private LocalCommandBinding binding;
+    private IGameCommandBinding binding;
     private int propertyIndex;
     private bool visible;
 
     internal PropertyFinanceController(PropertyFinanceView view, PropertyFinancePresenter presenter,
-        RequiredPaymentService payments, LocalCommandInput commands,
-        BoardState board, LocalGameSession session, TurnController turns, PropertyDetailsController details,
-        FinanceInputGate input)
+        IRequiredPaymentReader payments, Func<IGameCommandBinding> bindDebt,
+        Func<PropertyDefinitionSO, int> propertyIndexOf, IBoardChangeReader board, ILocalMatchView session,
+        ITurnPresentationState turns, IGameplayPresentationQueue presentation, PropertyDetailsController details,
+        IGameplayModalInput input)
     {
         this.view = view;
         this.presenter = presenter;
         this.payments = payments;
-        this.commands = commands;
+        this.bindDebt = bindDebt;
+        this.propertyIndexOf = propertyIndexOf;
         this.board = board;
         this.session = session;
         this.turns = turns;
+        this.presentation = presentation;
         this.details = details;
         this.input = input;
         view.ActionRequested += HandleAction;
         payments.DebtChanged += HandleDebt;
         details.FinanceRequested += OpenProperty;
-        board.Mortgages.Changed += HandleMortgage;
+        board.MortgageChanged += HandleMortgage;
         board.DevelopmentLevelChanged += HandleDevelopment;
         board.OwnershipChanged += HandleOwnership;
         turns.OnPhaseChanged += HandlePhase;
@@ -59,12 +64,12 @@ public sealed class PropertyFinanceController : IDisposable
         if (payments.CurrentDebt != null && turns.Phase != TurnPhase.ResolvingDebt) return;
 
         PendingDebt debt = payments.CurrentDebt;
-        SetActor(debt?.Payment.Debtor, debt == null ? null : commands.Bind(debt.Payment.Debtor, debt.DecisionId));
+        SetActor(debt?.Payment.Debtor, debt == null ? null : bindDebt());
         propertyIndex = 0;
         Show(payments.CurrentDebt != null);
     }
 
-    private void SetActor(PlayerState player, LocalCommandBinding commandBinding = null)
+    private void SetActor(PlayerState player, IGameCommandBinding commandBinding = null)
     {
         if (actor != null) actor.OnMoneyChanged -= Refresh;
         actor = player;
@@ -91,7 +96,7 @@ public sealed class PropertyFinanceController : IDisposable
         Refresh();
     }
 
-    private void SubmitProperty(GameCommandKind kind) => binding?.Submit(kind, commands.Catalog.IndexOf(Selected));
+    private void SubmitProperty(GameCommandKind kind) => binding?.Submit(kind, propertyIndexOf(Selected));
 
     private void HandleMortgage(PropertyDefinitionSO property, bool mortgaged) => Refresh();
     private void HandleDevelopment(PropertyDefinitionSO property, int level) => Refresh();
@@ -101,7 +106,7 @@ public sealed class PropertyFinanceController : IDisposable
         if (phase == TurnPhase.ResolvingDebt)
         {
             // Let other phase subscribers release their modal input before finance acquires it.
-            turns.Presentation.Show(HandleDebt);
+            presentation.Show(HandleDebt);
             return;
         }
 
@@ -126,7 +131,7 @@ public sealed class PropertyFinanceController : IDisposable
         view.ActionRequested -= HandleAction;
         payments.DebtChanged -= HandleDebt;
         details.FinanceRequested -= OpenProperty;
-        board.Mortgages.Changed -= HandleMortgage;
+        board.MortgageChanged -= HandleMortgage;
         board.DevelopmentLevelChanged -= HandleDevelopment;
         board.OwnershipChanged -= HandleOwnership;
         turns.OnPhaseChanged -= HandlePhase;

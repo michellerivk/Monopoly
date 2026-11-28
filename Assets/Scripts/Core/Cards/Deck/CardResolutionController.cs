@@ -19,7 +19,7 @@ public sealed class CardResolutionController : MonoBehaviour, IJailCardUser, IBa
     [SerializeField] private bool useFixedShuffleSeed;
     [SerializeField] private int fixedShuffleSeed = 12345;
 
-    private LocalCommandBinding cardBinding;
+    private IGameCommandBinding cardBinding;
     internal LocalCardResolution Authority { get; private set; }
     internal CardDeckSO ChanceDeck => chanceDeck;
     internal CardDeckSO CommunityChestDeck => communityChestDeck;
@@ -80,7 +80,7 @@ public sealed class CardResolutionController : MonoBehaviour, IJailCardUser, IBa
         }
 
         if (Authority.Pending != pending || cardBinding?.DecisionId == pending.Id) return;
-        cardBinding = boardSpaceResolver.CommandInput.Bind(Authority.ResolvePlayer(pending.PlayerId), pending.Id);
+        cardBinding = boardSpaceResolver.BindCardAcknowledgement(Authority.ResolvePlayer(pending.PlayerId), pending.Id);
         CardPresentationRequested?.Invoke(Authority.ResolveCard(pending.CardId));
     }
 

@@ -10,10 +10,12 @@ public sealed class PropertyAuctionController : MonoBehaviour
 
     private readonly PropertyAuctionPresenter presenter = new();
     private IPropertyAuctionView auctionView;
-    private LocalAuctionCommandHandler authority;
-    private LocalCommandBinding binding;
-    private PropertyAuctionSession presented;
-    private PropertyAuctionSession dismissed;
+    private IAuctionDecisionView auction;
+    private ILocalMatchView match;
+    private IGameplayPresentationQueue presentation;
+    private IGameCommandBinding binding;
+    private IPropertyAuctionReader presented;
+    private IPropertyAuctionReader dismissed;
     private Action releaseResult;
 
     private void Awake()
@@ -21,8 +23,10 @@ public sealed class PropertyAuctionController : MonoBehaviour
         if (boardSpaceResolver == null || gameSession == null || view == null)
             throw new InvalidOperationException($"{name}'s auction dependencies are incomplete.");
 
-        authority = boardSpaceResolver.AuctionCommands;
-        authority.Changed += QueuePresentation;
+        auction = boardSpaceResolver.AuctionView;
+        match = gameSession;
+        presentation = boardSpaceResolver.Presentation;
+        auction.Changed += QueuePresentation;
         auctionView = view;
         auctionView.SetVisible(false);
     }
@@ -30,21 +34,21 @@ public sealed class PropertyAuctionController : MonoBehaviour
     private void OnEnable()
     {
         boardSpaceResolver.AuctionPresentationAvailable = true;
-        gameSession.GameEnded += HandleGameEnded;
+        match.GameEnded += HandleGameEnded;
         auctionView.BidRequested += Bid;
         auctionView.WithdrawRequested += Withdraw;
         auctionView.ContinueRequested += Continue;
         auctionView.BidAmountChanged += Render;
 
-        if (gameSession.IsGameOver) HandleGameEnded(gameSession.Winner);
-        else if (presented != null && presented == authority.Auction) Show(presented);
+        if (match.IsGameOver) HandleGameEnded(match.Winner);
+        else if (presented != null && presented == auction.Current) Show(presented);
     }
 
     private void OnDisable()
     {
         if (boardSpaceResolver != null)
             boardSpaceResolver.AuctionPresentationAvailable = false;
-        if (gameSession != null) gameSession.GameEnded -= HandleGameEnded;
+        if (match != null) match.GameEnded -= HandleGameEnded;
         if (auctionView == null) return;
 
         auctionView.BidRequested -= Bid;
@@ -56,7 +60,7 @@ public sealed class PropertyAuctionController : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (authority != null) authority.Changed -= QueuePresentation;
+        if (auction != null) auction.Changed -= QueuePresentation;
     }
 
     private void Bid()
@@ -75,24 +79,24 @@ public sealed class PropertyAuctionController : MonoBehaviour
 
     private void QueuePresentation()
     {
-        PropertyAuctionSession auction = authority.Auction;
-        boardSpaceResolver.Presentation.Show(() => Show(auction));
-        if (authority.Result != null && releaseResult == null)
-            releaseResult = boardSpaceResolver.Presentation.HoldAfterQueuedCues();
+        IPropertyAuctionReader current = auction.Current;
+        presentation.Show(() => Show(current));
+        if (auction.Result != null && releaseResult == null)
+            releaseResult = presentation.HoldAfterQueuedCues();
     }
 
-    private void Show(PropertyAuctionSession auction)
+    private void Show(IPropertyAuctionReader current)
     {
-        if (auction == null || auction != authority.Auction || auction == dismissed || gameSession.IsGameOver) return;
+        if (current == null || current != auction.Current || current == dismissed || match.IsGameOver) return;
 
-        presented = auction;
-        Guid decision = authority.DecisionId;
-        bool newBidder = (binding?.DecisionId ?? Guid.Empty) != decision;
-        binding = boardSpaceResolver.CommandInput.Bind(auction.CurrentBidder, decision);
+        presented = current;
+        IGameCommandBinding nextBinding = auction.BindBidder();
+        bool newBidder = binding?.DecisionId != nextBinding?.DecisionId;
+        binding = nextBinding;
         if (!isActiveAndEnabled) return;
 
         if (binding != null && newBidder)
-            auctionView.SetBidText(auction.MinimumBid.ToString(CultureInfo.InvariantCulture));
+            auctionView.SetBidText(current.MinimumBid.ToString(CultureInfo.InvariantCulture));
 
         Render();
         auctionView.SetVisible(true);
@@ -100,15 +104,15 @@ public sealed class PropertyAuctionController : MonoBehaviour
 
     private void Render()
     {
-        if (presented == null || presented != authority.Auction || presented == dismissed || !isActiveAndEnabled)
+        if (presented == null || presented != auction.Current || presented == dismissed || !isActiveAndEnabled)
             return;
 
-        auctionView.Render(presenter.Present(authority.Property, presented, auctionView.BidText, authority.Result));
+        auctionView.Render(presenter.Present(auction.Property, presented, auctionView.BidText, auction.Result));
     }
 
     private void Continue()
     {
-        if (authority.Result == null || presented != authority.Auction || presented == dismissed || gameSession.IsGameOver)
+        if (auction.Result == null || presented != auction.Current || presented == dismissed || match.IsGameOver)
             return;
         dismissed = presented;
         binding = null;

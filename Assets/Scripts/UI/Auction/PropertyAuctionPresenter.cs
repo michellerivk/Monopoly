@@ -4,7 +4,7 @@ using System.Globalization;
 public sealed class PropertyAuctionPresenter
 {
     public PropertyAuctionModel Present(
-        PropertyDefinitionSO property, PropertyAuctionSession auction,
+        PropertyDefinitionSO property, IPropertyAuctionReader auction,
         string bidText, PropertyAuctionResult result)
     {
         if (property == null) throw new ArgumentNullException(nameof(property));
@@ -31,7 +31,7 @@ public sealed class PropertyAuctionPresenter
             result != null);
     }
 
-    private static string FormatStatus(PropertyAuctionSession auction, string bidText, PropertyAuctionResult result)
+    private static string FormatStatus(IPropertyAuctionReader auction, string bidText, PropertyAuctionResult result)
     {
         if (result != null)
         {

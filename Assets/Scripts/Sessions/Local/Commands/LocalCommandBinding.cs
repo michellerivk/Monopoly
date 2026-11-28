@@ -1,6 +1,6 @@
 using System;
 
-internal sealed class LocalCommandBinding
+internal sealed class LocalCommandBinding : IGameCommandBinding
 {
     private readonly LocalCommandInput input;
     private readonly GameCommandActor actor;

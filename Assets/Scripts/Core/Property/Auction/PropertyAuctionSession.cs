@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 
-public sealed class PropertyAuctionSession
+public sealed class PropertyAuctionSession : IPropertyAuctionReader
 {
     private readonly List<PlayerState> participants;
     private readonly ReadOnlyCollection<PlayerState> participantsView;

@@ -11,7 +11,7 @@ public sealed class PropertyUIController : MonoBehaviour
     [SerializeField] private Button buyButton;
     [SerializeField] private Button declineButton;
 
-    private LocalCommandBinding pendingDecision;
+    private IGameCommandBinding pendingDecision;
     private PlayerState pendingBuyer;
     private PropertyDefinitionSO pendingProperty;
     private bool decisionVisible;
@@ -46,14 +46,16 @@ public sealed class PropertyUIController : MonoBehaviour
                 $"{name} received another purchase offer before resolving the current one.");
         }
 
-        LocalCommandBinding binding = boardSpaceResolver.CommandInput.Bind(player, id);
+        IGameCommandBinding binding = boardSpaceResolver.BindPurchase(player, id);
+        if (binding == null) return;
+
         pendingBuyer = player;
         pendingProperty = property;
         pendingDecision = binding;
         boardSpaceResolver.Presentation.Show(() => ShowPurchase(binding));
     }
 
-    private void ShowPurchase(LocalCommandBinding decision)
+    private void ShowPurchase(IGameCommandBinding decision)
     {
         if (!isActiveAndEnabled || pendingDecision != decision || boardSpaceResolver.Presentation.IsMatchOver) return;
 
@@ -81,7 +83,7 @@ public sealed class PropertyUIController : MonoBehaviour
 
     private void SubmitDecision(bool shouldPurchase)
     {
-        LocalCommandBinding decision = pendingDecision;
+        IGameCommandBinding decision = pendingDecision;
         if (decision == null) return;
 
         DisableDecisionControls();
@@ -96,8 +98,8 @@ public sealed class PropertyUIController : MonoBehaviour
         if (boardSpaceResolver.Presentation.IsMatchOver) return;
 
         GameCommandKind kind = shouldPurchase ? GameCommandKind.BuyProperty : GameCommandKind.DeclinePurchase;
-        GameCommandResult result = decision.Submit(kind, boardSpaceResolver.CommandInput.Catalog.IndexOf(property));
-        if (!result.IsAccepted && isActiveAndEnabled && boardSpaceResolver.LandingCommands.IsPendingPurchase(decision.DecisionId))
+        GameCommandResult result = decision.Submit(kind, boardSpaceResolver.GetPropertyCommandIndex(property));
+        if (!result.IsAccepted && isActiveAndEnabled && boardSpaceResolver.IsPendingPurchase(decision.DecisionId))
         {
             pendingDecision = decision;
             pendingBuyer = buyer;

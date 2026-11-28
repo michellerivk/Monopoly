@@ -2,7 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 
-internal sealed class LocalTurnPresentation
+internal sealed class LocalTurnPresentation : IGameplayPresentationQueue
 {
     private readonly Queue<Action> cues = new();
     private IEnumerator playback;

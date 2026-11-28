@@ -2,7 +2,7 @@ using System;
 using UnityEngine;
 
 [RequireComponent(typeof(BoardSpaceResolver))]
-public class TurnController : MonoBehaviour
+public class TurnController : MonoBehaviour, ITurnPresentationState
 {
     private const int MaximumJailTurns = JailChoiceService.MaximumJailTurns;
     private const int JailFine = JailChoiceService.Fine;
@@ -27,6 +27,7 @@ public class TurnController : MonoBehaviour
     internal LocalTurnPresentation Presentation => presentation;
     internal Guid CommandWindow { get; private set; }
     internal LocalCommandBinding DisplayedTurnBinding { get; private set; }
+    IGameCommandBinding ITurnPresentationState.DisplayedTurnBinding => DisplayedTurnBinding;
     public TurnPhase Phase { get; private set; }
     public LogicalTurnPhase LogicalPhase => turn?.Phase ?? LogicalTurnPhase.Idle;
     public PlayerState ActivePlayer => activePawn != null ? activePawn.PlayerState : null;

@@ -1,6 +1,6 @@
 using System;
 
-public sealed class RequiredPaymentService : IRequiredPaymentService
+public sealed class RequiredPaymentService : IRequiredPaymentService, IRequiredPaymentReader
 {
     private readonly IBankruptcySettlement bankruptcy;
     private bool settling;

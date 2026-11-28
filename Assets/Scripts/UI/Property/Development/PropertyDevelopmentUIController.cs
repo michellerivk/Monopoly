@@ -12,7 +12,7 @@ public sealed class PropertyDevelopmentUIController : MonoBehaviour
 
     private PropertyDevelopmentPresenter presenter;
     private PropertyDefinitionSO displayedProperty;
-    private LocalCommandBinding binding;
+    private IGameCommandBinding binding;
 
     private void Awake()
     {
@@ -100,7 +100,7 @@ public sealed class PropertyDevelopmentUIController : MonoBehaviour
             return;
         }
 
-        binding?.Submit(GameCommandKind.BuyDevelopment, localGameSession.CommandInput.Catalog.IndexOf(displayedProperty));
+        binding?.Submit(GameCommandKind.BuyDevelopment, boardSpaceResolver.GetPropertyCommandIndex(displayedProperty));
         Refresh();
     }
 
@@ -112,7 +112,7 @@ public sealed class PropertyDevelopmentUIController : MonoBehaviour
             return;
         }
 
-        binding?.Submit(GameCommandKind.SellDevelopment, localGameSession.CommandInput.Catalog.IndexOf(displayedProperty));
+        binding?.Submit(GameCommandKind.SellDevelopment, boardSpaceResolver.GetPropertyCommandIndex(displayedProperty));
         Refresh();
     }
 

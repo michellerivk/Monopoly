@@ -41,7 +41,7 @@ namespace Monopoly.Tests
         [UnityTest]
         public IEnumerator TurnRejectsAWrongActorAndAnEarlierDecisionWindow()
         {
-            Guid firstWindow = Read<Guid>(turns, "CommandWindow");
+            Guid firstWindow = DecisionFor(owner);
             Assert.That(Send(other, GameCommandKind.RollDice, firstWindow), Is.EqualTo(GameCommandStatus.WrongActor));
             Assert.That(dispatcher.Revision, Is.Zero);
 
@@ -68,7 +68,7 @@ namespace Monopoly.Tests
             yield return WaitUntil(() => turns.Phase == TurnPhase.ResolvingSpace);
 
             PropertyUIController purchase = Object.FindAnyObjectByType<PropertyUIController>();
-            Guid decision = Read<Guid>(ReadField<object>(purchase, "pendingDecision"), "DecisionId");
+            Guid decision = DecisionFor(owner);
             Assert.That(Send(other, GameCommandKind.BuyProperty, decision, propertyIndex: 3),
                 Is.EqualTo(GameCommandStatus.WrongActor));
             Assert.That(Send(owner, GameCommandKind.BuyProperty, decision, propertyIndex: 1),
@@ -101,13 +101,12 @@ namespace Monopoly.Tests
 
             PropertyAuctionView view = Object.FindAnyObjectByType<PropertyAuctionView>();
             Assert.That(view, Is.Not.Null);
-            object auction = Read<object>(resolver, "AuctionCommands");
-            Guid firstOpportunity = Read<Guid>(auction, "DecisionId");
+            Guid firstOpportunity = DecisionFor(owner);
             Assert.That(Send(other, GameCommandKind.PlaceAuctionBid, firstOpportunity, bid: 10),
                 Is.EqualTo(GameCommandStatus.WrongActor));
 
             Bid(view, 10);
-            Guid secondOpportunity = Read<Guid>(auction, "DecisionId");
+            Guid secondOpportunity = DecisionFor(other);
             Assert.That(Send(owner, GameCommandKind.PlaceAuctionBid, secondOpportunity, bid: 20),
                 Is.EqualTo(GameCommandStatus.WrongActor));
             Bid(view, 20);
@@ -125,12 +124,11 @@ namespace Monopoly.Tests
             TradeFlowTestDriver.Choose(TradeAction.Open);
             TradeFlowTestDriver.Cash(true).text = "100";
             TradeFlowTestDriver.Choose(TradeAction.Propose);
-            object trade = Read<object>(game, "TradeCommands");
-            Guid firstOffer = Read<Guid>(trade, "DecisionId");
+            Guid firstOffer = DecisionFor(other);
             TradeFlowTestDriver.Choose(TradeAction.Edit);
             TradeFlowTestDriver.Cash(true).text = "50";
             TradeFlowTestDriver.Choose(TradeAction.Propose);
-            Guid currentOffer = Read<Guid>(trade, "DecisionId");
+            Guid currentOffer = DecisionFor(other);
 
             Assert.That(Send(owner, GameCommandKind.AcceptTrade, currentOffer), Is.EqualTo(GameCommandStatus.WrongActor));
             Assert.That(Send(other, GameCommandKind.AcceptTrade, firstOffer), Is.EqualTo(GameCommandStatus.InvalidDecision));
@@ -159,14 +157,14 @@ namespace Monopoly.Tests
                 completions++;
                 resolver.Payments.Request(new PaymentRequest(other, null, 50, PaymentReason.Card), _ => completions++);
             });
-            Guid firstBill = resolver.Payments.CurrentDebt.DecisionId;
+            Guid firstBill = DecisionFor(other);
             Assert.That(Send(owner, GameCommandKind.PayDebt, firstBill), Is.EqualTo(GameCommandStatus.WrongActor));
 
             other.AddMoney(25);
             DebtFlowTestDriver.Choose(FinanceAction.PayDebt);
             Assert.That(completions, Is.EqualTo(1));
             Assert.That(game.CurrentPlayer, Is.SameAs(owner));
-            Assert.That(resolver.Payments.CurrentDebt.DecisionId, Is.Not.EqualTo(firstBill));
+            Assert.That(DecisionFor(other), Is.Not.EqualTo(firstBill));
             Assert.That(Send(other, GameCommandKind.PayDebt, firstBill), Is.EqualTo(GameCommandStatus.InvalidDecision));
 
             other.AddMoney(50);
@@ -180,7 +178,7 @@ namespace Monopoly.Tests
         [UnityTest]
         public IEnumerator ReloadingGameplayCreatesAFreshCommandScope()
         {
-            Guid oldWindow = Read<Guid>(turns, "CommandWindow");
+            Guid oldWindow = DecisionFor(owner);
             TradeFlowTestDriver.Choose(TradeAction.Open);
             Assert.That(dispatcher.Revision, Is.EqualTo(1));
 
@@ -195,8 +193,20 @@ namespace Monopoly.Tests
             Assert.That(newDispatcher.Revision, Is.Zero);
         }
 
-        internal static IGameCommandDispatcher DispatcherFor(LocalGameSession session) =>
-            Read<IGameCommandDispatcher>(Read<object>(session, "CommandInput"), "Dispatcher");
+        internal static IGameCommandDispatcher DispatcherFor(LocalGameSession session)
+        {
+            GameEconomyBootstrap bootstrap = session.GetComponent<GameEconomyBootstrap>();
+            Assert.That(bootstrap, Is.Not.Null);
+            return (IGameCommandDispatcher)typeof(GameEconomyBootstrap)
+                .GetProperty("CommandDispatcher", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(bootstrap);
+        }
+
+        private Guid DecisionFor(PlayerState player)
+        {
+            Guid? decision = game.StateReader.Read(new GameCommandActor(player.PlayerId)).DecisionId;
+            Assert.That(decision.HasValue, Is.True, $"Expected a decision for seat {player.PlayerId}.");
+            return decision.Value;
+        }
 
         private GameCommandStatus Send(PlayerState player, GameCommandKind kind, Guid decision,
             int? bid = null, int? propertyIndex = null) =>
@@ -210,14 +220,6 @@ namespace Monopoly.Tests
             Assert.That(button.interactable, Is.True);
             button.onClick.Invoke();
         }
-
-        private static T Read<T>(object target, string property) => (T)target.GetType()
-            .GetProperty(property, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
-            .GetValue(target);
-
-        private static T ReadField<T>(object target, string field) => (T)target.GetType()
-            .GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)
-            .GetValue(target);
 
         private static IEnumerator WaitUntil(Func<bool> predicate)
         {

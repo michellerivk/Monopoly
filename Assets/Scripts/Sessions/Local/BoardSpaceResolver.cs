@@ -27,12 +27,12 @@ public class BoardSpaceResolver : MonoBehaviour
     private BoardDefinitionSO boardDefinition;
     private LocalPawnMovement movement;
     private LocalLandingResolution resolution;
+    private LocalCommandInput commandInput;
+    private LocalLandingCommandHandler landingCommands;
 
     public BoardState BoardState => boardState;
     internal LocalTurnPresentation Presentation { get; } = new();
-    internal LocalCommandInput CommandInput { get; private set; }
-    internal LocalLandingCommandHandler LandingCommands { get; private set; }
-    internal LocalAuctionCommandHandler AuctionCommands { get; private set; }
+    internal IAuctionDecisionView AuctionView { get; private set; }
     internal bool AuctionPresentationAvailable { get; set; }
     internal bool IsPreparingRestore { get; set; }
     internal bool HasPurchasePresentation => PurchaseOffered != null;
@@ -49,13 +49,29 @@ public class BoardSpaceResolver : MonoBehaviour
     }
 
     internal void InitializeCommands(LocalCommandInput input, LocalLandingCommandHandler landing,
-        LocalAuctionCommandHandler auction, LocalLandingResolution authority)
+        IAuctionDecisionView auction, LocalLandingResolution authority)
     {
-        CommandInput = input;
-        LandingCommands = landing;
-        AuctionCommands = auction;
+        commandInput = input;
+        landingCommands = landing;
+        AuctionView = auction;
         resolution = authority;
     }
+
+    internal bool IsPendingPurchase(Guid id) => landingCommands.IsPendingPurchase(id);
+
+    internal IGameCommandBinding BindPurchase(PlayerState buyer, Guid id) =>
+        IsPendingPurchase(id) ? commandInput.Bind(buyer, id) : null;
+
+    internal IGameCommandBinding BindCardAcknowledgement(PlayerState player, Guid id) =>
+        commandInput.Bind(player, id);
+
+    internal IGameCommandBinding BindCurrentDebt()
+    {
+        PendingDebt debt = Payments.CurrentDebt;
+        return debt == null ? null : commandInput.Bind(debt.Payment.Debtor, debt.DecisionId);
+    }
+
+    internal int GetPropertyCommandIndex(PropertyDefinitionSO property) => commandInput.Catalog.IndexOf(property);
 
     internal void InitializeMovement(BoardDefinitionSO definition)
     {

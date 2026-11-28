@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-public sealed class BoardState : IPropertyOwnershipReader, IPropertyDevelopmentReader
+public sealed class BoardState : IBoardChangeReader, IPropertyDevelopmentReader
 {
     private readonly Dictionary<PropertyDefinitionSO, PlayerState> propertyOwners = new();
     private readonly Dictionary<PropertyDefinitionSO, int> developmentLevels = new();
@@ -10,6 +10,12 @@ public sealed class BoardState : IPropertyOwnershipReader, IPropertyDevelopmentR
 
     public event Action<PropertyDefinitionSO, PlayerState> OwnershipChanged;
     public event Action<PropertyDefinitionSO, int> DevelopmentLevelChanged;
+
+    event Action<PropertyDefinitionSO, bool> IBoardChangeReader.MortgageChanged
+    {
+        add => Mortgages.Changed += value;
+        remove => Mortgages.Changed -= value;
+    }
 
     internal void InitializeNotifications(IMatchNotifications notifications)
     {

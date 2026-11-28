@@ -13,7 +13,6 @@ internal sealed class LocalCommandInput
         Catalog = catalog;
     }
 
-    internal IGameCommandDispatcher Dispatcher => dispatcher;
     public LocalCommandCatalog Catalog { get; }
     public long Revision => dispatcher.Revision;
 

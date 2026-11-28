@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -5,10 +6,11 @@ using UnityEngine.UI;
 public sealed class LocalCheckpointControls : MonoBehaviour
 {
     private LocalCheckpointCoordinator checkpoints;
-    private LocalGameSession session;
+    private Func<MatchSnapshot> captureSnapshot;
     private TMP_Text status;
 
-    internal static void Create(Transform parent, LocalGameSession session, LocalCheckpointCoordinator checkpoints)
+    internal static void Create(Transform parent, Func<MatchSnapshot> captureSnapshot, string restoreNotice,
+        LocalCheckpointCoordinator checkpoints)
     {
         GameObject root = GameplayUIFactory.CreateObject("Local Save Canvas", parent,
             typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
@@ -19,12 +21,12 @@ public sealed class LocalCheckpointControls : MonoBehaviour
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
         scaler.matchWidthOrHeight = 0.5f;
-        root.AddComponent<LocalCheckpointControls>().Initialize(session, checkpoints);
+        root.AddComponent<LocalCheckpointControls>().Initialize(captureSnapshot, restoreNotice, checkpoints);
     }
 
-    private void Initialize(LocalGameSession game, LocalCheckpointCoordinator coordinator)
+    private void Initialize(Func<MatchSnapshot> capture, string restoreNotice, LocalCheckpointCoordinator coordinator)
     {
-        session = game;
+        captureSnapshot = capture;
         checkpoints = coordinator;
         Vector2 topRight = new(1f, 1f);
         Button saveButton = GameplayUIFactory.CreateButton("Save Local Game", transform, new Color(0.14f, 0.38f, 0.53f));
@@ -36,7 +38,7 @@ public sealed class LocalCheckpointControls : MonoBehaviour
         label.raycastTarget = false;
         saveButton.onClick.AddListener(Save);
 
-        status = GameplayUIFactory.CreateText("Checkpoint Status", transform, session.RestoreNotice ?? string.Empty,
+        status = GameplayUIFactory.CreateText("Checkpoint Status", transform, restoreNotice ?? string.Empty,
             17f, Color.white);
         status.alignment = TextAlignmentOptions.TopRight;
         status.richText = false;
@@ -47,7 +49,7 @@ public sealed class LocalCheckpointControls : MonoBehaviour
 
     private void Save()
     {
-        CheckpointSaveResult result = checkpoints.Save(session.CaptureSnapshot);
+        CheckpointSaveResult result = checkpoints.Save(captureSnapshot);
         status.text = result.Message;
     }
 }

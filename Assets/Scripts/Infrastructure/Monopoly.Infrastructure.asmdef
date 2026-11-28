@@ -1,0 +1,9 @@
+{
+    "name": "Monopoly.Infrastructure",
+    "references": [
+        "Monopoly.Application",
+        "Monopoly.Domain"
+    ],
+    "autoReferenced": true,
+    "noEngineReferences": true
+}

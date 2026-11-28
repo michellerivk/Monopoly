@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.Serialization;
 
 [DefaultExecutionOrder(-100)]
-public class LocalGameSession : MonoBehaviour
+public class LocalGameSession : MonoBehaviour, ILocalMatchView
 {
     [FormerlySerializedAs("pawnControllers")]
     [SerializeField] private PawnController[] availablePawnControllers;
@@ -19,12 +19,11 @@ public class LocalGameSession : MonoBehaviour
     public PlayerState CurrentPlayer { get; private set; }
     public int PlayerCount => pawnControllers.Length;
     public IReadOnlyList<PawnController> PawnControllers => pawnControllers;
+    IEnumerable<PlayerState> ILocalMatchView.PlayersInSeatOrder => pawnControllers.Select(pawn => pawn.PlayerState);
     public PlayerSetupData SetupData { get; private set; }
     public Guid MatchId { get; private set; }
     internal string RestoreNotice { get; private set; }
     public IGameStateReader StateReader => snapshots;
-    internal LocalCommandInput CommandInput { get; private set; }
-    internal LocalTradeCommandHandler TradeCommands { get; private set; }
     internal MatchSnapshot RestoreCandidate { get; private set; }
     internal IEnumerable<string> AvailablePawnIds => availablePawnControllers.Select(
         pawn => pawn.GetComponent<PlayerRuntime>().PawnId);
@@ -33,12 +32,6 @@ public class LocalGameSession : MonoBehaviour
     public event Action<PlayerState> GameEnded;
     public event Action<PlayerState> TurnStarted;
     internal event Action<PlayerState> GameEndedForRules;
-
-    internal void InitializeCommands(LocalCommandInput input, LocalTradeCommandHandler trade)
-    {
-        CommandInput = input;
-        TradeCommands = trade;
-    }
 
     internal void InitializeSnapshots(LocalMatchSnapshotAdapter adapter) => snapshots = adapter;
 

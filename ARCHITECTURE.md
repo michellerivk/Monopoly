@@ -1,6 +1,6 @@
 # Monopoly architecture
 
-**Stage 0 — Implemented. Stage 1 — Verified. Stage 2 — Verified. Stage 3 — Verified. Stage 4 — Verified. Stage 5 — Implemented.** The audit below records the Stage 0 baseline. Stage changes and verification appear in §12. **Existing** identifies baseline behavior. **Implemented** identifies delivered changes, and **Verified** identifies checks actually performed. **Planned** identifies proposed changes awaiting their own approval. **In Progress** applies to approved work underway.
+**Stage 0 — Implemented. Stage 1 — Verified. Stage 2 — Verified. Stage 3 — Verified. Stage 4 — Verified. Stage 5 — Implemented. Stage 6 — Implemented.** The audit below records the Stage 0 baseline. Stage changes and verification appear in §12. **Existing** identifies baseline behavior. **Implemented** identifies delivered changes, and **Verified** identifies checks actually performed. **Planned** identifies proposed changes awaiting their own approval. **In Progress** applies to approved work underway.
 
 ## 1. Project and goals
 
@@ -249,7 +249,7 @@ sequenceDiagram
 | 3. Commands and authorization | **Verified** | Active Hotseat inputs use a Unity-independent dispatcher with trusted actors, decision tokens, match revisions and duplicate protection. The full Unity Editor suite passed 212 cases. |
 | 4. Explicit match state | **Verified** | The local match captures and restores its ordered state, accepted command history and typed pending operations in memory. See the schema and verification below. |
 | 5. Transactions and checkpoints | **Implemented** | Hotseat commits state and receipts together. Save and Continue use `ISaveSystem` with local JSON and recovery of the previous valid checkpoint. Runtime verification is pending. |
-| 6. Local integration and cleanup | **Planned** | Finish composition and retire temporary concrete access paths when call sites have migrated. Verify complete Hotseat play independently from networking. |
+| 6. Local integration and cleanup | **Implemented** | Hotseat composition injects scoped commands and feature readers into UI. Local JSON storage runs in an engine-free assembly. Runtime verification is pending. |
 | 7. Fusion Host Mode design | **Planned** | Design the runner lifecycle, input authentication, roster and scene synchronization, read-model replication, reconnect, timeouts, checkpoint transfer and migration recovery. Networking implementation requires separate explicit approval. |
 
 ### Stage 1 implementation
@@ -619,6 +619,65 @@ Existing regression coverage includes `GameCommandDispatcherTests`, `LocalComman
 
 **Verified — compilation and Unity bindings.** Standalone Roslyn compilation passed for Domain, Application, the runtime assembly and the Editor fixture assembly. A read-only Unity inspection confirmed the loaded save contract, the Continue button method and target, the status binding and the board/deck references. Automated tests and an end-to-end playthrough remain pending.
 
+### Stage 6 implementation — Local Hotseat composition
+
+**Implemented.** The existing Gameplay bootstrap composes the Hotseat authority and the trade UI. Purchase, auction, trade, development and debt send commands through actor-scoped bindings. The JSON store and codec compile in `Monopoly.Infrastructure`.
+
+#### Stage 5 baseline
+
+- One `GameEconomyBootstrap` in Gameplay builds the rules, command handlers, dispatcher, transaction and snapshot adapter. `TradeBootstrap` is on the same scene object. It reaches through `LocalGameSession.TradeCommands` to construct the trade panel. `LocalGameSession.CommandInput` and `BoardSpaceResolver.CommandInput` expose the binding factory and property catalog to several screens.
+- `TradeController` reads the concrete trade handler, the resolver, the turn controller and the session. The auction panel reads the concrete auction handler and mutable auction session. Finance can see the writable payment service even though its UI uses the current bill, eligibility and notifications. The property and card panels resolve their inputs through the resolver's command factory.
+- The existing `IGameSession` interface declares two methods and has no callers. The serialized turn, jail, HUD and results components act as Unity adapters and already reach the authority or timeline from their current entry points. Their scene references remain useful for input, animation, pawn colors and replay.
+- `Monopoly.Domain` and `Monopoly.Application` have engine-free asmdefs. The JSON codec and local file store use plain C# under `Assets/Scripts/Infrastructure/Checkpoints/` and still compile in `Assembly-CSharp`. The observed scripts and package manifest contain no Photon integration. `NetworkGameSession` is an empty placeholder.
+- The open Editor reported a clean MainMenu. It imports the local checkpoint configuration asset. The working tree contains the Continue button changes in `Assets/Prefabs/UI/Main Menu Screen.prefab` and the new `Assets/Data/Board/LocalCheckpointContent.asset` with its meta. Those Stage 5 resources are outside commit `974cfce` and are required for Continue in a fresh checkout. The user owns commits. Stage 5 compilation and bindings are verified. Runtime results are still pending.
+
+#### Integration
+
+1. **Give each match a single composition path.** Keep `GameEconomyBootstrap` as the existing serialized authority root and connect `TradeBootstrap` directly from that root using their shared scene object. Construct the feature readers and scoped command sources once. Remove the session properties that expose `CommandInput` and `TradeCommands` and keep the resolver's concrete landing and auction handlers private. Retire the unused `IGameSession` interface. Preserve bootstrap order, subscription teardown and match isolation on reload.
+2. **Pass already scoped commands to the UI.** Introduce Application's `IGameCommandBinding` for submitting intent through a presented decision. It exposes the decision ID and the existing Submit shape. `LocalCommandBinding` implements the contract. The local factory continues stamping revision and trusted actor identity behind the boundary. Resolve the debtor, bidding opportunity and each trade role in the feature adapter. Preserve the active-turn binding and forced-dice route. Retain stable authored property indices in command envelopes.
+3. **Move read dependencies to focused contracts.** Trade and finance receive roster/turn reads, board change notifications, debt reads and the presentation queue through small contracts. Trade and auction receive feature-specific readers and scoped bindings. The auction presenter reads eligibility and bidding state through an interface on the existing session. Preserve auction identity across rollback and dismissal. Finance keeps the existing rule calculations through a read-only adapter. Property, development and card presenters use narrow resolver methods for their existing decisions and property targets. Save controls receive a snapshot-capture delegate and recovery notice from the root.
+4. **Enforce the standalone file adapter boundary.** Add `Monopoly.Infrastructure.asmdef` with engine references disabled and references to Domain and Application. Compile the existing JSON codec and `JsonCheckpointStore` there. Keep `ISaveSystem` synchronous in Application. Unity path selection and restore handoff remain in the existing outer composition because they use Unity and authored content. Keep existing `MonoBehaviour` scripts in `Assembly-CSharp` with their current GUIDs and serialized fields.
+5. **Keep scene behavior and lifecycle.** Preserve the ordered timeline, debt/trade modal handoff, auction and trade result holds, purchase fallback on disable, the configured local roster, both dice paths, the save/continue flow and the results/navigation paths. Each scene composition creates fresh subscriptions and a fresh command scope or consumes the validated checkpoint once.
+
+**Implemented — compile-time dependency direction.** Arrows point from the caller assembly to its dependency.
+
+```mermaid
+flowchart LR
+    Unity["Assembly-CSharp · Unity composition and presentation"] --> App["Monopoly.Application · commands, snapshots, ISaveSystem"]
+    Unity --> Infra["Monopoly.Infrastructure · JSON codec and file store"]
+    Unity --> Domain["Monopoly.Domain · rules and values"]
+    Infra --> App
+    Infra --> Domain
+    App --> Domain
+```
+
+#### Changed files
+
+| Operation | Files and responsibilities |
+| --- | --- |
+| Add the scoped command contract | Add `Assets/Scripts/Application/Commands/IGameCommandBinding.cs`. Under `Assets/Scripts/Sessions/Local/Commands/`, modify `LocalCommandBinding.cs` to implement it and `LocalCommandInput.cs` to remove the superseded dispatcher accessor. Actor capture and revision handling remain in the existing local route. |
+| Replace the unused session contract | Under `Assets/Scripts/Sessions/Common/`, retire `IGameSession.cs` with its meta. Add `ILocalMatchView.cs`, `ITurnPresentationState.cs` and `IGameplayPresentationQueue.cs`. Modify `Assets/Scripts/Sessions/Local/LocalGameSession.cs`, `TurnController.cs` and `LocalTurnPresentation.cs` to provide the relevant read and presentation routes. |
+| Expose focused feature reads | Add `Assets/Scripts/Core/Board/IBoardChangeReader.cs`, `Assets/Scripts/Core/Debt/IRequiredPaymentReader.cs` and `Assets/Scripts/Core/Property/Auction/IPropertyAuctionReader.cs`. Modify `BoardState.cs`, `RequiredPaymentService.cs` and `PropertyAuctionSession.cs` in their respective folders to supply the reads and events. |
+| Compose feature adapters | Under `Assets/Scripts/Sessions/Local/`, add `ITradeDecisionView.cs`, `LocalTradeDecisionView.cs`, `IAuctionDecisionView.cs`, `LocalAuctionDecisionView.cs` and `LocalPropertyFinanceRules.cs`. Modify `GameEconomyBootstrap.cs`, `TradeBootstrap.cs` and `BoardSpaceResolver.cs` to compose and inject those dependencies, bind purchase/card decisions and provide property target indices. Modify `Commands/LocalTradeCommandHandler.cs` to keep its rule service private and expose active trade state to the reader. |
+| Narrow presentation dependencies | Modify `Assets/Scripts/UI/Trade/TradeController.cs`, `Assets/Scripts/UI/Auction/PropertyAuctionController.cs` and `PropertyAuctionPresenter.cs` in that folder, `Assets/Scripts/UI/Finance/PropertyFinanceController.cs` and `PropertyFinancePresenter.cs` in that folder, `Assets/Scripts/UI/Checkpoints/LocalCheckpointControls.cs`, `Assets/Scripts/UI/Property/Development/PropertyDevelopmentUIController.cs`, `Assets/Scripts/Core/Property/PropertyUIController.cs` and `Assets/Scripts/Core/Cards/Deck/CardResolutionController.cs`. Add `Assets/Scripts/UI/Finance/IPropertyFinanceRules.cs` for the existing rule-backed display checks. |
+| Enforce the file adapter assembly | Add `Assets/Scripts/Infrastructure/Monopoly.Infrastructure.asmdef`. The existing checkpoint C# files remain in place. Unity added the new project entry to `Monopoly.slnx` during import. |
+| Adjust the regression seam and document it | Modify `Assets/Tests/Editor/Commands/LocalCommandFlowTests.cs` to use the composed dispatcher and actor-scoped read model for assertions. Add `Assets/Tests/Editor/Checkpoints/CheckpointAssemblyTests.cs` to cover the engine-free storage boundary. Update `ARCHITECTURE.md` with the actual changes and verification. |
+
+New scripts and the asmdef receive Unity metas. The implementation retains the authored scene wiring and existing MonoBehaviour GUIDs. The Stage 5 prefab and configuration asset remain prerequisites for the existing Continue route. The multiplayer design is a separate approval stage.
+
+#### Regression risks and acceptance checks
+
+| Risk | Acceptance check |
+| --- | --- |
+| A presenter binds the turn owner for a different actor's decision | Verify bid, debt and trade review bindings for the authorized seats, including stale-decision rejection, replay of an accepted receipt and restoration of a pending decision. |
+| Refactoring subscriptions changes timing or leaves a handler active after reload | Verify the trade-to-debt handoff, auction disable/enable, result holds, purchase fallback, card acknowledgement, phase timing and results navigation. Reload Gameplay and verify one independent match scope. |
+| The new asmdef drops a codec dependency or pulls Unity into storage | Compile the three project asmdefs and the existing Unity adapters. Verify the storage assembly references Domain and Application, and exercise the local file, corruption fallback and scene restore cases. |
+| A clean checkout cannot resume a saved match | Verify the Continue prefab and checkpoint configuration are included with their original GUIDs. Check Save and Continue through the existing scenes and confirm a new local game remains independent of a saved match. |
+
+Relevant existing fixtures include `LocalCommandFlowTests`, `PropertyAuctionFlowTests`, `TradeFlowTests`, `DebtFlowTests`, `TurnPresentationFlowTests`, `JailChoiceFlowTests`, `GameplaySceneLifecycleTests`, `GameFinishedFlowTests`, `MatchSnapshotFlowTests`, `CheckpointFileStoreTests` and `LocalCheckpointFlowTests`. Stage 6 verification uses compilation and read-only binding inspection. Gameplay test results are pending.
+
+**Verified — compilation and Unity assembly boundaries.** Standalone Roslyn compilation passed for Domain, Application, Infrastructure, the Unity runtime and its Editor fixtures. Read-only Unity inspection confirmed that `Monopoly.Infrastructure` references netstandard, System.Text.Json, Application and Domain. The inspected Unity scene adapter types still compile in `Assembly-CSharp`. The Continue prefab binding and checkpoint configuration resolved in the open Editor. The new assembly fixture compiled.
+
 ### Risks and remaining decisions
 
 - **High — timing and teardown.** Pending decisions still use scene UI listeners. Stage 2 verifies cue ordering and interruption recovery in the current scene. Later migrations should preserve that coverage as UI decisions move to commands.
@@ -627,4 +686,4 @@ Existing regression coverage includes `GameCommandDispatcherTests`, `LocalComman
 - **High — migration and identity.** Select and validate the authentication provider, reservation rules, timeout table, protected checkpoint carrier and Unity/Fusion version compatibility in Stage 7. Prove successor access before promising host-loss recovery.
 - **Medium — Unity wiring and coverage.** Serialized references, execution order, test fixture reflection and Fast Enter Play Mode constrain code moves. Preserve script metas, compare YAML and use scene flows. Session startup, dedicated command invariants, save/restore and eight-seat presentation need staged coverage.
 
-**Approval gate.** Stage 5 is implemented. Stage 6 requires review of its scope and separate explicit approval.
+**Approval gate.** Stage 6 is implemented. Stage 7 design requires review of its scope and separate explicit approval.

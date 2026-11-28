@@ -7,16 +7,16 @@ internal sealed class LocalTradeCommandHandler : IGameCommandHandler
     private readonly TurnController turns;
     private readonly LocalCommandCatalog catalog;
     private readonly IMatchNotifications notifications;
+    private readonly ITradeService service;
     private TradeOfferSession session;
 
     public LocalTradeCommandHandler(TurnController turns, LocalCommandCatalog catalog,
-        ITradePropertyRules propertyRules, ITradeService service, IMatchNotifications notifications)
+        ITradeService service, IMatchNotifications notifications)
     {
         this.turns = turns;
         this.catalog = catalog;
         this.notifications = notifications;
-        PropertyRules = propertyRules;
-        Service = service;
+        this.service = service;
     }
 
     public IReadOnlyList<GameCommandKind> Kinds { get; } = new[]
@@ -25,8 +25,7 @@ internal sealed class LocalTradeCommandHandler : IGameCommandHandler
         GameCommandKind.CancelTrade, GameCommandKind.AcceptTrade, GameCommandKind.DeclineTrade
     };
 
-    public ITradePropertyRules PropertyRules { get; }
-    public ITradeService Service { get; }
+    public bool IsTrading => turns.LogicalPhase == LogicalTurnPhase.Trading;
     public ITradeOfferReader Current => session;
     public PlayerState Proposer { get; private set; }
     public Guid DecisionId { get; private set; }
@@ -53,7 +52,7 @@ internal sealed class LocalTradeCommandHandler : IGameCommandHandler
                 snapshot.OfferedProperties.Select(content.Find<PropertyDefinitionSO>),
                 snapshot.RequestedProperties.Select(content.Find<PropertyDefinitionSO>))
             : null;
-        session = TradeOfferSession.Restore(Service, snapshot.Stage, offer);
+        session = TradeOfferSession.Restore(service, snapshot.Stage, offer);
     }
 
     public GameCommandStatus Execute(GameCommandActor actor, GameCommand command)
@@ -85,7 +84,7 @@ internal sealed class LocalTradeCommandHandler : IGameCommandHandler
             return GameCommandStatus.WrongActor;
         if (!turns.ApplyBeginTrade()) return GameCommandStatus.RuleRejected;
 
-        session = new TradeOfferSession(Service);
+        session = new TradeOfferSession(service);
         Proposer = player;
         DecisionId = Guid.NewGuid();
         return GameCommandStatus.Accepted;

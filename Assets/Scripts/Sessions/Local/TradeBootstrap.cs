@@ -12,18 +12,29 @@ public sealed class TradeBootstrap : MonoBehaviour
     [SerializeField] private CanvasGroup[] gameplayCanvases;
     [SerializeField] private BoardSpaceInteractionRouter boardInteraction;
     private TradeController controller;
+    private ITradeDecisionView trade;
+    private TradePresenter presenter;
+    private ITradePropertyRules properties;
+
+    internal void Initialize(ITradeDecisionView trade, TradePresenter presenter, ITradePropertyRules properties)
+    {
+        this.trade = trade;
+        this.presenter = presenter;
+        this.properties = properties;
+    }
 
     private void Start()
     {
         if (game == null || turns == null || resolver == null || boardView == null || canvasParent == null ||
             hudCanvas == null || gameplayCanvases == null || boardInteraction == null)
             throw new InvalidOperationException($"{name}'s trade references are incomplete.");
-        BoardState board = resolver.BoardState;
-        LocalTradeCommandHandler trade = game.TradeCommands;
-        ITradePropertyRules properties = trade.PropertyRules;
+        if (trade == null)
+            throw new InvalidOperationException($"{name}'s trade dependencies have not been composed.");
+
         ITradeView view = new TradeViewFactory().Create(canvasParent, hudCanvas);
-        controller = new TradeController(view, new TradePresenter(trade.Service, properties, board.Mortgages),
-            trade, properties, game, turns, resolver, new FinanceInputGate(gameplayCanvases, boardInteraction),
+        controller = new TradeController(view, presenter, trade, properties, game, turns,
+            resolver.Payments, resolver.BoardState, resolver.Presentation,
+            new FinanceInputGate(gameplayCanvases, boardInteraction),
             () => boardInteraction.isActiveAndEnabled);
     }
     // Finance panels can change input availability without changing the turn phase.
