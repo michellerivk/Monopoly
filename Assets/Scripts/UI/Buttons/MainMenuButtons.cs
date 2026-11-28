@@ -8,6 +8,8 @@ public class MainMenuButtons : MonoBehaviour
     [SerializeField] private LocalCheckpointContentSO checkpointContent;
     [SerializeField] private TMP_Text checkpointStatus;
 
+    private OnlineLobbyController onlineLobby;
+
     void Awake()
     {
         if (playerSetupScreen != null)
@@ -61,14 +63,24 @@ public class MainMenuButtons : MonoBehaviour
     {
         if (checkpointStatus != null) checkpointStatus.text = message;
     }
+
     public void OpenOnlineLobby()
     {
-        //playerSetupScreen.SetActive(true);
+        if (!NetworkGameSession.IsAvailable)
+        {
+            ShowCheckpointStatus("Online rooms are available in development builds.");
+            return;
+        }
+
+        CloseLocalLobby();
+        ShowCheckpointStatus(string.Empty);
+        onlineLobby ??= OnlineLobbyController.Create(transform);
+        onlineLobby.Open();
     }
-    public void CloseOnlineLobby()
-    {
-        //playerSetupScreen.SetActive(false);
-    }
+
+    public void CloseOnlineLobby() => onlineLobby?.Close();
+
+    private void OnDestroy() => onlineLobby?.Dispose();
 
     public void QuitGame()
     {

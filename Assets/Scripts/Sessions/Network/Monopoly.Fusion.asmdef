@@ -1,0 +1,8 @@
+{
+    "name": "Monopoly.Fusion",
+    "references": [
+        "Fusion.Unity",
+        "Photon.Realtime"
+    ],
+    "autoReferenced": true
+}

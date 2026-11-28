@@ -11,8 +11,8 @@
   <Project Path="Assembly-CSharp-Editor.csproj" />
   <Project Path="Photon.Realtime.csproj" />
   <Project Path="Unity.Searcher.Editor.csproj" />
-  <Project Path="com.IvanMurzak.Unity.MCP.Runtime.csproj" />
   <Project Path="Unity.VisualScripting.Core.csproj" />
+  <Project Path="com.IvanMurzak.Unity.MCP.Runtime.csproj" />
   <Project Path="Unity.AI.Navigation.Editor.ConversionSystem.csproj" />
   <Project Path="Unity.VisualScripting.State.Editor.csproj" />
   <Project Path="Unity.VisualScripting.Flow.csproj" />
@@ -28,6 +28,7 @@
   <Project Path="com.IvanMurzak.Unity.MCP.Editor.Rql.AssetStore.csproj" />
   <Project Path="Unity.AI.Navigation.csproj" />
   <Project Path="Unity.VisualScripting.SettingsProvider.Editor.csproj" />
+  <Project Path="Monopoly.Fusion.csproj" />
   <Project Path="com.IvanMurzak.Unity.MCP.DependencyResolver.csproj" />
   <Project Path="Monopoly.Domain.csproj" />
   <Project Path="Unity.InputSystem.TestFramework.csproj" />
@@ -37,9 +38,9 @@
   <Project Path="Unity.InputSystem.ForUI.Editor.csproj" />
   <Project Path="Unity.CollabProxy.Editor.csproj" />
   <Project Path="com.IvanMurzak.Unity.MCP.Editor.Rql.Lighting.csproj" />
-  <Project Path="com.IvanMurzak.Unity.MCP.Editor.Rql.Physics.csproj" />
   <Project Path="Unity.InputSystem.DocCodeSamples.csproj" />
   <Project Path="Unity.VisualScripting.DocCodeExamples.csproj" />
+  <Project Path="com.IvanMurzak.Unity.MCP.Editor.Rql.Physics.csproj" />
   <Project Path="Unity.PlasticSCM.Editor.Entities.csproj" />
   <Project Path="Unity.Fusion.CodeGen.csproj" />
 </Solution>
