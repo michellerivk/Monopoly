@@ -3,10 +3,13 @@
   <Project Path="Unity.PlasticSCM.Editor.csproj" />
   <Project Path="Unity.VisualScripting.Core.Editor.csproj" />
   <Project Path="Assembly-CSharp.csproj" />
+  <Project Path="Fusion.Unity.Editor.csproj" />
+  <Project Path="Fusion.Unity.csproj" />
   <Project Path="com.IvanMurzak.Unity.MCP.Editor.csproj" />
   <Project Path="Unity.VisualScripting.Flow.Editor.csproj" />
   <Project Path="Unity.VisualStudio.Editor.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />
+  <Project Path="Photon.Realtime.csproj" />
   <Project Path="Unity.Searcher.Editor.csproj" />
   <Project Path="com.IvanMurzak.Unity.MCP.Runtime.csproj" />
   <Project Path="Unity.VisualScripting.Core.csproj" />
@@ -38,4 +41,5 @@
   <Project Path="Unity.InputSystem.DocCodeSamples.csproj" />
   <Project Path="Unity.VisualScripting.DocCodeExamples.csproj" />
   <Project Path="Unity.PlasticSCM.Editor.Entities.csproj" />
+  <Project Path="Unity.Fusion.CodeGen.csproj" />
 </Solution>
