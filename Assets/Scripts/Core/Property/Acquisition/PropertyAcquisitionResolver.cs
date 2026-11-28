@@ -62,7 +62,7 @@ public sealed class PropertyAcquisitionResolver : IPropertyAcquisitionResolver
         {
             Debug.Log($"[Property] {player.DisplayName} purchased " +
                 $"{property.DisplayName} for ${property.PurchasePrice} and now has {player.Money}.");
-            PropertyPurchased?.Invoke(player, property);
+            board.Notifications.Notify(PropertyPurchased, handler => handler(player, property));
             return true;
         }
 

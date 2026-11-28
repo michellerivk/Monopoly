@@ -21,6 +21,7 @@ public class LocalGameSession : MonoBehaviour
     public IReadOnlyList<PawnController> PawnControllers => pawnControllers;
     public PlayerSetupData SetupData { get; private set; }
     public Guid MatchId { get; private set; }
+    internal string RestoreNotice { get; private set; }
     public IGameStateReader StateReader => snapshots;
     internal LocalCommandInput CommandInput { get; private set; }
     internal LocalTradeCommandHandler TradeCommands { get; private set; }
@@ -31,6 +32,7 @@ public class LocalGameSession : MonoBehaviour
 
     public event Action<PlayerState> GameEnded;
     public event Action<PlayerState> TurnStarted;
+    internal event Action<PlayerState> GameEndedForRules;
 
     internal void InitializeCommands(LocalCommandInput input, LocalTradeCommandHandler trade)
     {
@@ -59,7 +61,8 @@ public class LocalGameSession : MonoBehaviour
     private void Awake()
     {
         ValidateReferences();
-        RestoreCandidate = LocalMatchRestoreInput.Take();
+        RestoreCandidate = LocalMatchRestoreInput.Take(out string restoreNotice);
+        RestoreNotice = restoreNotice;
         MatchId = RestoreCandidate?.MatchId ?? Guid.NewGuid();
         SetupData = RestoreCandidate != null
             ? new PlayerSetupData(RestoreCandidate.Players.Select(player => new PlayerSetupEntry(player.DisplayName, player.PawnId)))
@@ -187,12 +190,12 @@ public class LocalGameSession : MonoBehaviour
 
     private void OnEnable()
     {
-        turnController.TurnCompleted += HandleTurnCompleted;
+        turnController.TurnCompletedForRules += HandleTurnCompleted;
     }
 
     private void OnDisable()
     {
-        turnController.TurnCompleted -= HandleTurnCompleted;
+        turnController.TurnCompletedForRules -= HandleTurnCompleted;
     }
 
     private void Start()
@@ -205,12 +208,17 @@ public class LocalGameSession : MonoBehaviour
 
         MatchSnapshot snapshot = RestoreCandidate;
         RestoreCandidate = null;
+        snapshots.Restore(snapshot);
+        if (IsGameOver) turnController.Presentation.Notifications.Notify(GameEnded, handler => handler(Winner));
+        else turnController.Presentation.Notifications.Notify(TurnStarted, handler => handler(CurrentPlayer));
+    }
+
+    internal void RestoreRules(MatchSnapshot snapshot)
+    {
+        ActivePlayerIndex = snapshot.ActiveSeatId;
         IsGameOver = snapshot.IsGameOver;
         Winner = snapshot.WinnerId is int winner ? pawnControllers[winner].PlayerState : null;
         CurrentPlayer = pawnControllers[ActivePlayerIndex].PlayerState;
-        snapshots.Restore(snapshot);
-        if (IsGameOver) GameEnded?.Invoke(Winner);
-        else TurnStarted?.Invoke(CurrentPlayer);
     }
 
     public void BeginNextTurn()
@@ -237,7 +245,8 @@ public class LocalGameSession : MonoBehaviour
             CurrentPlayer = pawn.PlayerState;
             turnController.Presentation.Show(() =>
             {
-                if (!IsGameOver) TurnStarted?.Invoke(pawn.PlayerState);
+                if (!IsGameOver)
+                    turnController.Presentation.Notifications.Notify(TurnStarted, handler => handler(pawn.PlayerState));
             });
         });
     }
@@ -303,7 +312,8 @@ public class LocalGameSession : MonoBehaviour
         turnController.Presentation.Run(() =>
         {
             turnController.FinishGame();
-            GameEnded?.Invoke(winner);
+            GameEndedForRules?.Invoke(winner);
+            turnController.Presentation.Notifications.Notify(GameEnded, handler => handler(winner));
         });
         return true;
     }

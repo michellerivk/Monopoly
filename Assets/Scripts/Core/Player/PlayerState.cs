@@ -20,6 +20,8 @@ public sealed class PlayerState
 
     public event Action OnMoneyChanged;
     public event Action OnJailCardsChanged;
+    internal event Action BalanceChangedForRules;
+    internal IMatchNotifications Notifications { get; set; }
 
     internal void SetMoneyWithoutNotification(int balance)
     {
@@ -27,10 +29,15 @@ public sealed class PlayerState
         Money = balance;
     }
 
-    internal void NotifyMoneyChanged() => OnMoneyChanged?.Invoke();
+    internal void NotifyMoneyChanged()
+    {
+        BalanceChangedForRules?.Invoke();
+        Notifications.Notify(OnMoneyChanged);
+    }
 
     internal void Restore(PlayerSnapshot snapshot, int spaceIndex, int heldCards)
     {
+        ownedProperties.Clear();
         Money = snapshot.Money;
         CurrentSpaceIndex = spaceIndex;
         IsInJail = snapshot.IsInJail;
@@ -81,7 +88,7 @@ public sealed class PlayerState
 
         Money = checked(Money + amount);
 
-        OnMoneyChanged?.Invoke();
+        NotifyMoneyChanged();
     }
 
     public bool TrySpendMoney(int amount)
@@ -98,7 +105,7 @@ public sealed class PlayerState
 
         Money -= amount;
 
-        OnMoneyChanged?.Invoke();
+        NotifyMoneyChanged();
         return true;
     }
 
@@ -138,7 +145,7 @@ public sealed class PlayerState
     {
         // checked makes C# throw an OverflowException instead of silently producing corrupted data
         GetOutOfJailCardCount = checked(GetOutOfJailCardCount + 1);
-        OnJailCardsChanged?.Invoke();
+        Notifications.Notify(OnJailCardsChanged);
     }
 
     public bool TryUseGetOutOfJailCard()
@@ -149,7 +156,7 @@ public sealed class PlayerState
         }
 
         GetOutOfJailCardCount--;
-        OnJailCardsChanged?.Invoke();
+        Notifications.Notify(OnJailCardsChanged);
         return true;
     }
 

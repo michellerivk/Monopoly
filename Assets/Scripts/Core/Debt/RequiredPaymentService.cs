@@ -9,6 +9,11 @@ public sealed class RequiredPaymentService : IRequiredPaymentService
     public event Action DebtChanged;
     public event Action<BankruptcyResult> BankruptcySettled;
     public event Action<PendingDebt, PaymentResult> PaymentResolved;
+    internal event Action DebtChangedForRules;
+    internal event Action<BankruptcyResult> BankruptcySettledForRules;
+    internal event Action<PendingDebt, PaymentResult> PaymentResolvedForRules;
+    internal IMatchNotifications Notifications { get; set; }
+    internal Action<PaymentResult> TransientObserver => transientObserver;
     internal bool HasTransientObserver => transientObserver != null;
     public bool CanPay => !settling && CurrentDebt != null &&
         CurrentDebt.Payment.Debtor.Money >= CurrentDebt.Payment.Amount;
@@ -47,10 +52,14 @@ public sealed class RequiredPaymentService : IRequiredPaymentService
         }
         CurrentDebt = debt;
         transientObserver = observer;
-        DebtChanged?.Invoke();
+        PublishDebtChanged();
     }
 
-    internal void Restore(PendingDebt debt) => CurrentDebt = debt;
+    internal void Restore(PendingDebt debt, Action<PaymentResult> observer = null)
+    {
+        CurrentDebt = debt;
+        transientObserver = observer;
+    }
 
     public bool TryPayDebt()
     {
@@ -76,7 +85,8 @@ public sealed class RequiredPaymentService : IRequiredPaymentService
         }
         finally { settling = false; }
         Complete(debt, new PaymentResult(false, result.CashPaid));
-        BankruptcySettled?.Invoke(result);
+        BankruptcySettledForRules?.Invoke(result);
+        Notifications.Notify(BankruptcySettled, handler => handler(result));
         return true;
     }
 
@@ -86,13 +96,23 @@ public sealed class RequiredPaymentService : IRequiredPaymentService
         transientObserver = null;
         CurrentDebt = null;
         // Restore the suspended turn before the source operation continues.
-        DebtChanged?.Invoke();
+        PublishDebtChanged();
         PublishResolution(debt, result, observer);
+    }
+
+    private void PublishDebtChanged()
+    {
+        DebtChangedForRules?.Invoke();
+        Notifications.Notify(DebtChanged);
     }
 
     private void PublishResolution(PendingDebt debt, PaymentResult result, Action<PaymentResult> observer)
     {
-        if (debt.Continuation.Kind != PaymentContinuationKind.None) PaymentResolved?.Invoke(debt, result);
+        if (debt.Continuation.Kind != PaymentContinuationKind.None)
+        {
+            PaymentResolvedForRules?.Invoke(debt, result);
+            Notifications.Notify(PaymentResolved, handler => handler(debt, result));
+        }
         observer?.Invoke(result);
     }
 

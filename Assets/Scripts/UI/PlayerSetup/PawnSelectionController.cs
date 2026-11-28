@@ -14,6 +14,14 @@ public sealed class PawnSelectionController : MonoBehaviour
     private PawnSelectionModel model;
     private PawnChoiceDialog dialogInstance;
 
+    internal IEnumerable<string> AvailablePawnIds
+    {
+        get
+        {
+            foreach (PawnSelectionOption option in options) yield return option.PawnId;
+        }
+    }
+
     private void Awake()
     {
         ValidateConfiguration();

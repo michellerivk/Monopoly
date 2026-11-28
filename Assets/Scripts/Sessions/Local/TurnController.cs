@@ -35,8 +35,10 @@ public class TurnController : MonoBehaviour
     public bool CanRollForDoubles => IsJailChoiceReady && jailChoices.CanChoose(ActivePlayer);
 
     public event Action<PawnController, DiceRoll, BoardSpaceSO> TurnCompleted;
+    internal event Action<PawnController, DiceRoll, BoardSpaceSO> TurnCompletedForRules;
     public event Action<TurnPhase> OnPhaseChanged;
     public event Action<LogicalTurnPhase> LogicalPhaseChanged;
+    internal event Action<LogicalTurnPhase> LogicalPhaseChangedForRules;
     public event Action<PlayerState> LeftJailByDoubles;
     public event Action<PlayerState, int> JailRollFailed;
     public event Action<PlayerState, int, bool> JailFineResolved;
@@ -60,7 +62,7 @@ public class TurnController : MonoBehaviour
         turn = new TurnStateMachine(new MonopolyDoublesRule(), MaximumJailTurns);
         turn.PhaseChanged += HandleLogicalPhaseChanged;
         boardSpaceResolver.InitializeMovement(boardView.Definition);
-        boardSpaceResolver.HandleBoardSpaceResolved += HandleBoardSpaceResolved;
+        boardSpaceResolver.LandingCompletedForRules += HandleBoardSpaceResolved;
     }
 
     private void Update() => Presentation.Tick();
@@ -69,7 +71,7 @@ public class TurnController : MonoBehaviour
     {
         if (turn != null) turn.PhaseChanged -= HandleLogicalPhaseChanged;
         if (boardSpaceResolver != null)
-            boardSpaceResolver.HandleBoardSpaceResolved -= HandleBoardSpaceResolved;
+            boardSpaceResolver.LandingCompletedForRules -= HandleBoardSpaceResolved;
         presentation?.Clear();
     }
 
@@ -119,7 +121,7 @@ public class TurnController : MonoBehaviour
         if (!jailChoices.TryPay(player)) return false;
 
         turn.CompleteJailChoice();
-        JailFineResolved?.Invoke(player, JailFine, true);
+        Presentation.Notifications.Notify(JailFineResolved, handler => handler(player, JailFine, true));
         return true;
     }
 
@@ -131,7 +133,7 @@ public class TurnController : MonoBehaviour
         if (!jailChoices.TryUseCard(player)) return false;
 
         turn.CompleteJailChoice();
-        JailCardUsed?.Invoke(player);
+        Presentation.Notifications.Notify(JailCardUsed, handler => handler(player));
         return true;
     }
 
@@ -200,12 +202,13 @@ public class TurnController : MonoBehaviour
                 break;
             case TurnRollAction.LeaveJailAndAdvance:
                 player.LeaveJail();
-                LeftJailByDoubles?.Invoke(player);
+                Presentation.Notifications.Notify(LeftJailByDoubles, handler => handler(player));
                 AdvanceAndResolve(pawn, roll.Total);
                 break;
             case TurnRollAction.StayInJail:
                 player.RecordJailTurn();
-                JailRollFailed?.Invoke(player, MaximumJailTurns - player.JailTurnCount);
+                int remaining = MaximumJailTurns - player.JailTurnCount;
+                Presentation.Notifications.Notify(JailRollFailed, handler => handler(player, remaining));
                 CompleteAtCurrentSpace(pawn);
                 break;
             case TurnRollAction.RequestJailFine:
@@ -233,7 +236,7 @@ public class TurnController : MonoBehaviour
 
         Presentation.Run(() =>
         {
-            JailFineResolved?.Invoke(player, debt.Payment.Amount, result.PaidInFull);
+            Presentation.Notifications.Notify(JailFineResolved, handler => handler(player, debt.Payment.Amount, result.PaidInFull));
             if (result.PaidInFull)
             {
                 player.LeaveJail();
@@ -305,7 +308,8 @@ public class TurnController : MonoBehaviour
         activePawn = null;
         pendingResolvedSpace = null;
         turn.EndTurn();
-        TurnCompleted?.Invoke(completedPawn, roll, completedSpace);
+        TurnCompletedForRules?.Invoke(completedPawn, roll, completedSpace);
+        Presentation.Notifications.Notify(TurnCompleted, handler => handler(completedPawn, roll, completedSpace));
     }
 
     public void FinishGame()
@@ -322,17 +326,21 @@ public class TurnController : MonoBehaviour
     internal TurnSnapshot Capture(LocalMatchContentCatalog content) =>
         turn.Capture(CommandWindow, pendingResolvedSpace == null ? null : content.IdOf(pendingResolvedSpace));
 
-    internal void Restore(TurnSnapshot snapshot, PawnController pawn, LocalMatchContentCatalog content)
+    internal void RestoreRules(TurnSnapshot snapshot, PawnController pawn, LocalMatchContentCatalog content)
     {
-        Presentation.Clear();
         turn.Restore(snapshot);
         activePawn = snapshot.Phase == LogicalTurnPhase.GameOver ? null : pawn;
         pendingResolvedSpace = snapshot.ResolvedSpaceId == null ? null : content.Find<BoardSpaceSO>(snapshot.ResolvedSpaceId);
         CommandWindow = snapshot.DecisionId;
-        presentedPhaseBeforeDebt = TurnPhase.ResolvingSpace;
-        if (snapshot.Phase == LogicalTurnPhase.GameOver) Presentation.MarkMatchOver();
+    }
 
-        PresentPhase(snapshot.Phase switch
+    internal void PresentRestoredTurn()
+    {
+        Presentation.Clear();
+        presentedPhaseBeforeDebt = TurnPhase.ResolvingSpace;
+        if (LogicalPhase == LogicalTurnPhase.GameOver) Presentation.MarkMatchOver();
+
+        PresentPhase(LogicalPhase switch
         {
             LogicalTurnPhase.WaitingForRoll => TurnPhase.WaitingForRoll,
             LogicalTurnPhase.WaitingForJailChoice => TurnPhase.WaitingForJailChoice,
@@ -360,7 +368,8 @@ public class TurnController : MonoBehaviour
             case LogicalTurnPhase.GameOver: PresentPhase(TurnPhase.GameOver); break;
         }
 
-        LogicalPhaseChanged?.Invoke(phase);
+        LogicalPhaseChangedForRules?.Invoke(phase);
+        Presentation.Notifications.Notify(LogicalPhaseChanged, handler => handler(phase));
     }
 
     private void PresentPhase(TurnPhase phase)
@@ -382,6 +391,6 @@ public class TurnController : MonoBehaviour
         if (phase is TurnPhase.WaitingForRoll or TurnPhase.WaitingForJailChoice)
             dicePairView.ShowWaitingForRoll();
 
-        OnPhaseChanged?.Invoke(phase);
+        Presentation.Notifications.Notify(OnPhaseChanged, handler => handler(phase));
     }
 }

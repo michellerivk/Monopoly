@@ -4,6 +4,7 @@ using UnityEngine;
 public class BoardSpaceResolver : MonoBehaviour
 {
     public event Action<BoardSpaceSO> HandleBoardSpaceResolved;
+    internal event Action<BoardSpaceSO> LandingCompletedForRules;
     public event Action<PlayerState, int, bool> TaxResolved;
     public event Action<PlayerState> SentToJail;
     public event Action<PlayerState, PropertyDefinitionSO, Guid> PurchaseOffered;
@@ -81,14 +82,18 @@ public class BoardSpaceResolver : MonoBehaviour
         if (pawn == null) throw new ArgumentNullException(nameof(pawn));
         MovePawnDirect(pawn, boardDefinition.FindSpaceIndex(BoardSpaceType.Jail));
         pawn.PlayerState.EnterJail();
-        SentToJail?.Invoke(pawn.PlayerState);
+        Presentation.Notifications.Notify(SentToJail, handler => handler(pawn.PlayerState));
     }
 
-    internal void AnnounceLanding(BoardSpaceSO space) => HandleBoardSpaceResolved?.Invoke(space);
+    internal void AnnounceLanding(BoardSpaceSO space)
+    {
+        LandingCompletedForRules?.Invoke(space);
+        Presentation.Notifications.Notify(HandleBoardSpaceResolved, handler => handler(space));
+    }
 
     internal void AnnounceTax(PaymentRequest payment, PaymentResult result) =>
-        TaxResolved?.Invoke(payment.Debtor, payment.Amount, result.PaidInFull);
+        Presentation.Notifications.Notify(TaxResolved, handler => handler(payment.Debtor, payment.Amount, result.PaidInFull));
 
     internal void AnnouncePurchase(PlayerState buyer, PropertyDefinitionSO property, Guid id) =>
-        PurchaseOffered?.Invoke(buyer, property, id);
+        Presentation.Notifications.Notify(PurchaseOffered, handler => handler(buyer, property, id));
 }

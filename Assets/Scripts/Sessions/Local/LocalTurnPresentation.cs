@@ -11,6 +11,7 @@ internal sealed class LocalTurnPresentation
     private bool draining;
 
     public bool IsMatchOver { get; private set; }
+    public LocalMatchNotifications Notifications { get; } = new();
 
     // Start playback only after the calling operation has queued its related updates.
     public void Run(Action produceCues)
@@ -24,11 +25,11 @@ internal sealed class LocalTurnPresentation
         }
     }
 
-    public void Show(Action cue)
+    public void Show(Action cue) => Notifications.Schedule(() =>
     {
         cues.Enqueue(cue);
         Drain();
-    }
+    });
 
     public void Play(IEnumerator animation) => Show(() =>
     {
@@ -55,11 +56,11 @@ internal sealed class LocalTurnPresentation
         return release;
     }
 
-    public void MarkMatchOver()
+    public void MarkMatchOver() => Notifications.Schedule(() =>
     {
         IsMatchOver = true;
         activeHold?.Invoke();
-    }
+    });
 
     public void Tick()
     {
@@ -98,7 +99,7 @@ internal sealed class LocalTurnPresentation
 
     private void Drain()
     {
-        if (draining || batchDepth != 0) return;
+        if (draining || batchDepth != 0 || Notifications.IsBuffering) return;
 
         draining = true;
         try

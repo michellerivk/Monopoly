@@ -6,13 +6,15 @@ internal sealed class LocalTradeCommandHandler : IGameCommandHandler
 {
     private readonly TurnController turns;
     private readonly LocalCommandCatalog catalog;
+    private readonly IMatchNotifications notifications;
     private TradeOfferSession session;
 
     public LocalTradeCommandHandler(TurnController turns, LocalCommandCatalog catalog,
-        ITradePropertyRules propertyRules, ITradeService service)
+        ITradePropertyRules propertyRules, ITradeService service, IMatchNotifications notifications)
     {
         this.turns = turns;
         this.catalog = catalog;
+        this.notifications = notifications;
         PropertyRules = propertyRules;
         Service = service;
     }
@@ -42,6 +44,7 @@ internal sealed class LocalTradeCommandHandler : IGameCommandHandler
 
     public void Restore(TradeSnapshot snapshot, LocalMatchContentCatalog content)
     {
+        Clear();
         if (snapshot == null) return;
         Proposer = catalog.FindPlayer(snapshot.ProposerId);
         DecisionId = snapshot.DecisionId;
@@ -114,7 +117,7 @@ internal sealed class LocalTradeCommandHandler : IGameCommandHandler
         if (!accepted) return GameCommandStatus.RuleRejected;
 
         DecisionId = Guid.Empty;
-        ResultReady?.Invoke();
+        notifications.Notify(ResultReady);
         turns.EndTrade();
         return GameCommandStatus.Accepted;
     }

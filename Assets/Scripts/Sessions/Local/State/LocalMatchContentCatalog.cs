@@ -8,6 +8,7 @@ internal sealed class LocalMatchContentCatalog : IMatchContentCatalog
     private readonly Dictionary<string, ScriptableObject> assets = new(StringComparer.Ordinal);
     private readonly Dictionary<ScriptableObject, string> ids = new();
     private readonly HashSet<string> pawns;
+    private readonly HashSet<string> holdableCards = new(StringComparer.Ordinal);
     private readonly Dictionary<CardDeckType, IReadOnlyList<string>> decks = new();
     private readonly BoardDefinitionSO board;
 
@@ -41,8 +42,7 @@ internal sealed class LocalMatchContentCatalog : IMatchContentCatalog
     public bool HasSpace(string spaceId) => spaceId != null && assets.TryGetValue(spaceId, out ScriptableObject asset)
         && asset is BoardSpaceSO;
     public IReadOnlyList<string> Cards(CardDeckType deck) => decks[deck];
-    public bool CanHoldCard(string cardId) => cardId != null && assets.TryGetValue(cardId, out ScriptableObject asset)
-        && asset is CardDefinitionSO card && card.Effect.RetainCardAfterResolution;
+    public bool CanHoldCard(string cardId) => holdableCards.Contains(cardId);
     public string IdOf(ScriptableObject asset) => asset != null && ids.TryGetValue(asset, out string id)
         ? id : throw new InvalidOperationException("An authored match asset is missing its stable ID.");
     public T Find<T>(string id) where T : ScriptableObject => (T)assets[id];
@@ -57,6 +57,8 @@ internal sealed class LocalMatchContentCatalog : IMatchContentCatalog
         string[] entries = deck.Cards.Select(IdOf).ToArray();
         if (entries.Distinct().Count() != entries.Length)
             throw new InvalidOperationException($"Duplicate card identity in {kind}.");
+        foreach (CardDefinitionSO card in deck.Cards)
+            if (card.Effect.RetainCardAfterResolution) holdableCards.Add(IdOf(card));
         decks.Add(kind, Array.AsReadOnly(entries));
     }
 }

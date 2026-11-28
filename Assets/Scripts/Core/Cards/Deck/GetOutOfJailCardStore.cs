@@ -5,6 +5,8 @@ public sealed class GetOutOfJailCardStore
 {
     private readonly Dictionary<PlayerState, Queue<HeldJailCard>> cardsByPlayer = new();
 
+    internal void ClearForRestore() => cardsByPlayer.Clear();
+
     internal IEnumerable<HeldCardSnapshot> Capture(IEnumerable<PlayerState> players,
         Func<CardDefinitionSO, string> getId)
     {

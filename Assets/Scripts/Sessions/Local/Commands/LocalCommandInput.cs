@@ -26,8 +26,11 @@ internal sealed class LocalCommandInput
     {
         GameCommandResult result = default;
         Exception previousFault = dispatcher.Fault;
+        Exception previousPublicationFault = dispatcher.PublicationFault;
         presentation.Run(() => result = dispatcher.Dispatch(actor, command));
         if (previousFault == null && dispatcher.Fault != null) UnityEngine.Debug.LogException(dispatcher.Fault);
+        if (previousPublicationFault != dispatcher.PublicationFault && dispatcher.PublicationFault != null)
+            UnityEngine.Debug.LogException(dispatcher.PublicationFault);
         return result;
     }
 }

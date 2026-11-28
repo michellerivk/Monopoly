@@ -100,7 +100,7 @@ public sealed class PropertySpaceResolver
         else
             Debug.Log($"[Property] {payer.DisplayName} could not pay ${rent} rent for " +
                 $"{property.DisplayName} and was declared bankrupt.");
-        RentResolved?.Invoke(payer, owner, property, rent, result.PaidInFull);
+        boardState.Notifications.Notify(RentResolved, handler => handler(payer, owner, property, rent, result.PaidInFull));
     }
 
     private int CalculateRent(

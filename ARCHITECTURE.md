@@ -1,6 +1,6 @@
 # Monopoly architecture
 
-**Stage 0 — Implemented. Stage 1 — Verified. Stage 2 — Verified. Stage 3 — Verified. Stage 4 — Implemented.** The audit below records the Stage 0 baseline. Stage changes and verification appear in §12. **Existing** identifies baseline behavior. **Implemented** identifies delivered changes, and **Verified** identifies checks actually performed. **Planned** identifies proposed changes awaiting their own approval. **In Progress** applies to approved work underway.
+**Stage 0 — Implemented. Stage 1 — Verified. Stage 2 — Verified. Stage 3 — Verified. Stage 4 — Verified. Stage 5 — Implemented.** The audit below records the Stage 0 baseline. Stage changes and verification appear in §12. **Existing** identifies baseline behavior. **Implemented** identifies delivered changes, and **Verified** identifies checks actually performed. **Planned** identifies proposed changes awaiting their own approval. **In Progress** applies to approved work underway.
 
 ## 1. Project and goals
 
@@ -127,7 +127,7 @@ The table distinguishes the implemented dice port from planned contracts. Comman
 | `IDiceRollSource` | **Implemented** in Stage 1. Application port returning a `DiceRoll` for an accepted local roll attempt. Normal and jail roll calls use the port. The Unity adapter retains the random implementation. |
 | `IGameCommandDispatcher` | **Implemented** in Stage 3. Application entry point accepting a typed command and a trusted actor context at the authority boundary. Returns a typed result and revision. |
 | `IGameStateReader` | **Implemented in Stage 4.** Provides immutable, revisioned player and board projections and the decision ID available to the supplied actor. Local UI keeps its scoped command bindings and feature presenters. |
-| `IGameCheckpointStore` | Stage 5 Application port for saving and loading committed checkpoint data. JSON encoding and filesystem I/O belong to its adapter. |
+| `ISaveSystem` | **Implemented in Stage 5.** Synchronous Application port for saving and loading committed match snapshots. The local JSON adapter owns encoding and file I/O. |
 | Identity, timeout and checkpoint distribution | Stage 7 specifies authenticated seat binding, trusted time and scheduling, and successor-readable checkpoint availability. Use interfaces for concrete adapter seams once responsibilities are known. |
 
 **Planned — Local runtime information flow.** UI submits intent to an in-process adapter. That adapter binds the selected local seat from trusted Hotseat interaction state. The shared dispatcher validates and changes state, then returns the result and publishes a projection and sequenced presentation cues. UI plays dice, pawn, card and result visuals from those cues. Local presentation may delay showing the next affordance to preserve pacing. Authority progresses independently of Animator, coroutine or panel lifecycle acknowledgements.
@@ -166,7 +166,7 @@ Represent continuations as data with explicit transition handlers. Delegates, co
 
 ## 8. Transactions, save/load and recovery
 
-**Planned.** The commit boundary is one accepted command plus automatic effects until the next required player decision or a stable phase. A suspended flow commits its typed pending state. For example, a purchase commits cash debit, ownership, continuation and revision together. Event publication is downstream of commit and observers cannot change its outcome.
+**Implemented in Hotseat.** The commit boundary is one accepted command plus automatic effects until the next required player decision or a stable phase. A suspended flow commits its typed pending state. For example, a purchase commits cash debit, ownership, continuation and revision together. Event publication is downstream of commit and observers cannot change its outcome.
 
 | Operation | Commit together |
 | --- | --- |
@@ -175,9 +175,9 @@ Represent continuations as data with explicit transition handlers. Delegates, co
 | Trade and finance | Accepted offer, cash, ownership and resulting status. Mortgage/redemption or development sale commits the money and affected board update together. |
 | Required payment and bankruptcy | Debits/credits, resulting property/card transfers, statistics, elimination state, and the resulting cleared or replacement pending operation and turn/game phase. |
 
-**Existing transaction differences.** `BoardState.TryPurchase` and auction award spend money before assigning ownership, so balance observers can run during the transition. Purchase refunds on an exception even when it comes from a post-ownership notification; auction award checks whether ownership actually changed before refunding. Required payments publish balance changes separately, and trade defers publication until it has applied the combined exchange. Stage 5 will cover these paths with observer and injected-failure tests before using a common checkpoint boundary.
+**Stage 4 transaction baseline.** `BoardState.TryPurchase` and auction award spend money before assigning ownership, so balance observers can run during the transition. Purchase refunds on an exception even when it comes from a post-ownership notification; auction award checks whether ownership actually changed before refunding. Required payments publish balance changes separately, and trade defers publication until it has applied the combined exchange. The Stage 5 shared transaction buffers UI events and retains an in-memory rollback point across these paths.
 
-**Planned persistence.** Stage 5 uses a versioned JSON adapter. Capture the exact committed revision and write via a temporary file plus atomic replacement where supported, retaining the previous valid checkpoint. Serialize writes per match so an older delayed write cannot replace a newer revision. On load, parse into an isolated candidate, check schema and content compatibility, migrate supported schema versions and validate references and invariants before replacing the live match. On corruption, truncation or incompatibility, report a structured failure and try the prior valid revision. If recovery cannot find a valid revision, stop recovery and expose the failure without inventing missing state. A local save file supports Hotseat restoration. Online recovery additionally requires an authorized successor to access replicated checkpoint data.
+**Implemented persistence.** Stage 5 uses a synchronous `ISaveSystem` port and a versioned local JSON adapter. Capture the exact committed revision and write via a temporary file plus atomic replacement where supported, retaining the previous valid checkpoint. Serialize writes per match so an older delayed write cannot replace a newer revision. On load, parse into an isolated candidate, check schema and content compatibility, validate references and invariants before staging the restore. The first format supports schema version 1. On corruption, truncation or incompatibility, report a structured failure and try the prior valid revision. If recovery cannot find a valid revision, stop recovery and expose the failure without inventing missing state. A local save file supports Hotseat restoration. Online recovery additionally requires an authorized successor to access replicated checkpoint data.
 
 ## 9. Online Host Mode, reconnect and migration
 
@@ -247,8 +247,8 @@ sequenceDiagram
 | 1. Domain/Application foundation | **Verified** | The dice value and doubles rule compile in Domain, and the Application roll source is in use. The full Unity Editor suite and both random-roll entry points passed. |
 | 2. Decouple turns | **Verified** | The turn state machine and movement rules compile independently. Hotseat playback consumes ordered updates, and auction Continue releases the result display hold. All 198 cases in the full Unity Editor suite passed. |
 | 3. Commands and authorization | **Verified** | Active Hotseat inputs use a Unity-independent dispatcher with trusted actors, decision tokens, match revisions and duplicate protection. The full Unity Editor suite passed 212 cases. |
-| 4. Explicit match state | **Implemented** | The local match captures and restores its ordered state, accepted command history and typed pending operations in memory. See the schema and verification below. |
-| 5. Transactions and checkpoints | **Planned** | Formalize the commit/publication boundary and add local JSON save/load, schema validation and fallback. Verify interrupted-flow restore and atomic failure behavior. |
+| 4. Explicit match state | **Verified** | The local match captures and restores its ordered state, accepted command history and typed pending operations in memory. See the schema and verification below. |
+| 5. Transactions and checkpoints | **Implemented** | Hotseat commits state and receipts together. Save and Continue use `ISaveSystem` with local JSON and recovery of the previous valid checkpoint. Runtime verification is pending. |
 | 6. Local integration and cleanup | **Planned** | Finish composition and retire temporary concrete access paths when call sites have migrated. Verify complete Hotseat play independently from networking. |
 | 7. Fusion Host Mode design | **Planned** | Design the runner lifecycle, input authentication, roster and scene synchronization, read-model replication, reconnect, timeouts, checkpoint transfer and migration recovery. Networking implementation requires separate explicit approval. |
 
@@ -542,12 +542,89 @@ New scripts, asset and folders receive Unity metas. The authored asset changes a
 - **Verify state invariants and replay.** A captured held card returns to its source queue once, restored auction settlement cannot charge twice, a repairs bill keeps its recorded amount after liquidation, doubles count survives restore, and accepted receipts still return the original revision. Snapshot fixtures arrange the next authored card while keeping full deck membership. Existing single-card fixtures retain their isolated setup. Reject invalid schema/content, duplicate IDs, broken ownership or deck references, incomplete pending continuations and malformed receipts. Compare the running match before and after rejected restore.
 - **Verify Unity integration.** Restore the required modal and input owner on first display, snap pawns to correct board anchors, keep bankrupt pawns hidden, and leave completed result holds outside the rebuilt presentation. Preserve ordinary startup and replay, and compare the full Editor suite against the 212-case baseline. JSON persistence and crash recovery remain separate Stage 5 acceptance criteria.
 
+**Verified — in-memory restoration.** All 11 focused Unity EditMode scenarios passed in 42 seconds. They exercised the live Gameplay scene and covered purchase and command replay, auction settlement, submitted trade, card acknowledgement and redirection, off-turn collection debts, jail fines, repair costs, held cards and doubles, property state and pawn placement, deferred bankruptcy and winner restoration, and rejection of invalid snapshots.
+
+**Verified — regression.** The A–M Unity EditMode group passed 111 of 111 cases, including the 11 restore cases. The user subsequently reported that all tests passed after running them locally. Standalone C# compilation passed for Domain, Application, the gameplay assembly, and the Editor tests.
+
+### Stage 5 implementation — atomic commands and local JSON checkpoints
+
+**Implemented.** Each accepted Hotseat command and its automatic rules run in one transaction. Save Local Game captures the latest committed revision. Continue Local Game reconstructs it through the existing Gameplay scene.
+
+#### Stage 4 baseline
+
+- `GameCommandDispatcher` already serializes admission, checks actors and decisions, and records accepted receipts. A handler exception currently faults the match at that revision and can leave some of its writes in place. `LocalCommandInput` batches turn presentation, and the dispatcher itself remains callable by the existing tests.
+- `BoardState.TryPurchase` and `PropertyAuctionSettlement.TryAward` debit before assigning ownership. `RequiredPaymentService` changes balances before it clears debt and resumes the source. `BankruptcySettlementService` can change several properties and cards in one operation. `TradeSettlementService` applies the exchange together and has its own transfer rollback. It still publishes before the overall command receives a revision.
+- Several current events serve both rules and presentation. Auction eligibility reads `PlayerState.OnMoneyChanged`, while the HUD and finance use it for display. `RequiredPaymentService.DebtChanged` suspends or resumes the turn and also updates finance and trade panels. Auction, trade and the turn controller use the same ordered presentation queue for result holds and input handoffs.
+- `LocalMatchSnapshotAdapter` already captures and validates a complete in-memory match. Its restore path assumes a fresh scene and publishes initial presentation. `LocalMatchRestoreInput` supplies that one-use startup handoff. `SceneSwitcher` is bound in MainMenu and Gameplay, and the Main Menu Screen prefab already routes Play Local through `MainMenuButtons`. The current buttons and session expose no file checkpoint route.
+- The authored Gameplay scene binds the Board definition, both decks, the available pawns, and the HUD parents used by `GameEconomyBootstrap`. The Main Menu player setup prefab provides the same authored pawn IDs through its selection options. The installed Unity project already references `System.Text.Json`; use that reference in the outer adapter.
+
+#### Transaction and publication boundary
+
+1. **Open a transaction for an admitted command.** Keep the public command envelope, actor checks, decision IDs, duplicate handling and phase rules. Inject `ICommandTransaction` into the dispatcher used by Hotseat. Capture an in-process memento of the current owners before running the handler. Reuse the Stage 4 field mappings for player, board, turn, card, auction, trade and debt state. Capture transient compatibility payment observers and the local dice RNG state in the in-process memento only.
+2. **Treat the handler and its automatic continuations as one operation.** Keep rule-critical signals synchronous, including debt interruption/resume, auction eligibility, chained card payments, landing completion and deferred winner evaluation. Separate UI subscribers from those signals. Enlist external notifications and existing presentation operations in one ordered buffer. The pending card, debt, auction or trade decision after the command belongs to the same transaction as its originating effects.
+3. **Commit and publish once.** On acceptance, install the command result and revision under the dispatcher gate, then release the buffered notifications in their recorded order. A callback that reads state sees the committed revision. Report each observer exception and continue publication. Fresh nested commands receive the existing Busy result during publication. A duplicate returns its recorded result. Keep result holds, dice playback, pawn movement and phase handoffs in the existing timeline.
+4. **Roll back rejected or faulted work.** Restore the captured fields into the same service and player instances and discard the command's pending notifications and cues. Preserve the prior presentation queue and its active hold. Restore subscriptions for the prior auction and debt state. Unexpected handler exceptions keep the existing match fault policy after rollback. Record no receipt and leave the previous file checkpoint available. Keep fresh-scene hydration as a separate path that can snap pawns and re-project the restored decision.
+5. **Save the committed state explicitly.** Save Local Game captures at the dispatcher boundary, so a save during an animation contains the committed logic for that revision. The UI reports write failures without changing gameplay. Continue Local Game validates the candidate using the authored content and pawn options before staging the restore. Use the existing scene-loading screen and release the handoff if loading fails. On entering Gameplay, recheck against the scene's bound catalog and rebuild the pending modal and input owner.
+
+**Implemented — compile-time dependency direction.** Unity session, UI and JSON/file adapters depend on Application. Application depends on Domain. Application defines `ISaveSystem` with synchronous `Save` and `Load` methods and structured results. The local composition injects `JsonCheckpointStore` into `LocalCheckpointCoordinator`. Unity path discovery, JSON and file APIs live in the outer adapters.
+
+**Planned async extension.** A consumer that needs asynchronous persistence can use a separate `IAsyncSaveSystem` contract. An adapter can wrap the local `ISaveSystem` implementations, and a multiplayer service can implement the async contract directly.
+
+**Implemented — runtime information flow.**
+
+```mermaid
+flowchart LR
+    Intent["Hotseat command"] --> Admit["Dispatcher admission"]
+    Admit --> Apply["Apply rules and continuations"]
+    Apply --> Commit["Commit revision and receipt"]
+    Apply --> Rollback["Rehydrate prior state on failure"]
+    Commit --> Publish["Publish ordered presentation"]
+    Save["Save Local Game"] --> Capture["Capture committed snapshot"]
+    Capture --> Store["Atomically install JSON"]
+    Continue["Continue Local Game"] --> Recover["Validate primary or previous checkpoint"]
+    Recover --> Gameplay["Existing Gameplay scene startup"]
+```
+
+#### JSON and file behavior
+
+- The local slot stores `local-match.json` and `local-match.json.previous` under `Application.persistentDataPath`. Save captures the snapshot at the committed boundary. The local store reads and writes JSON on the calling thread and returns the result before the menu proceeds. The envelope contains a file format version and the Stage 4 snapshot with its own schema and content versions. Encode stable IDs, ordered collections, pending operation data and accepted receipts explicitly. Start with file format 1 and snapshot schema 1. Return a structured compatibility result for unknown versions.
+- Serialize writes for the slot and compare revisions for the same match before replacing a valid file. Flush and close the temporary file, then install it with an atomic replace or the first-write move on the same filesystem. If the primary is valid, keep it as the previous file. If the primary is invalid and the previous file is valid, preserve the previous file while repairing the primary. An interrupted write leaves temporary data outside the recovery path.
+- Continue checks the primary, then the previous file when the primary cannot be restored. Validate the decoded data before switching scenes. Return a usable failure message when both candidates fail. Identify a recovered checkpoint in the UI. Saving a different local game explicitly replaces the primary slot. The fallback is the last valid explicit save, which can be from the prior match. Future rolls use the existing dice sampler after restore.
+
+#### Changed files
+
+| Operation | Files and responsibilities |
+| --- | --- |
+| Add command transaction and notification contracts | Under `Assets/Scripts/Application/Commands/`, add `ICommandTransaction.cs`, `IMatchNotifications.cs` and `MatchNotificationExtensions.cs`. Modify `GameCommandDispatcher.cs` to separate admission, apply/rollback, receipt commit and publication. Existing callers without a local transaction keep the current dispatcher entry point. |
+| Add storage port and results | Under `Assets/Scripts/Application/Checkpoints/`, add `ISaveSystem.cs`, `CheckpointLoadResult.cs`, `CheckpointSaveResult.cs` and `CheckpointStatus.cs`. |
+| Add JSON and disk adapters | Under `Assets/Scripts/Infrastructure/Checkpoints/`, add `JsonCheckpointCodec.cs`, `CheckpointBoardJson.cs`, `CheckpointTurnJson.cs`, `CheckpointDecisionsJson.cs`, `CheckpointReceiptsJson.cs`, `CheckpointJsonValues.cs` and `JsonCheckpointStore.cs`. Each codec group handles only its section of the wire format. |
+| Add local composition and transaction | Under `Assets/Scripts/Sessions/Local/State/`, add `LocalCommandTransaction.cs`, `LocalMatchMemento.cs`, `LocalMatchNotifications.cs`, `LocalCheckpointCoordinator.cs`, `LocalCheckpointStoreFactory.cs` and `LocalCheckpointContentSO.cs`. Modify `LocalMatchSnapshotAdapter.cs`, `LocalMatchContentCatalog.cs` and `LocalMatchRestoreInput.cs` for shared state mapping and the validated one-use handoff. Add `Assets/Data/Board/LocalCheckpointContent.asset` to reference the existing board and deck assets for menu validation. |
+| Modify rule owners and reset seams | `Assets/Scripts/Core/Board/BoardState.cs`, `Core/Player/PlayerState.cs`, `Core/Property/Mortgage/MortgageStateStore.cs`, `Core/Debt/RequiredPaymentService.cs`, `Core/BoardSpaces/PropertySpaceResolver.cs`, `Core/Property/Acquisition/PropertyAcquisitionResolver.cs` and `Core/Property/Auction/PropertyAuctionSession.cs`, all under `Assets/Scripts/`. Add silent replacement of restored fields, separate rule signals, and publish presentation changes through the transaction. Keep the existing standalone settlement services. The session transaction provides outer rollback and publication for their Hotseat calls. |
+| Modify card, turn and session adapters | `Assets/Scripts/Core/Cards/Deck/CyclingCardDeck.cs` and `GetOutOfJailCardStore.cs` in that folder. Under `Assets/Scripts/Sessions/Local/`, modify `GameEconomyBootstrap.cs`, `LocalGameSession.cs`, `LocalTurnPresentation.cs`, `TurnController.cs`, `BoardSpaceResolver.cs`, `LocalCardResolution.cs`, `LocalLandingResolution.cs`, `DebtTurnCoordinator.cs`, and under `Commands/`, `LocalCommandInput.cs`, `LocalAuctionCommandHandler.cs`, and `LocalTradeCommandHandler.cs`. Rehydrate the prior rule state in place and keep existing committed presentation cues. |
+| Wire save, resume and presentation | Under `Assets/Scripts/UI/Checkpoints/`, add `LocalCheckpointControls.cs` for the gameplay save button and status. Modify `Assets/Scripts/UI/Buttons/MainMenuButtons.cs`, `UI/PlayerSetup/PawnSelectionController.cs` and `Core/Scenes/SceneSwitcher.cs`, all under `Assets/Scripts/`. Modify `Assets/Prefabs/UI/Main Menu Screen.prefab` to bind Continue Local Game and its status. Reuse the gameplay HUD composition for Save. |
+| Add test cases and fixtures | Under `Assets/Tests/Editor/Checkpoints/`, add `CommandTransactionTests.cs`, `RecordingCommandTransaction.cs`, `CheckpointJsonCodecTests.cs`, `CheckpointFileStoreTests.cs`, `CheckpointTestSnapshots.cs`, `CheckpointTestFiles.cs`, and `LocalCheckpointFlowTests.cs`. Use a separate temporary slot for I/O cases. Update `Assets/Tests/Editor/State/MatchSnapshotTestDriver.cs` to run existing restore scenarios through the JSON codec when the user runs the suite. Update `ARCHITECTURE.md`. |
+
+One top-level class per source file. New Unity files and folders receive metas. The Main Menu Screen prefab contains the authored Continue button. The new configuration asset points to the existing board and deck assets.
+
+#### Regression risks and acceptance checks
+
+| Risk | Acceptance check |
+| --- | --- |
+| Partial purchase, auction, trade or bankruptcy leaves mismatched cash and ownership | Inject a fault after an intermediate write. Compare pre-command and post-fault state, decision IDs, receipt history, revision and emitted cues. Verify successful operations notify after commit. |
+| Deferred publication changes input pacing or allows an observer to interrupt a settlement | Run a throwing observer alongside a normal observer. Verify that the latter sees the committed revision and the original receipt still replays. Exercise auction/trade result holds, trade-to-debt interruption, jail, card chains and doubles. |
+| Mixed or stale JSON exposes a broken match | Verify round trips for purchase, active bidder, submitted trade, card acknowledgement, card-batch debt and jail fine. Verify older writes, partial temporary files, bad references, unsupported schema/content, truncated primary and both invalid files. Confirm that recovery uses the previous valid file only after validation. |
+| Continue misbinds the actor or retries an already settled effect | Save and continue through the existing Gameplay scene. Check the first modal, decision and actor, cash and board state, and the original accepted receipt. Compare the restored continuation with uninterrupted play. |
+
+Existing regression coverage includes `GameCommandDispatcherTests`, `LocalCommandFlowTests`, `MatchSnapshotFlowTests`, `MatchSnapshotValidationTests`, `PropertyAuctionFlowTests`, `TradeFlowTests`, `DebtFlowTests`, `RequiredPaymentServiceTests`, `JailChoiceFlowTests` and `TurnPresentationFlowTests`. Stage 5 verification will use test results reported by the user.
+
+**Verified — compilation and Unity bindings.** Standalone Roslyn compilation passed for Domain, Application, the runtime assembly and the Editor fixture assembly. A read-only Unity inspection confirmed the loaded save contract, the Continue button method and target, the status binding and the board/deck references. Automated tests and an end-to-end playthrough remain pending.
+
 ### Risks and remaining decisions
 
 - **High — timing and teardown.** Pending decisions still use scene UI listeners. Stage 2 verifies cue ordering and interruption recovery in the current scene. Later migrations should preserve that coverage as UI decisions move to commands.
 - **High — interrupted flows.** Off-turn debts and card continuations can recurse through multiple landings or payments. Model the exact continuation and prove it resumes once before persistence is enabled.
-- **High — transaction consistency.** Synchronous observers and callback re-entry can see partial writes. Align purchase, auction, debt and trade commit boundaries before publishing checkpoints.
+- **High — transaction consistency.** Stage 5 buffers presentation notifications and rolls back admitted commands in Hotseat. The user-run regression suite will verify rollback, observer isolation and interrupted-flow restore.
 - **High — migration and identity.** Select and validate the authentication provider, reservation rules, timeout table, protected checkpoint carrier and Unity/Fusion version compatibility in Stage 7. Prove successor access before promising host-loss recovery.
 - **Medium — Unity wiring and coverage.** Serialized references, execution order, test fixture reflection and Fast Enter Play Mode constrain code moves. Preserve script metas, compare YAML and use scene flows. Session startup, dedicated command invariants, save/restore and eight-seat presentation need staged coverage.
 
-**Approval gate.** Stage 5 requires review of its exact scope and separate explicit approval before implementation.
+**Approval gate.** Stage 5 is implemented. Stage 6 requires review of its scope and separate explicit approval.

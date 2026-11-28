@@ -48,16 +48,20 @@ public sealed class PropertyAuctionSession
     {
         List<PlayerState> players = new();
         foreach (int participant in snapshot.Participants) players.Add(find(participant));
-        PropertyAuctionSession session = new(players)
-        {
-            bidderIndex = snapshot.Cursor,
-            IsComplete = snapshot.Settled,
-            CurrentBidder = snapshot.CurrentBidderId is int bidder ? find(bidder) : null,
-            HighestBidder = snapshot.HighestBidderId is int highBidder ? find(highBidder) : null,
-            HighestBid = snapshot.HighestBid
-        };
-        foreach (int id in snapshot.Withdrawn) session.withdrawn.Add(find(id));
+        PropertyAuctionSession session = new(players);
+        session.RestoreRules(snapshot, find);
         return session;
+    }
+
+    internal void RestoreRules(AuctionSnapshot snapshot, Func<int, PlayerState> find)
+    {
+        bidderIndex = snapshot.Cursor;
+        IsComplete = snapshot.Settled;
+        CurrentBidder = snapshot.CurrentBidderId is int bidder ? find(bidder) : null;
+        HighestBidder = snapshot.HighestBidderId is int highBidder ? find(highBidder) : null;
+        HighestBid = snapshot.HighestBid;
+        withdrawn.Clear();
+        foreach (int id in snapshot.Withdrawn) withdrawn.Add(find(id));
     }
 
     internal AuctionSnapshot Capture(Guid landingId, string spaceId, Guid decision, bool awarded)

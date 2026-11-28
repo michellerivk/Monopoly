@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -31,8 +32,14 @@ namespace Monopoly.Tests
 
         public static IEnumerator Restore(MatchSnapshot snapshot, TurnPhase phase)
         {
+            using var json = new MemoryStream();
+            JsonCheckpointCodec.Write(json, snapshot);
+            json.Position = 0;
+            CheckpointLoadResult decoded = JsonCheckpointCodec.Read(json);
+            Assert.That(decoded.Succeeded, Is.True, decoded.Message);
+
             LocalGameSession source = Game;
-            Assert.That(source.PrepareSnapshotRestore(snapshot), Is.Null);
+            Assert.That(source.PrepareSnapshotRestore(decoded.Snapshot), Is.Null);
             yield return SceneManager.LoadSceneAsync("Gameplay");
             yield return GameplayFlowScene.WaitUntilReady(snapshot.Players.Count, phase);
             Assert.That(Game, Is.Not.SameAs(source));

@@ -16,9 +16,9 @@ public sealed class DebtTurnCoordinator : IDisposable
         this.session = session;
         this.cancelTradeForDebt = cancelTradeForDebt;
         this.progress = progress;
-        payments.DebtChanged += HandleDebtChanged;
-        payments.BankruptcySettled += HandleBankruptcy;
-        turns.LogicalPhaseChanged += HandlePhaseChanged;
+        payments.DebtChangedForRules += HandleDebtChanged;
+        payments.BankruptcySettledForRules += HandleBankruptcy;
+        turns.LogicalPhaseChangedForRules += HandlePhaseChanged;
     }
 
     private void HandleDebtChanged()
@@ -62,8 +62,8 @@ public sealed class DebtTurnCoordinator : IDisposable
 
     public void Dispose()
     {
-        payments.DebtChanged -= HandleDebtChanged;
-        payments.BankruptcySettled -= HandleBankruptcy;
-        turns.LogicalPhaseChanged -= HandlePhaseChanged;
+        payments.DebtChangedForRules -= HandleDebtChanged;
+        payments.BankruptcySettledForRules -= HandleBankruptcy;
+        turns.LogicalPhaseChangedForRules -= HandlePhaseChanged;
     }
 }

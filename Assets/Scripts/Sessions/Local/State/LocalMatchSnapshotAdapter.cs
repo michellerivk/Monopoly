@@ -14,13 +14,12 @@ internal sealed class LocalMatchSnapshotAdapter : IGameStateReader
     private readonly LocalLandingResolution landing;
     private readonly LocalAuctionCommandHandler auction;
     private readonly LocalTradeCommandHandler trade;
-    private readonly GameCommandDispatcher dispatcher;
+    private GameCommandDispatcher dispatcher;
     private readonly MatchSnapshotValidator validator;
 
     public LocalMatchSnapshotAdapter(LocalGameSession game, TurnController turns, BoardSpaceResolver resolver,
         LocalCommandCatalog roster, LocalMatchContentCatalog content, MatchProgress progress, LocalCardResolution cards,
-        LocalLandingResolution landing, LocalAuctionCommandHandler auction, LocalTradeCommandHandler trade,
-        GameCommandDispatcher dispatcher)
+        LocalLandingResolution landing, LocalAuctionCommandHandler auction, LocalTradeCommandHandler trade)
     {
         this.game = game;
         this.turns = turns;
@@ -32,23 +31,34 @@ internal sealed class LocalMatchSnapshotAdapter : IGameStateReader
         this.landing = landing;
         this.auction = auction;
         this.trade = trade;
-        this.dispatcher = dispatcher;
         validator = new MatchSnapshotValidator(content);
     }
+
+    public void Connect(GameCommandDispatcher commands) => dispatcher = commands;
 
     public MatchSnapshot Capture() => dispatcher.CaptureAtBoundary((revision, receipts) =>
     {
         if (resolver.Payments.HasTransientObserver)
             throw new InvalidOperationException("A transient payment observer cannot be captured.");
-        MatchSnapshot snapshot = new(MatchSnapshot.CurrentSchema, content.Version, game.MatchId, revision,
+        MatchSnapshot snapshot = CaptureState(revision, receipts);
+        Validate(snapshot);
+        return snapshot;
+    });
+
+    private MatchSnapshot CaptureState(long revision, IReadOnlyList<CommandReceiptSnapshot> receipts) =>
+        new(MatchSnapshot.CurrentSchema, content.Version, game.MatchId, revision,
             game.ActivePlayerIndex, game.IsGameOver, game.Winner?.PlayerId, progress.BankruptcyPending,
             CapturePlayers(), CaptureProperties(), turns.Capture(content), cards.CaptureDecks(), cards.CaptureHeldCards(),
             progress.Landing, progress.Purchase, progress.Card, auction.Capture(content), trade.Capture(content),
             CaptureDebt(), receipts);
-        string error = validator.Validate(snapshot);
-        if (error != null) throw new InvalidOperationException(error);
-        return snapshot;
-    });
+
+    internal LocalMatchMemento CaptureMemento() => new(
+        CaptureState(0, Array.Empty<CommandReceiptSnapshot>()),
+        game.PawnControllers.Select(pawn => pawn.PlayerState.GetOutOfJailCardCount).ToArray(),
+        resolver.Payments.TransientObserver, auction.Auction);
+
+    internal void Rollback(LocalMatchMemento memento) =>
+        RestoreRules(memento.Snapshot, memento.HeldCardCounts, memento.PaymentObserver, memento.Auction);
 
     public string PrepareRestore(MatchSnapshot snapshot)
     {
@@ -62,26 +72,12 @@ internal sealed class LocalMatchSnapshotAdapter : IGameStateReader
 
     public void Restore(MatchSnapshot snapshot)
     {
-        string error = validator.Validate(snapshot);
-        if (error != null) throw new InvalidOperationException(error);
-        foreach (PlayerSnapshot player in snapshot.Players)
-            roster.FindPlayer(player.PlayerId).Restore(player, content.SpaceIndex(player.SpaceId),
-                snapshot.HeldCards.Count(card => card.PlayerId == player.PlayerId));
-
-        foreach (PropertySnapshot property in snapshot.Properties.OrderBy(item => item.PortfolioIndex))
-            resolver.BoardState.RestoreProperty(content.Find<PropertyDefinitionSO>(property.SpaceId),
-                property.OwnerId is int owner ? roster.FindPlayer(owner) : null, property.DevelopmentLevel, property.IsMortgaged);
-
-        cards.RestoreHeldCards(snapshot.HeldCards);
-        progress.Landing = snapshot.Landing;
-        progress.Purchase = snapshot.Purchase;
-        progress.Card = snapshot.Card;
-        progress.BankruptcyPending = snapshot.BankruptcyPending;
-        auction.Restore(snapshot.Auction, content, roster);
-        trade.Restore(snapshot.Trade, content);
-        RestoreDebt(snapshot.Debt);
+        Validate(snapshot);
+        int[] heldCardCounts = new int[snapshot.Players.Count];
+        foreach (HeldCardSnapshot held in snapshot.HeldCards) heldCardCounts[held.PlayerId]++;
+        RestoreRules(snapshot, heldCardCounts, null, null);
         dispatcher.RestoreReceipts(snapshot);
-        turns.Restore(snapshot.Turn, game.PawnControllers[snapshot.ActiveSeatId], content);
+        turns.PresentRestoredTurn();
 
         foreach (PawnController pawn in game.PawnControllers)
         {
@@ -94,6 +90,37 @@ internal sealed class LocalMatchSnapshotAdapter : IGameStateReader
         landing.PublishPurchase();
         cards.Publish();
         auction.PublishPending();
+    }
+
+    private void Validate(MatchSnapshot snapshot)
+    {
+        string error = validator.Validate(snapshot);
+        if (error != null) throw new InvalidOperationException(error);
+    }
+
+    private void RestoreRules(MatchSnapshot snapshot, IReadOnlyList<int> heldCardCounts,
+        Action<PaymentResult> paymentObserver, PropertyAuctionSession existingAuction)
+    {
+        game.RestoreRules(snapshot);
+        foreach (PlayerSnapshot player in snapshot.Players)
+            roster.FindPlayer(player.PlayerId).Restore(player, content.SpaceIndex(player.SpaceId),
+                heldCardCounts[player.PlayerId]);
+
+        resolver.BoardState.ClearForRestore();
+        foreach (PropertySnapshot property in snapshot.Properties.OrderBy(item => item.PortfolioIndex))
+            resolver.BoardState.RestoreProperty(content.Find<PropertyDefinitionSO>(property.SpaceId),
+                property.OwnerId is int owner ? roster.FindPlayer(owner) : null, property.DevelopmentLevel, property.IsMortgaged);
+
+        cards.RestoreDecks(snapshot.Decks);
+        cards.RestoreHeldCards(snapshot.HeldCards);
+        progress.Landing = snapshot.Landing;
+        progress.Purchase = snapshot.Purchase;
+        progress.Card = snapshot.Card;
+        progress.BankruptcyPending = snapshot.BankruptcyPending;
+        auction.Restore(snapshot.Auction, content, roster, existingAuction);
+        trade.Restore(snapshot.Trade, content);
+        RestoreDebt(snapshot.Debt, paymentObserver);
+        turns.RestoreRules(snapshot.Turn, game.PawnControllers[snapshot.ActiveSeatId], content);
     }
 
     public GameStateView Read(GameCommandActor actor) => dispatcher.ReadAtBoundary(revision =>
@@ -150,11 +177,15 @@ internal sealed class LocalMatchSnapshotAdapter : IGameStateReader
             payment.Amount, payment.Reason, debt.Continuation);
     }
 
-    private void RestoreDebt(DebtSnapshot snapshot)
+    private void RestoreDebt(DebtSnapshot snapshot, Action<PaymentResult> paymentObserver)
     {
-        if (snapshot == null) return;
+        if (snapshot == null)
+        {
+            resolver.Payments.Restore(null);
+            return;
+        }
         PlayerState creditor = snapshot.CreditorId is int id ? roster.FindPlayer(id) : null;
         PaymentRequest payment = new(roster.FindPlayer(snapshot.DebtorId), creditor, snapshot.Amount, snapshot.Reason);
-        resolver.Payments.Restore(new PendingDebt(payment, snapshot.Continuation, snapshot.DecisionId));
+        resolver.Payments.Restore(new PendingDebt(payment, snapshot.Continuation, snapshot.DecisionId), paymentObserver);
     }
 }

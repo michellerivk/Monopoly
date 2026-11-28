@@ -20,6 +20,7 @@ public sealed class GameEconomyBootstrap : MonoBehaviour
     private PropertyDevelopmentSaleService sales;
     private LocalAuctionCommandHandler auctionCommands;
     private LocalLandingResolution landingResolution;
+    private LocalCheckpointCoordinator checkpoints;
 
     private void Awake()
     {
@@ -33,10 +34,17 @@ public sealed class GameEconomyBootstrap : MonoBehaviour
     private void InitializeCommands()
     {
         BoardState board = resolver.BoardState;
+        LocalMatchNotifications notifications = resolver.Presentation.Notifications;
+        board.InitializeNotifications(notifications);
+        resolver.Payments.Notifications = notifications;
+        foreach (PawnController pawn in session.PawnControllers)
+            pawn.PlayerState.Notifications = notifications;
+
         BoardDefinitionSO definition = boardView.Definition;
         LocalCommandCatalog catalog = new(definition, session.PawnControllers);
         LocalMatchContentCatalog content = new(definition, cards.ChanceDeck, cards.CommunityChestDeck,
             session.AvailablePawnIds);
+        checkpoints = new LocalCheckpointCoordinator(LocalCheckpointStoreFactory.Create(content));
         MatchProgress progress = new();
         cards.Initialize(catalog, content, progress, session.RestoreCandidate);
         mortgages = new MortgageService(board, new PropertyGroupCatalog(definition));
@@ -46,22 +54,25 @@ public sealed class GameEconomyBootstrap : MonoBehaviour
         ITradePropertyRules tradeRules = new TradePropertyRules(
             PropertyOwnershipTransferServiceFactory.Create(definition, board));
         ITradeService tradeService = new TradeService(new TradeOfferValidator(tradeRules), new TradeSettlementService(board));
-        LocalTradeCommandHandler trade = new(turns, catalog, tradeRules, tradeService);
+        LocalTradeCommandHandler trade = new(turns, catalog, tradeRules, tradeService, notifications);
         LocalTurnCommandHandler turn = new(turns);
         LocalEconomyCommandHandler economy = new(turns, resolver.Payments, catalog, mortgages, development, sales);
-        auctionCommands = new LocalAuctionCommandHandler(session, turns, board);
+        auctionCommands = new LocalAuctionCommandHandler(session, turns, board, notifications);
         landingResolution = new LocalLandingResolution(resolver, turns, catalog, content, progress, cards.Authority,
             auctionCommands);
         LocalLandingCommandHandler landing = new(turns, catalog, landingResolution, cards.Authority, progress);
 
-        GameCommandDispatcher dispatcher = new(catalog.ContainsSeat, turn, landing, auctionCommands, trade, economy);
+        LocalMatchSnapshotAdapter snapshots = new(session, turns, resolver, catalog, content, progress,
+            cards.Authority, landingResolution, auctionCommands, trade);
+        LocalCommandTransaction transaction = new(snapshots.CaptureMemento, snapshots.Rollback, resolver.Presentation);
+        GameCommandDispatcher dispatcher = new(catalog.ContainsSeat, transaction, turn, landing, auctionCommands, trade, economy);
+        snapshots.Connect(dispatcher);
         LocalCommandInput input = new(dispatcher, resolver.Presentation, catalog);
         session.InitializeCommands(input, trade);
         turns.InitializeCommands(input, turn);
         resolver.InitializeCommands(input, landing, auctionCommands, landingResolution);
         debtTurns = new DebtTurnCoordinator(resolver.Payments, turns, session, trade.CancelForDebt, progress);
-        session.InitializeSnapshots(new LocalMatchSnapshotAdapter(session, turns, resolver, catalog, content, progress,
-            cards.Authority, landingResolution, auctionCommands, trade, dispatcher));
+        session.InitializeSnapshots(snapshots);
     }
 
     private void Start()
@@ -72,6 +83,7 @@ public sealed class GameEconomyBootstrap : MonoBehaviour
             resolver.Payments, session.CommandInput, board, session, turns, details,
             new FinanceInputGate(gameplayCanvases, boardInteraction));
         boardMortgages = new BoardMortgagePresenter(boardView, board.Mortgages);
+        LocalCheckpointControls.Create(canvasParent, session, checkpoints);
     }
 
     private void OnDestroy()

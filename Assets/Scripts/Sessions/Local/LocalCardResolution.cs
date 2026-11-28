@@ -126,7 +126,7 @@ internal sealed class LocalCardResolution
             resolver.CompleteCardResolution();
     }
 
-    public void Publish() => Changed?.Invoke();
+    public void Publish() => resolver.Presentation.Notifications.Notify(Changed);
 
     public void SettleCards(PlayerState debtor, PlayerState creditor) => heldCards.SettleCards(debtor, creditor);
     public bool TryUseGetOutOfJailCard(PlayerState player)
@@ -145,8 +145,15 @@ internal sealed class LocalCardResolution
 
     public void RestoreHeldCards(IEnumerable<HeldCardSnapshot> cards)
     {
+        heldCards.ClearForRestore();
         foreach (HeldCardSnapshot held in cards)
             heldCards.Hold(ResolvePlayer(held.PlayerId), ResolveCard(held.CardId), GetDeck(held.Deck));
+    }
+
+    public void RestoreDecks(IEnumerable<DeckSnapshot> decks)
+    {
+        foreach (DeckSnapshot deck in decks)
+            GetDeck(deck.Deck).Restore(deck.Cards.Select(ResolveCard));
     }
 
     private CyclingCardDeck CreateDeck(CardDeckSO authored, CardDeckType kind, Random random, MatchSnapshot restore) =>

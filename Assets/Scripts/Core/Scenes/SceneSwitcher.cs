@@ -36,6 +36,14 @@ public sealed class SceneSwitcher : MonoBehaviour
         LoadScene("Gameplay");
     }
 
+    internal void LoadCheckpoint(MatchSnapshot snapshot, string notice, Action<string> reportFailure)
+    {
+        if (snapshot == null) throw new ArgumentNullException(nameof(snapshot));
+        if (isLoading) return;
+
+        StartCoroutine(LoadSceneRoutine("Gameplay", snapshot, notice, reportFailure));
+    }
+
     public void LoadScene(string sceneName)
     {
         if (string.IsNullOrWhiteSpace(sceneName))
@@ -51,7 +59,8 @@ public sealed class SceneSwitcher : MonoBehaviour
         StartCoroutine(LoadSceneRoutine(sceneName));
     }
 
-    private IEnumerator LoadSceneRoutine(string sceneName)
+    private IEnumerator LoadSceneRoutine(string sceneName, MatchSnapshot snapshot = null,
+        string notice = null, Action<string> reportFailure = null)
     {
         isLoading = true;
         loadingScreen.SetActive(true);
@@ -61,7 +70,14 @@ public sealed class SceneSwitcher : MonoBehaviour
         yield return null;
 
         float startedAt = Time.unscaledTime;
-        AsyncOperation operation = SceneManager.LoadSceneAsync(sceneName);
+        AsyncOperation operation = StartSceneLoad(sceneName);
+        if (operation == null)
+        {
+            loadingScreen.SetActive(false);
+            isLoading = false;
+            reportFailure?.Invoke("The gameplay scene could not be opened.");
+            yield break;
+        }
         operation.allowSceneActivation = false;
 
         while (operation.progress < 0.9f)
@@ -77,7 +93,18 @@ public sealed class SceneSwitcher : MonoBehaviour
             yield return null;
         }
 
+        if (snapshot != null) LocalMatchRestoreInput.Stage(snapshot, notice);
         operation.allowSceneActivation = true;
+    }
+
+    private static AsyncOperation StartSceneLoad(string sceneName)
+    {
+        try { return SceneManager.LoadSceneAsync(sceneName); }
+        catch (Exception error) when (error is ArgumentException or InvalidOperationException)
+        {
+            Debug.LogException(error);
+            return null;
+        }
     }
 
     private void SetProgress(float progress)

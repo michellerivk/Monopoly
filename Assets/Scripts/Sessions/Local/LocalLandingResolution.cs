@@ -20,7 +20,7 @@ internal sealed class LocalLandingResolution : IDisposable
         this.progress = progress;
         this.cards = cards;
         this.auctions = auctions;
-        resolver.Payments.PaymentResolved += ResumePayment;
+        resolver.Payments.PaymentResolvedForRules += ResumePayment;
         auctions.LandingCompleted += Complete;
     }
 
@@ -181,7 +181,7 @@ internal sealed class LocalLandingResolution : IDisposable
 
     public void Dispose()
     {
-        resolver.Payments.PaymentResolved -= ResumePayment;
+        resolver.Payments.PaymentResolvedForRules -= ResumePayment;
         auctions.LandingCompleted -= Complete;
     }
 }

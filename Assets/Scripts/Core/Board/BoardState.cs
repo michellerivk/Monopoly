@@ -6,9 +6,23 @@ public sealed class BoardState : IPropertyOwnershipReader, IPropertyDevelopmentR
     private readonly Dictionary<PropertyDefinitionSO, PlayerState> propertyOwners = new();
     private readonly Dictionary<PropertyDefinitionSO, int> developmentLevels = new();
     public MortgageStateStore Mortgages { get; } = new();
+    internal IMatchNotifications Notifications { get; private set; }
 
     public event Action<PropertyDefinitionSO, PlayerState> OwnershipChanged;
     public event Action<PropertyDefinitionSO, int> DevelopmentLevelChanged;
+
+    internal void InitializeNotifications(IMatchNotifications notifications)
+    {
+        Notifications = notifications;
+        Mortgages.Notifications = notifications;
+    }
+
+    internal void ClearForRestore()
+    {
+        propertyOwners.Clear();
+        developmentLevels.Clear();
+        Mortgages.ClearForRestore();
+    }
 
     internal void RestoreProperty(PropertyDefinitionSO property, PlayerState owner, int level, bool mortgaged)
     {
@@ -22,7 +36,7 @@ public sealed class BoardState : IPropertyOwnershipReader, IPropertyDevelopmentR
     internal void PublishRestoredProperty(PropertyDefinitionSO property)
     {
         NotifyOwnershipChanged(property);
-        DevelopmentLevelChanged?.Invoke(property, GetDevelopmentLevel(property));
+        NotifyDevelopmentChanged(property, GetDevelopmentLevel(property));
         Mortgages.NotifyChanged(property);
     }
 
@@ -64,7 +78,7 @@ public sealed class BoardState : IPropertyOwnershipReader, IPropertyDevelopmentR
             throw;
         }
 
-        OwnershipChanged?.Invoke(property, owner);
+        NotifyOwnershipChanged(property, owner);
         return true;
     }
 
@@ -110,7 +124,13 @@ public sealed class BoardState : IPropertyOwnershipReader, IPropertyDevelopmentR
         => TryTransferOwner(property, currentOwner, newOwner, true);
 
     internal void NotifyOwnershipChanged(PropertyDefinitionSO property) =>
-        OwnershipChanged?.Invoke(property, GetOwner(property));
+        NotifyOwnershipChanged(property, GetOwner(property));
+
+    private void NotifyOwnershipChanged(PropertyDefinitionSO property, PlayerState owner) =>
+        Notifications.Notify(OwnershipChanged, handler => handler(property, owner));
+
+    private void NotifyDevelopmentChanged(PropertyDefinitionSO property, int level) =>
+        Notifications.Notify(DevelopmentLevelChanged, handler => handler(property, level));
 
     internal bool TryTransferOwner(
         PropertyDefinitionSO property, PlayerState currentOwner, PlayerState newOwner, bool notify)
@@ -153,7 +173,7 @@ public sealed class BoardState : IPropertyOwnershipReader, IPropertyDevelopmentR
             throw;
         }
 
-        if (notify) OwnershipChanged?.Invoke(property, newOwner);
+        if (notify) NotifyOwnershipChanged(property, newOwner);
         return true;
     }
 
@@ -176,10 +196,10 @@ public sealed class BoardState : IPropertyOwnershipReader, IPropertyDevelopmentR
 
         if (removedDevelopment)
         {
-            DevelopmentLevelChanged?.Invoke(property, 0);
+            NotifyDevelopmentChanged(property, 0);
         }
 
-        OwnershipChanged?.Invoke(property, null);
+        NotifyOwnershipChanged(property, null);
     }
 
     public int CountOwnedInGroup(PlayerState owner, PropertyGroup group)
@@ -246,6 +266,6 @@ public sealed class BoardState : IPropertyOwnershipReader, IPropertyDevelopmentR
             developmentLevels[property] = level;
         }
 
-        DevelopmentLevelChanged?.Invoke(property, level);
+        NotifyDevelopmentChanged(property, level);
     }
 }
