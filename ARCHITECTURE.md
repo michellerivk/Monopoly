@@ -1,6 +1,6 @@
 # Monopoly architecture
 
-**Stage 0 — Implemented. Stage 1 — Verified. Stage 2 — Implemented, Unity verification pending.** The audit below records the Stage 0 baseline. Stage changes and verification appear in §12. **Existing** identifies baseline behavior. **Implemented** identifies delivered changes, and **Verified** identifies checks actually performed. **Planned** identifies proposed changes awaiting their own approval. **In Progress** applies to approved work underway.
+**Stage 0 — Implemented. Stage 1 — Verified. Stage 2 — Verified. Stage 3 — Verified.** The audit below records the Stage 0 baseline. Stage changes and verification appear in §12. **Existing** identifies baseline behavior. **Implemented** identifies delivered changes, and **Verified** identifies checks actually performed. **Planned** identifies proposed changes awaiting their own approval. **In Progress** applies to approved work underway.
 
 ## 1. Project and goals
 
@@ -125,8 +125,8 @@ The table distinguishes the implemented dice port from planned contracts. Comman
 | Contract | Responsibility and stage |
 | --- | --- |
 | `IDiceRollSource` | **Implemented** in Stage 1. Application port returning a `DiceRoll` for an accepted local roll attempt. Normal and jail roll calls use the port. The Unity adapter retains the random implementation. |
-| `IGameCommandDispatcher` | Stage 3 Application entry point. Accept a typed command and a trusted actor context at the authority boundary. Return a typed result, revision, and rejection code when applicable. |
-| `IGameStateReader` | Introduce with migrated consumers in Stages 3–4. Provide immutable, revisioned read models and a post-commit change feed. Presentation receives a projection appropriate to the viewer. |
+| `IGameCommandDispatcher` | **Implemented** in Stage 3. Application entry point accepting a typed command and a trusted actor context at the authority boundary. Returns a typed result and revision. |
+| `IGameStateReader` | **Planned.** Introduce with State migration in Stage 4. Stage 3 uses narrow decision bindings and existing feature presenters. The future reader provides immutable, revisioned projections appropriate to the viewer. |
 | `IGameCheckpointStore` | Stage 5 Application port for saving and loading committed checkpoint data. JSON encoding and filesystem I/O belong to its adapter. |
 | Identity, timeout and checkpoint distribution | Stage 7 specifies authenticated seat binding, trusted time and scheduling, and successor-readable checkpoint availability. Use interfaces for concrete adapter seams once responsibilities are known. |
 
@@ -136,7 +136,7 @@ Player decisions stay explicit. The card Continue gesture can submit a decision 
 
 ## 6. Commands and authorization
 
-**Planned.** Validate a match-scoped action, an action/decision ID where applicable, and optional expected revision. The adapter derives actor identity from its local seat context or the authenticated online connection. Payload IDs describe the action or its targets. Authorization derives from the trusted actor and the authoritative state:
+**Planned.** Validate a match-scoped action, its decision or turn interaction ID, and the expected revision. Stage 3 requires the expected revision on each submitted command. The adapter derives actor identity from its local seat context or the authenticated online connection. Payload IDs describe the action or its targets. Authorization derives from the trusted actor and the authoritative state:
 
 | Action | Actor and validation |
 | --- | --- |
@@ -146,7 +146,7 @@ Player decisions stay explicit. The card Continue gesture can submit a decision 
 | Pay debt, mortgage, sell development, declare bankruptcy | Authorized player in normal finance or the pending debtor in debt, including an off-turn debtor. Recheck liquidation/payment eligibility. |
 | Timeout action | Authority-only context, confirmed current decision ID and lease, based on the approved timeout policy. |
 
-On the authority, serialize execution per match. Check previously accepted command IDs within the authenticated actor/match scope before stale-revision checks, so retries can return the original outcome. Reject reuse with different content. Revalidate the expected revision and decision against live state, apply a single transaction, increment revision, record the outcome with the committed state and publish. A rejected action leaves gameplay state and revision unchanged. Clients refresh/resync on a revision gap. Keep the forced-dice debug seam available for local tests and prevent online commands from submitting dice outcomes. Stage 3 will define how duplicate protection is staged before durable state arrives in Stage 5.
+On the authority, serialize execution per match. Check previously accepted command IDs within the trusted actor/match scope before stale-revision checks, so retries can return the original outcome. Reject reuse with different content. Revalidate the expected revision and decision against live state, then execute the rules and record the accepted result and revision. A rejected action leaves gameplay state and revision unchanged. Stage 3 implements this boundary in memory while the legacy rule services still own their writes. Stage 5 adds atomic commit, state publication and durable receipts. Planned online clients refresh/resync on a revision gap. Keep the forced-dice debug seam available for local tests and prevent online commands from submitting dice outcomes.
 
 ## 7. Authoritative state and snapshot schema
 
@@ -245,8 +245,8 @@ sequenceDiagram
 | --- | --- | --- |
 | 0. Audit and baseline | **Implemented** | Current code, serialized dependencies, test inventory and proposed architecture recorded in this file. |
 | 1. Domain/Application foundation | **Verified** | The dice value and doubles rule compile in Domain, and the Application roll source is in use. The full Unity Editor suite and both random-roll entry points passed. |
-| 2. Decouple turns | **Implemented — Unity verification pending** | The turn state machine and movement rules compile independently. Hotseat playback consumes ordered updates, and auction Continue releases the result display hold. See the checks and Editor limitation below. |
-| 3. Commands and authorization | **Planned** | Route local mutations through the shared command lifecycle. Cover input paths for purchase, jail, debt, auction, trade, development and finance, including off-turn authorization. |
+| 2. Decouple turns | **Verified** | The turn state machine and movement rules compile independently. Hotseat playback consumes ordered updates, and auction Continue releases the result display hold. All 198 cases in the full Unity Editor suite passed. |
+| 3. Commands and authorization | **Verified** | Active Hotseat inputs use a Unity-independent dispatcher with trusted actors, decision tokens, match revisions and duplicate protection. The full Unity Editor suite passed 212 cases. |
 | 4. Explicit match state | **Planned** | Make pending decisions, landing effects, card chains, debts, auctions and trades restorable as data. Verify it can be captured and rebuilt at each stable boundary. |
 | 5. Transactions and checkpoints | **Planned** | Formalize the commit/publication boundary and add local JSON save/load, schema validation and fallback. Verify interrupted-flow restore and atomic failure behavior. |
 | 6. Local integration and cleanup | **Planned** | Finish composition and retire temporary concrete access paths when call sites have migrated. Verify complete Hotseat play independently from networking. |
@@ -296,7 +296,7 @@ Live assembly inspection confirmed the compiled dependency from `Monopoly.Applic
 
 ### Stage 2 implementation — turn progression and presentation
 
-**Implemented — Unity verification pending.** The approved work covers ordinary rolls, doubles, jail, logical pawn movement, and turn-facing landing and debt continuations. The legacy match, economy, card and auction services continue to resolve their existing rules. Commands, authenticated actors, snapshots, persistence and Photon belong to their later stages.
+**Implemented and verified.** The approved work covers ordinary rolls, doubles, jail, logical pawn movement, and turn-facing landing and debt continuations. The legacy match, economy, card and auction services continue to resolve their existing rules. Commands, authenticated actors, snapshots, persistence and Photon belong to their later stages.
 
 #### Baseline reviewed
 
@@ -351,7 +351,7 @@ The Unity runtime assembly references Application/Domain. The state machine depe
 | Modify property decision and result adapters | `Assets/Scripts/Core/Property/PropertyUIController.cs` registers the decision, then reveals it on cue. `Assets/Scripts/UI/Auction/PropertyAuctionController.cs` retains the current bidder/award rules, invokes logical completion on settlement, and holds the result display until Continue. |
 | Modify debt, results, HUD and notices | `Assets/Scripts/UI/Finance/PropertyFinanceController.cs` gates debt display/input against the projected phase and current debt. `Assets/Scripts/UI/GameFinished/GameFinishedController.cs` renders results at the visual boundary. `Assets/Scripts/Core/PlayerHUD/PlayerHUDController.cs` captures balances to display in cue order. `Assets/Scripts/UI/GameMessages/GameMessageController.cs` schedules existing messages against the presentation sequence. |
 | Add focused tests | `Assets/Tests/Editor/Turns/TurnStateMachineTests.cs`, `BoardMovementTests.cs` and `TurnPresentationFlowTests.cs` (all under `Tests/Editor/Turns/`). Pure rule cases and actual `Gameplay` scene checks. |
-| Update auction regression assertions | `Assets/Tests/Editor/Auction/PropertyAuctionFlowTests.cs` observes logical completion at settlement and still verifies the visible phase and disabled input until Continue. Verify a second Continue leaves completion count and ownership unchanged. |
+| Update regression assertions | `Assets/Tests/Editor/Auction/PropertyAuctionFlowTests.cs` observes logical completion at settlement and verifies the visible phase and disabled input until Continue. A second Continue leaves completion count and ownership unchanged. `Assets/Tests/Editor/Jail/JailChoiceFlowTests.cs` uses a seeded failed doubles attempt with the real roll button and checks that the logical outcome is already available during playback. |
 | Update architecture status | `ARCHITECTURE.md` records the implemented design and verification. |
 
 The seven new runtime source files, three new test files and new folders `Assets/Scripts/Application/Turns`, `Assets/Scripts/Domain/Board` and `Assets/Tests/Editor/Turns` have Unity metas. The implementation uses the Stage 1 asmdefs, keeps the legacy `TurnPhase.cs` for UI compatibility and preserves existing component GUIDs and serialized fields. Git showed no changes to scenes, prefabs, board/card content, Animator assets, packages or project settings.
@@ -376,16 +376,104 @@ The seven new runtime source files, three new test files and new folders `Assets
 
 **Verified — managed checks.** A standalone Roslyn build compiled `Monopoly.Domain`, `Monopoly.Application`, `Assembly-CSharp` and `Assembly-CSharp-Editor` with the project compiler references. A separate .NET harness invoked all 12 NUnit cases in `TurnStateMachineTests` and `BoardMovementTests`; all passed. Git diff checks confirmed preservation of serialized assets and existing script metas.
 
-**Pending — Unity scene checks.** The ai-game-developer EditMode run timed out after 300 seconds. Follow-up queries reported the Editor plugin offline or reconnecting. No Stage 2 Unity pass/fail result was available. The scene flow tests cover early logical landing, interrupted visuals, third-doubles jail, and auction result holds. The full Stage 1 Unity baseline remains 183 passing cases. Stage 2 still needs a completed Editor run and visual timing verification.
+**Verified — focused Unity checks.** The initial ai-game-developer EditMode run timed out after 300 seconds when the Editor connection became unavailable. After reconnection, the focused Unity run passed all **22** cases in `TurnPresentationFlowTests`, `PropertyAuctionFlowTests`, `TurnStateMachineTests` and `BoardMovementTests` in **36 s**, with zero failures or skips. The scene cases verify logical landing before playback finishes, recovery from interrupted visuals, third-doubles jail and the auction result hold.
+
+**Unity regression findings.** The first completed full run passed 196 of 198 cases. The trade-to-debt handoff exposed that finance could take the shared modal input before trade released it. Finance now queues its reveal after the current phase subscribers finish. The jail button test could roll doubles and see immediate landing logs. It now uses a deterministic non-double roll through the existing button and restores the random state. Both targeted retests passed.
+
+**Verified — full Unity regression.** The final `Assembly-CSharp-Editor` EditMode run passed **198 of 198** in **2m 34s**, with zero failures or skips. This is 15 additional cases over Stage 1 and includes the real `Gameplay` scene fixtures that enter Play Mode. Animation timing and interruption were checked by the automated scene flows. A manual end-to-end match was outside this run.
 
 **Deferred work within the plan.** The existing scene-side continuation callbacks still represent pending payments and decisions. Eliminating the remaining callback state, enforcing command-wide consistency, and widening the shared authoritative rules beyond the turn slice belong to Stages 3–5. The local UI projection is a compatibility adapter and can be replaced when those contracts are ready.
 
+### Stage 3 implementation — command processing and authorization
+
+**Implemented and verified.** Current player-initiated mutations in an active Hotseat match enter the same Application dispatcher. Existing turn and feature services implement the rules behind it. The pure command code can later be composed by Host authority. Network transport, serialized pending state, checkpointing and transaction rollback retain their separate stages.
+
+#### Stage 2 entry points and limits
+
+- The roll and end-turn button controllers call `TurnController`. The jail controller calls the same facade for paying, using a card and rolling for doubles. The scene's forced-roll debug button and several scene fixtures use its dice overloads. The facade already separates `LogicalPhase` from the presented `Phase`.
+- `PropertyAcquisitionResolver` gives `PropertyUIController` a one-shot purchase callback. The scene binds the **Buy** and **Decline** buttons directly to that controller. `CardResolutionController` applies the active deck effect on Continue. Their existing callbacks protect individual decisions and carry no shared actor, revision or command identity.
+- `PropertyAuctionController` selects `PropertyAuctionSession.CurrentBidder` on every click, refreshes eligibility and settles awards. A bidder can be different from the turn owner. The result Continue button already releases a presentation hold in Stage 2.
+- `TradeController` creates and mutates `TradeOfferSession` and supplies the draft's recipient when it invokes Accept or Decline. The rule service validates immutable terms and revalidates the exchange. The pending review needs to bind the actual actor and the exact offer it displays. Text edits, property checkbox changes and partner browsing are draft presentation state.
+- `PropertyFinanceController` sends mortgage, redemption, building sale, payment and bankruptcy actions to its services. The actor is the pending debtor during compulsory debt, including off-turn card debt. `PropertyDevelopmentUIController` separately buys and sells buildings. Some limits, such as disabling redemption during debt, currently live in presentation. The existing services remain the source of pricing, ownership and liquidation rules.
+- The saved [Gameplay scene](Assets/Scenes/Gameplay.unity) binds `LocalGameSession`, `TurnController`, `GameEconomyBootstrap`, `TradeBootstrap`, purchase, auction, card and development controllers. Finance and trade views are created by the two bootstraps. Roll, jail, purchase and auction UI retain their existing scene/prefab connections. ai-game-developer reported a clean `MainMenu` in Edit Mode. The most recent completed full run is the verified Stage 2 baseline of **198 passed**.
+
+#### Protocol and execution
+
+1. **Immutable requests.** `GameCommand` contains a `GameCommandKind`, a unique command ID, the expected per-match revision and the decision or turn interaction ID. Property commands carry an authored board index as the match-local property key. Bids carry an integer amount. Proposal commands carry immutable `TradeCommandTerms` with a target seat, cash and ordered board indices. Encode these shapes explicitly and compare the immutable request contents for replay. A command carries no actor ID, Unity object, callback or dice outcome.
+2. **Trusted actor.** `IGameCommandDispatcher.Dispatch(GameCommandActor, GameCommand)` receives a separate authority-owned seat context. The match roster supplies current actor eligibility. Hotseat binds that context when it presents a turn/action, purchase, card, bidder, review or debt decision. The local input adapter captures actor and decision ID together. A click uses that captured binding, including when the current actor has since changed. A future transport adapter will derive the context from the authenticated sender and reserved seat before dispatch. An ID in an offer identifies a target only.
+3. **Decision identity.** Turn interaction IDs change when authority enters a new actionable window, including an extra roll or returning from a debt/trade interruption. Purchase and card offers and each pending debt get an identity upon creation. Auction decision IDs rotate when the bidding opportunity advances, even if the same player can bid again later. Trade review IDs rotate for every submitted or revised offer. Draft/trade cancellation uses the current trade interaction ID. Rendered buttons retain the ID they represented. Fresh local gestures stamp the latest committed revision and the captured decision ID. Retries reuse the original command envelope.
+4. **Admission and duplicate protection.** One dispatcher and an in-memory receipt table belong to each match. Verify roster membership and command shape, then look up accepted receipts by actor and command ID. An identical retry gets the original result and revision, including after a later revision. A different request with the same actor and accepted ID receives an ID-conflict result. Fresh admissions check expected revision, handler, logical phase, decision ID, actor eligibility and rule preconditions. Concurrent admissions serialize, and fresh nested dispatch is rejected while a command is in flight. Legacy Unity handlers remain on the main thread through the local adapter. The current rules apply synchronously until the next required player decision or a stable phase. Increment the revision and record the receipt once after successful handling. Rejected requests leave revision and gameplay state unchanged. An unexpected exception can leave partial legacy writes, so stop accepting fresh commands for that match and report a fault. Atomic rollback and durable receipts belong to Stage 5.
+5. **Composition and playback.** `GameEconomyBootstrap` builds the one dispatcher, authority handlers and local input adapter. It uses the saved session, resolver, turn, card and board references. Resolve roster seats and property IDs via an explicit match-local catalog. Wire consumers through their existing session/turn/resolver links or constructor injection for runtime views. Keep local scene controls and animations in `LocalTurnPresentation`. Batch local presentation while dispatch commits so queued UI reads see the resulting revision. Legacy state observers may still fire within rule execution. Automatic payment, card effects, GO, auction settlement, and turn/seat transitions continue within the accepted action or existing authoritative continuation. Game creation and replay start a new dispatcher and receipt table.
+
+**Implemented — runtime information flow.** Arrows represent calls and results. The gameplay entry point is in Application. Legacy Unity handlers implement its port; Application has no compile-time reference back to them.
+
+```mermaid
+sequenceDiagram
+    participant V as Hotseat view
+    participant I as LocalCommandInput
+    participant D as Application dispatcher
+    participant H as Authority handler
+    participant R as Existing rules and turn state
+    I-->>V: Bind displayed actor and decision ID
+    V->>I: Submit an intent using that binding
+    I->>D: Immutable command and trusted actor context
+    D->>D: Check receipt and revision
+    D->>H: Validate phase, decision, actor and targets
+    H->>R: Apply established rules
+    H-->>D: Accepted or rejection reason
+    D-->>I: Typed result and revision
+    I-->>V: Refresh from resulting state and ordered presentation
+```
+
+#### Authorization and behavior
+
+| Actions | Authority check and preserved behavior |
+| --- | --- |
+| `RollDice`, `EndTurn`, `JailRoll`, `PayJailFine`, `UseJailCard` | The current eligible turn owner and matching actionable turn window. The handler checks logical phase and jail eligibility. The preserved buttons also check the presented phase. The existing `IDiceRollSource` supplies real dice after admission. Existing forced-roll overloads use a scoped, local one-use override tied to the accepted attempt; there is no forced-dice command in the protocol. |
+| `BuyProperty`, `DeclinePurchase`, `AcknowledgeCard` | The pending buyer or card recipient, with the displayed decision ID. Keep the existing purchase-to-auction fallback. A consumed Buy can be accepted as a decision and open an auction if funding changed; the rules still award ownership only when payment succeeds. Keep card Continue as the explicit acknowledgement that starts the effect. Preserve purchase teardown behavior via the trusted local lifecycle adapter and the existing no-listener fallback. |
+| `PlaceAuctionBid`, `WithdrawAuction` | The current eligible bidder and current opportunity ID. Apply existing minimum bid, funds and withdrawal checks. Validate without advancing eligibility for a rejected request. Move eligibility refresh and settlement to the authority bridge so a view refresh cannot advance the auction. The accepted final action settles and completes the landing once. Continue dismisses the result and releases UI input. |
+| `OpenTrade`, `ProposeTrade`, `EditTrade`, `CancelTrade`, `AcceptTrade`, `DeclineTrade` | The current turn owner opens a trade; the proposer controls draft actions and cancellation; the matching recipient can accept or decline the exact current review. Validate both parties, all cash and ownership, then use the same settlement. An accepted or declined review ends logical trade; a UI hold keeps the result visible until Close. Close while drafting or reviewing submits explicit cancellation. A compulsory debt cancels active trade through the authority interruption; keep the Stage 2 modal handoff. |
+| `MortgageProperty`, `RedeemMortgage`, `BuyDevelopment`, `SellDevelopment`, `PayDebt`, `DeclareBankruptcy` | Ordinary management uses the turn owner and current turn window. Buy development requires the end-turn window. Redeeming a mortgage requires ordinary management. Debt payment, bankruptcy and liquidation require the current debtor and debt ID, including off-turn debts. Revalidate ownership, funds, even development and liquidation using the existing services. Keep redemption and new construction unavailable during debt. Selection, browsing and closing property-management panels remain presentation actions. |
+
+Existing no-UI automatic landing effects and inactive-scene fallback remain possible. Keep match-local board indices tied to the authored order and the same session roster IDs assigned by `LocalGameSession`. Later content IDs and restore schemas can replace this mapping at the adapter boundary. Lobby entry, selectable player/pawn setup, scene navigation and the currently unwired standalone property sale API are outside the active-match command migration.
+
+#### Changed files
+
+| Operation | Files and responsibility |
+| --- | --- |
+| Add Application protocol and dispatcher | Under `Assets/Scripts/Application/Commands/`: `GameCommand.cs`, `GameCommandKind.cs`, `TradeCommandTerms.cs`, `GameCommandActor.cs`, `GameCommandStatus.cs`, `GameCommandResult.cs`, `IGameCommandDispatcher.cs`, `IGameCommandHandler.cs`, `GameCommandDispatcher.cs`. The dispatcher handles revision and receipt admission. Feature handlers validate the live decision and apply rules. |
+| Add Hotseat binding and match catalog | Under `Assets/Scripts/Sessions/Local/Commands/`: `LocalCommandInput.cs`, `LocalCommandBinding.cs`, `LocalCommandCatalog.cs`. Capture the presented actor/decision and resolve authored indices and existing roster seats. |
+| Add authority adapters | In the same `Sessions/Local/Commands/` folder: `LocalTurnCommandHandler.cs`, `LocalLandingCommandHandler.cs`, `LocalAuctionCommandHandler.cs`, `LocalTradeCommandHandler.cs`, `LocalEconomyCommandHandler.cs`. Each reuses the corresponding rule service. Purchase/card continuations and active auction/trade sessions live behind their handlers with match-scoped IDs. |
+| Modify scene composition and turn routes | Under `Assets/Scripts/Sessions/Local/`: `GameEconomyBootstrap.cs`, `LocalGameSession.cs`, `TurnController.cs`, `BoardSpaceResolver.cs`, `TradeBootstrap.cs`, `DebtTurnCoordinator.cs`. Compose once. Capture turn windows in logical phase changes. Route current facade methods through local bindings and expose authority-only apply methods. Make the logical debt interruption cancel trade before finance takes modal input. |
+| Modify landing routes | `Assets/Scripts/Core/Property/PropertyUIController.cs`, `Assets/Scripts/Core/Cards/Deck/CardResolutionController.cs`, `Assets/Scripts/UI/Auction/PropertyAuctionController.cs` and `Assets/Scripts/Core/Property/Auction/PropertyAuctionSession.cs`. Register source decisions via existing events. Present and submit through bindings. Add a read-only withdrawal eligibility check and move active auction writes into the handler. The no-listener acquisition path stays in the existing resolver. |
+| Modify trade read and input route | `Assets/Scripts/UI/Trade/TradeController.cs`, `Assets/Scripts/UI/Trade/TradePresenter.cs`, and `Assets/Scripts/Core/Trade/TradeOfferSession.cs`. Add `Assets/Scripts/Core/Trade/ITradeOfferReader.cs` so the view receives the current offer/stage without write methods. Keep the draft local; apply submitted terms in the authority handler. Retain the result display as a presentation hold. |
+| Modify finance and development inputs | `Assets/Scripts/UI/Finance/PropertyFinanceController.cs`, `Assets/Scripts/UI/Property/Development/PropertyDevelopmentUIController.cs`, and `Assets/Scripts/Core/Debt/PendingDebt.cs`. Route mutations through the scoped binding. Give each debt an identity. Keep existing service-based affordability checks for display. |
+| Add tests | Under `Assets/Tests/Editor/Commands/`: `GameCommandDispatcherTests.cs`, `RecordingGameCommandHandler.cs`, `LocalCommandFlowTests.cs`. Cover pure dispatch and actual Hotseat scene authorization. Add scoped phase/hold assertions to `Assets/Tests/Editor/Trade/TradeFlowTests.cs` and command-boundary assertions to `Assets/Tests/Editor/Auction/PropertyAuctionFlowTests.cs`. |
+| Update documentation | `ARCHITECTURE.md` records the implemented dependencies, actual changes and verification after approval. |
+
+New scripts and the three new folders receive Unity metas. Existing script GUIDs, serialized component fields, button methods, scene/prefab YAML, Animator assets, and the two Stage 1 asmdefs are preserved. Roll/end/jail buttons and the forced-roll debug component retain their existing call sites through the turn facade. The direct payment and settlement APIs remain available to the lower-level service tests and automatic game rules.
+
+#### Regression checks
+
+| Risk | Acceptance check |
+| --- | --- |
+| Wrong or stale actor, wrong phase, repeated spending or repeated decisions | Unit-test validation order, unknown actor/command, same-ID retry, ID/body conflict, stale revision, concurrency, reentrancy and handler faults. Verify that the same actor gets the original result and revision on replay and no rule executes again. Verify invalid commands leave revision, balances and ownership unchanged. |
+| Off-turn decisions use the turn owner or an old screen can affect the new actor | Exercise an off-turn bid, trade recipient acceptance and off-turn debt payment through the real Hotseat inputs. Reject another actor for the same valid decision, and replay a stale token after the same bidder, recipient or debtor becomes active again. |
+| Modal handoff or animation timing regresses | Re-run Stage 2 turn presentation, auction, jail, trade and debt flows. Verify that started work commits independently of playback, that results preserve existing control pacing, and that debt interruption restores the correct phase. |
+| Legacy rules or composition change accidentally | Exercise purchase fallback, chained cards, bankruptcy, mortgage, building rules and forced dice. Re-run the entire Editor suite against 198 Stage 2 cases plus the new cases. Check scene/prefab diffs and confirm match replay creates a fresh revision and receipt table. |
+
+**Stage boundary.** Stage 3 owns in-memory command admission and duplicate protection. Legacy callbacks can still represent pending operations, and the existing feature state still lives in legacy services. The stage does not claim atomic restoration, full state projections, authentication, or network readiness beyond an authority-neutral protocol and dispatcher.
+
+**Verified — focused Unity checks.** The first focused run found a teardown regression in scene unload. Trade disposal now unsubscribes from events while the turn presentation owner clears its queue during teardown. The focused retest passed **27 of 27** cases without failures or skips.
+
+**Verified — full Unity regression.** The final `Assembly-CSharp-Editor` EditMode run passed **212 of 212** in **2m 46s**, with zero failures or skips. It includes eight new dispatcher tests and six new scene tests. The scene tests check current authorization and stale decisions for turn, purchase, auction, trade and debt, along with a new command scope after reloading gameplay. Existing scene tests also verify that dismissing an auction result leaves the revision unchanged and that a trade result can remain visible after logical trade ends. The scene and prefab YAML and existing script GUIDs were preserved. Verification used automated Unity tests.
+
 ### Risks and remaining decisions
 
-- **High — timing and teardown.** Stage 2 removes movement completion from turn decisions. Pending decisions still use scene UI listeners. Verify cue ordering, interruption cleanup and input availability in Unity before advancing.
+- **High — timing and teardown.** Pending decisions still use scene UI listeners. Stage 2 verifies cue ordering and interruption recovery in the current scene. Later migrations should preserve that coverage as UI decisions move to commands.
 - **High — interrupted flows.** Off-turn debts and card continuations can recurse through multiple landings or payments. Model the exact continuation and prove it resumes once before persistence is enabled.
 - **High — transaction consistency.** Synchronous observers and callback re-entry can see partial writes. Align purchase, auction, debt and trade commit boundaries before publishing checkpoints.
 - **High — migration and identity.** Select and validate the authentication provider, reservation rules, timeout table, protected checkpoint carrier and Unity/Fusion version compatibility in Stage 7. Prove successor access before promising host-loss recovery.
 - **Medium — Unity wiring and coverage.** Serialized references, execution order, test fixture reflection and Fast Enter Play Mode constrain code moves. Preserve script metas, compare YAML and use scene flows. Session startup, dedicated command invariants, save/restore and eight-seat presentation need staged coverage.
 
-**Approval gate.** Finish Stage 2 Unity verification before advancing. Later stages require separate approval.
+**Approval gate.** Stage 3 verification is complete. Stage 4 requires its own proposed scope and explicit approval.

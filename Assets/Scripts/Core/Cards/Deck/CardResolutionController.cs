@@ -31,6 +31,7 @@ public sealed class CardResolutionController : MonoBehaviour, IJailCardUser, IBa
     private int activeDiceTotal;
     private bool waitingForContinue;
     private bool cardPresented;
+    private LocalCommandBinding cardBinding;
 
     public event Action<CardDefinitionSO> CardPresentationRequested;
     public event Action CardDismissalRequested;
@@ -83,6 +84,8 @@ public sealed class CardResolutionController : MonoBehaviour, IJailCardUser, IBa
         activeDeck = GetDeck(spaceType);
         activeCard = activeDeck.DrawNext();
         waitingForContinue = true;
+        Guid id = boardSpaceResolver.LandingCommands.RegisterCard(pawn.PlayerState, ApplyContinue);
+        cardBinding = boardSpaceResolver.CommandInput.Bind(pawn.PlayerState, id);
 
         QueueCardPresentation(activeCard);
     }
@@ -103,9 +106,17 @@ public sealed class CardResolutionController : MonoBehaviour, IJailCardUser, IBa
             return;
         }
 
+        cardBinding.Submit(GameCommandKind.AcknowledgeCard);
+    }
+
+    private void ApplyContinue()
+    {
         waitingForContinue = false;
-        resolutionView.SetContinueInteractable(false);
-        CardDismissalRequested?.Invoke();
+        boardSpaceResolver.Presentation.Show(() =>
+        {
+            resolutionView.SetContinueInteractable(false);
+            CardDismissalRequested?.Invoke();
+        });
 
         CardEffectSO effect = activeCard.Effect;
         CardDefinitionSO cardBeingResolved = activeCard;
@@ -238,6 +249,7 @@ public sealed class CardResolutionController : MonoBehaviour, IJailCardUser, IBa
         activeDiceTotal = 0;
         waitingForContinue = false;
         cardPresented = false;
+        cardBinding = null;
     }
 
     private void ValidateReferences()

@@ -68,9 +68,12 @@ namespace Monopoly.Tests
             Assert.That(resolutions, Is.EqualTo(1));
             Assert.That(Object.FindAnyObjectByType<EndTurnButtonController>().GetComponent<Button>().interactable, Is.False);
             Assert.That(view.GetComponentsInChildren<TMP_Text>().Any(label => label.text.Contains("won for $30")), Is.True);
+            IGameCommandDispatcher dispatcher = LocalCommandFlowTests.DispatcherFor(session);
+            long settlementRevision = dispatcher.Revision;
             Finish();
             Finish();
             Assert.That(resolutions, Is.EqualTo(1));
+            Assert.That(dispatcher.Revision, Is.EqualTo(settlementRevision));
             Assert.That(resolver.BoardState.GetOwner(property), Is.SameAs(landingPlayer));
             Assert.That(turns.Phase, Is.EqualTo(TurnPhase.WaitingForEndTurn));
             turns.EndTurn();

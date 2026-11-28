@@ -1,0 +1,25 @@
+public enum GameCommandKind
+{
+    RollDice,
+    EndTurn,
+    JailRoll,
+    PayJailFine,
+    UseJailCard,
+    BuyProperty,
+    DeclinePurchase,
+    AcknowledgeCard,
+    PlaceAuctionBid,
+    WithdrawAuction,
+    OpenTrade,
+    ProposeTrade,
+    EditTrade,
+    CancelTrade,
+    AcceptTrade,
+    DeclineTrade,
+    MortgageProperty,
+    RedeemMortgage,
+    BuyDevelopment,
+    SellDevelopment,
+    PayDebt,
+    DeclareBankruptcy
+}

@@ -1,0 +1,124 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+internal sealed class LocalTradeCommandHandler : IGameCommandHandler
+{
+    private readonly TurnController turns;
+    private readonly LocalCommandCatalog catalog;
+    private TradeOfferSession session;
+
+    public LocalTradeCommandHandler(TurnController turns, LocalCommandCatalog catalog,
+        ITradePropertyRules propertyRules, ITradeService service)
+    {
+        this.turns = turns;
+        this.catalog = catalog;
+        PropertyRules = propertyRules;
+        Service = service;
+    }
+
+    public IReadOnlyList<GameCommandKind> Kinds { get; } = new[]
+    {
+        GameCommandKind.OpenTrade, GameCommandKind.ProposeTrade, GameCommandKind.EditTrade,
+        GameCommandKind.CancelTrade, GameCommandKind.AcceptTrade, GameCommandKind.DeclineTrade
+    };
+
+    public ITradePropertyRules PropertyRules { get; }
+    public ITradeService Service { get; }
+    public ITradeOfferReader Current => session;
+    public PlayerState Proposer { get; private set; }
+    public Guid DecisionId { get; private set; }
+    public event Action ResultReady;
+
+    public GameCommandStatus Execute(GameCommandActor actor, GameCommand command)
+    {
+        if (command.Kind == GameCommandKind.OpenTrade) return Open(actor, command);
+        if (turns.LogicalPhase != LogicalTurnPhase.Trading) return GameCommandStatus.WrongPhase;
+        if (session == null || command.DecisionId != DecisionId) return GameCommandStatus.InvalidDecision;
+
+        if (command.Kind is GameCommandKind.AcceptTrade or GameCommandKind.DeclineTrade)
+            return Review(actor, command.Kind);
+
+        if (Proposer.PlayerId != actor.SeatId || Proposer.IsBankrupt) return GameCommandStatus.WrongActor;
+        return command.Kind switch
+        {
+            GameCommandKind.ProposeTrade => Propose(command.Trade),
+            GameCommandKind.EditTrade => Edit(),
+            GameCommandKind.CancelTrade => Cancel(),
+            _ => GameCommandStatus.UnknownCommand
+        };
+    }
+
+    private GameCommandStatus Open(GameCommandActor actor, GameCommand command)
+    {
+        if (turns.LogicalPhase is not (LogicalTurnPhase.WaitingForRoll or LogicalTurnPhase.WaitingForEndTurn))
+            return GameCommandStatus.WrongPhase;
+        if (command.DecisionId != turns.CommandWindow) return GameCommandStatus.InvalidDecision;
+        PlayerState player = turns.ActivePlayer;
+        if (player == null || player.PlayerId != actor.SeatId || player.IsBankrupt)
+            return GameCommandStatus.WrongActor;
+        if (!turns.ApplyBeginTrade()) return GameCommandStatus.RuleRejected;
+
+        session = new TradeOfferSession(Service);
+        Proposer = player;
+        DecisionId = Guid.NewGuid();
+        return GameCommandStatus.Accepted;
+    }
+
+    private GameCommandStatus Propose(TradeCommandTerms terms)
+    {
+        PlayerState recipient = catalog.FindPlayer(terms.TargetSeat);
+        PropertyDefinitionSO[] offered = terms.OfferedProperties.Select(catalog.FindProperty).ToArray();
+        PropertyDefinitionSO[] requested = terms.RequestedProperties.Select(catalog.FindProperty).ToArray();
+        if (recipient == null || offered.Any(property => property == null) || requested.Any(property => property == null))
+            return GameCommandStatus.InvalidTarget;
+
+        TradeOffer offer = new(Proposer, recipient, terms.OfferedCash, terms.RequestedCash, offered, requested);
+        if (!session.Propose(offer).IsAllowed) return GameCommandStatus.RuleRejected;
+        DecisionId = Guid.NewGuid();
+        return GameCommandStatus.Accepted;
+    }
+
+    private GameCommandStatus Review(GameCommandActor actor, GameCommandKind kind)
+    {
+        if (session.Stage != TradeStage.Review) return GameCommandStatus.WrongPhase;
+        PlayerState recipient = session.Offer.Recipient;
+        if (recipient.PlayerId != actor.SeatId || recipient.IsBankrupt) return GameCommandStatus.WrongActor;
+
+        bool accepted = kind == GameCommandKind.AcceptTrade
+            ? session.Accept(recipient).IsAllowed
+            : session.Decline(recipient);
+        if (!accepted) return GameCommandStatus.RuleRejected;
+
+        DecisionId = Guid.Empty;
+        ResultReady?.Invoke();
+        turns.EndTrade();
+        return GameCommandStatus.Accepted;
+    }
+
+    private GameCommandStatus Edit()
+    {
+        if (!session.Edit()) return GameCommandStatus.RuleRejected;
+        DecisionId = Guid.NewGuid();
+        return GameCommandStatus.Accepted;
+    }
+
+    private GameCommandStatus Cancel()
+    {
+        Clear();
+        turns.EndTrade();
+        return GameCommandStatus.Accepted;
+    }
+
+    public void CancelForDebt()
+    {
+        if (session != null) Cancel();
+    }
+
+    private void Clear()
+    {
+        session = null;
+        Proposer = null;
+        DecisionId = Guid.Empty;
+    }
+}

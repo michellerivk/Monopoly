@@ -5,27 +5,26 @@ public sealed class PropertyFinanceController : IDisposable
     private readonly PropertyFinanceView view;
     private readonly PropertyFinancePresenter presenter;
     private readonly RequiredPaymentService payments;
-    private readonly MortgageService mortgages;
-    private readonly PropertyDevelopmentSaleService sales;
+    private readonly LocalCommandInput commands;
     private readonly BoardState board;
     private readonly LocalGameSession session;
     private readonly TurnController turns;
     private readonly PropertyDetailsController details;
     private readonly FinanceInputGate input;
     private PlayerState actor;
+    private LocalCommandBinding binding;
     private int propertyIndex;
     private bool visible;
 
-    public PropertyFinanceController(PropertyFinanceView view, PropertyFinancePresenter presenter,
-        RequiredPaymentService payments, MortgageService mortgages, PropertyDevelopmentSaleService sales,
+    internal PropertyFinanceController(PropertyFinanceView view, PropertyFinancePresenter presenter,
+        RequiredPaymentService payments, LocalCommandInput commands,
         BoardState board, LocalGameSession session, TurnController turns, PropertyDetailsController details,
         FinanceInputGate input)
     {
         this.view = view;
         this.presenter = presenter;
         this.payments = payments;
-        this.mortgages = mortgages;
-        this.sales = sales;
+        this.commands = commands;
         this.board = board;
         this.session = session;
         this.turns = turns;
@@ -49,7 +48,7 @@ public sealed class PropertyFinanceController : IDisposable
         if (payments.CurrentDebt != null || session.IsGameOver ||
             (turns.Phase != TurnPhase.WaitingForRoll && turns.Phase != TurnPhase.WaitingForEndTurn) ||
             board.GetOwner(property) != session.CurrentPlayer) return;
-        SetActor(session.CurrentPlayer);
+        SetActor(session.CurrentPlayer, turns.DisplayedTurnBinding);
         propertyIndex = 0;
         while (propertyIndex < actor.OwnedProperties.Count && actor.OwnedProperties[propertyIndex] != property) propertyIndex++;
         Show(true);
@@ -59,15 +58,17 @@ public sealed class PropertyFinanceController : IDisposable
     {
         if (payments.CurrentDebt != null && turns.Phase != TurnPhase.ResolvingDebt) return;
 
-        SetActor(payments.CurrentDebt?.Payment.Debtor);
+        PendingDebt debt = payments.CurrentDebt;
+        SetActor(debt?.Payment.Debtor, debt == null ? null : commands.Bind(debt.Payment.Debtor, debt.DecisionId));
         propertyIndex = 0;
         Show(payments.CurrentDebt != null);
     }
 
-    private void SetActor(PlayerState player)
+    private void SetActor(PlayerState player, LocalCommandBinding commandBinding = null)
     {
         if (actor != null) actor.OnMoneyChanged -= Refresh;
         actor = player;
+        binding = commandBinding;
         if (actor != null) actor.OnMoneyChanged += Refresh;
     }
 
@@ -80,15 +81,17 @@ public sealed class PropertyFinanceController : IDisposable
         {
             case FinanceAction.Previous: propertyIndex = (propertyIndex + actor.OwnedProperties.Count - 1) % actor.OwnedProperties.Count; break;
             case FinanceAction.Next: propertyIndex++; break;
-            case FinanceAction.Mortgage: mortgages.TryMortgage(actor, Selected); break;
-            case FinanceAction.Unmortgage: mortgages.TryUnmortgage(actor, Selected); break;
-            case FinanceAction.SellBuilding: sales.TrySellDevelopment(actor, Selected); break;
-            case FinanceAction.PayDebt: payments.TryPayDebt(); break;
-            case FinanceAction.DeclareBankruptcy: payments.TryDeclareBankruptcy(); break;
+            case FinanceAction.Mortgage: SubmitProperty(GameCommandKind.MortgageProperty); break;
+            case FinanceAction.Unmortgage: SubmitProperty(GameCommandKind.RedeemMortgage); break;
+            case FinanceAction.SellBuilding: SubmitProperty(GameCommandKind.SellDevelopment); break;
+            case FinanceAction.PayDebt: binding?.Submit(GameCommandKind.PayDebt); break;
+            case FinanceAction.DeclareBankruptcy: binding?.Submit(GameCommandKind.DeclareBankruptcy); break;
             case FinanceAction.Close: Show(false); SetActor(null); break;
         }
         Refresh();
     }
+
+    private void SubmitProperty(GameCommandKind kind) => binding?.Submit(kind, commands.Catalog.IndexOf(Selected));
 
     private void HandleMortgage(PropertyDefinitionSO property, bool mortgaged) => Refresh();
     private void HandleDevelopment(PropertyDefinitionSO property, int level) => Refresh();
@@ -97,7 +100,8 @@ public sealed class PropertyFinanceController : IDisposable
     {
         if (phase == TurnPhase.ResolvingDebt)
         {
-            HandleDebt();
+            // Let other phase subscribers release their modal input before finance acquires it.
+            turns.Presentation.Show(HandleDebt);
             return;
         }
 

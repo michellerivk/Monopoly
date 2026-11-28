@@ -14,7 +14,7 @@ public sealed class TradePresenter
         this.mortgages = mortgages;
     }
 
-    public TradeModel Present(TradeDraft draft, TradeOfferSession session, int partnerCount)
+    public TradeModel Present(TradeDraft draft, ITradeOfferReader session, int partnerCount)
     {
         bool editing = session.Stage == TradeStage.Draft;
         TradeCheck input = draft.CreateOffer(out TradeOffer draftOffer);

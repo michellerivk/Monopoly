@@ -64,12 +64,14 @@ public sealed class PropertyAuctionSession
     public bool TryWithdraw(PlayerState player)
     {
         RefreshEligibility();
-        if (IsComplete || player == null || player != CurrentBidder) return false;
+        if (!CanWithdraw(player)) return false;
 
         withdrawn.Add(player);
         AdvanceFrom((bidderIndex + 1) % participants.Count);
         return true;
     }
+
+    public bool CanWithdraw(PlayerState player) => !IsComplete && player == CurrentBidder && CanOutbid(player);
 
     public void RefreshEligibility()
     {

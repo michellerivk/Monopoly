@@ -3,6 +3,7 @@ using System;
 public sealed class PendingDebt
 {
     private Action<PaymentResult> completed;
+    public Guid DecisionId { get; } = Guid.NewGuid();
     public PaymentRequest Payment { get; }
 
     public PendingDebt(PaymentRequest payment, Action<PaymentResult> completed)

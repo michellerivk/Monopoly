@@ -1,6 +1,6 @@
 using System;
 
-public sealed class TradeOfferSession
+public sealed class TradeOfferSession : ITradeOfferReader
 {
     private readonly ITradeService trades;
     private bool deciding;

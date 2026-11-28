@@ -19,12 +19,11 @@ public sealed class TradeBootstrap : MonoBehaviour
             hudCanvas == null || gameplayCanvases == null || boardInteraction == null)
             throw new InvalidOperationException($"{name}'s trade references are incomplete.");
         BoardState board = resolver.BoardState;
-        ITradePropertyRules properties = new TradePropertyRules(
-            PropertyOwnershipTransferServiceFactory.Create(boardView.Definition, board));
-        ITradeService trades = new TradeService(new TradeOfferValidator(properties), new TradeSettlementService(board));
+        LocalTradeCommandHandler trade = game.TradeCommands;
+        ITradePropertyRules properties = trade.PropertyRules;
         ITradeView view = new TradeViewFactory().Create(canvasParent, hudCanvas);
-        controller = new TradeController(view, new TradePresenter(trades, properties, board.Mortgages),
-            trades, properties, game, turns, resolver, new FinanceInputGate(gameplayCanvases, boardInteraction),
+        controller = new TradeController(view, new TradePresenter(trade.Service, properties, board.Mortgages),
+            trade, properties, game, turns, resolver, new FinanceInputGate(gameplayCanvases, boardInteraction),
             () => boardInteraction.isActiveAndEnabled);
     }
     // Finance panels can change input availability without changing the turn phase.

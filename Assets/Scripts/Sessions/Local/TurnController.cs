@@ -21,8 +21,12 @@ public class TurnController : MonoBehaviour
     private JailChoiceService jailChoices;
     private LocalTurnPresentation presentation;
     private TurnPhase presentedPhaseBeforeDebt;
+    private LocalCommandInput commandInput;
+    private LocalTurnCommandHandler commandHandler;
 
     internal LocalTurnPresentation Presentation => presentation;
+    internal Guid CommandWindow { get; private set; }
+    internal LocalCommandBinding DisplayedTurnBinding { get; private set; }
     public TurnPhase Phase { get; private set; }
     public LogicalTurnPhase LogicalPhase => turn?.Phase ?? LogicalTurnPhase.Idle;
     public PlayerState ActivePlayer => activePawn != null ? activePawn.PlayerState : null;
@@ -82,14 +86,16 @@ public class TurnController : MonoBehaviour
         turn.BeginTurn(player.IsBankrupt, player.IsInJail);
     }
 
-    public bool TryBeginTrade()
+    internal void InitializeCommands(LocalCommandInput input, LocalTurnCommandHandler handler)
     {
-        if (Phase is not (TurnPhase.WaitingForRoll or TurnPhase.WaitingForEndTurn) || ActivePlayer == null)
-            return false;
-        return turn.TryBeginTrade(ActivePlayer.IsBankrupt, boardSpaceResolver.Payments.CurrentDebt != null);
+        commandInput = input;
+        commandHandler = handler;
     }
 
-    public void EndTrade() => turn.EndTrade();
+    internal bool ApplyBeginTrade() =>
+        turn.TryBeginTrade(ActivePlayer.IsBankrupt, boardSpaceResolver.Payments.CurrentDebt != null);
+
+    internal void EndTrade() => turn.EndTrade();
     public void SuspendForDebt() => turn.SuspendForDebt();
 
     public void ResumeAfterDebt()
@@ -105,37 +111,54 @@ public class TurnController : MonoBehaviour
         }
     }
 
-    public bool TryPayJailFine()
+    public bool TryPayJailFine() => CanPayJailFine && Submit(GameCommandKind.PayJailFine);
+
+    internal bool ApplyJailFine()
     {
         PlayerState player = ActivePlayer;
-        if (!CanPayJailFine || !jailChoices.TryPay(player)) return false;
+        if (!jailChoices.TryPay(player)) return false;
 
         turn.CompleteJailChoice();
         JailFineResolved?.Invoke(player, JailFine, true);
         return true;
     }
 
-    public bool TryUseGetOutOfJailCard()
+    public bool TryUseGetOutOfJailCard() => CanUseJailCard && Submit(GameCommandKind.UseJailCard);
+
+    internal bool ApplyJailCard()
     {
         PlayerState player = ActivePlayer;
-        if (!CanUseJailCard || !jailChoices.TryUseCard(player)) return false;
+        if (!jailChoices.TryUseCard(player)) return false;
 
         turn.CompleteJailChoice();
         JailCardUsed?.Invoke(player);
         return true;
     }
 
-    public bool TryRollForDoubles() => CanRollForDoubles && StartDiceRoll(diceRollSource.RollDice());
-    public bool TryRollForDoubles(DiceRoll roll) => CanRollForDoubles && StartDiceRoll(roll);
+    public bool TryRollForDoubles() => CanRollForDoubles && Submit(GameCommandKind.JailRoll);
+    public bool TryRollForDoubles(DiceRoll roll) =>
+        CanRollForDoubles && SubmitForcedRoll(GameCommandKind.JailRoll, roll);
 
     public void RollDice()
     {
-        if (CanRollDice()) StartDiceRoll(diceRollSource.RollDice());
+        if (CanRollDice()) Submit(GameCommandKind.RollDice);
     }
 
     public void RollDice(DiceRoll roll)
     {
-        if (CanRollDice()) StartDiceRoll(roll);
+        if (CanRollDice()) SubmitForcedRoll(GameCommandKind.RollDice, roll);
+    }
+
+    private bool Submit(GameCommandKind kind) => DisplayedTurnBinding?.Submit(kind).IsAccepted == true;
+
+    private bool SubmitForcedRoll(GameCommandKind kind, DiceRoll roll) =>
+        DisplayedTurnBinding != null && commandHandler.SubmitForcedRoll(DisplayedTurnBinding, kind, roll);
+
+    internal bool ApplyRoll(bool fromJail, DiceRoll? forcedRoll)
+    {
+        PlayerState player = ActivePlayer;
+        return player != null && player.IsInJail == fromJail && turn.CanRoll(player.IsInJail, player.IsBankrupt)
+            && StartDiceRoll(forcedRoll ?? diceRollSource.RollDice());
     }
 
     private bool CanRollDice()
@@ -251,7 +274,14 @@ public class TurnController : MonoBehaviour
             Debug.LogWarning("The turn cannot end before board-space resolution is complete.");
             return;
         }
+        Submit(GameCommandKind.EndTurn);
+    }
+
+    internal bool ApplyEndTurn()
+    {
+        if (LogicalPhase != LogicalTurnPhase.WaitingForEndTurn) return false;
         CompleteTurn();
+        return true;
     }
 
     internal void EndBankruptTurn()
@@ -284,6 +314,8 @@ public class TurnController : MonoBehaviour
 
     private void HandleLogicalPhaseChanged(LogicalTurnPhase phase)
     {
+        CommandWindow = phase is LogicalTurnPhase.WaitingForRoll or LogicalTurnPhase.WaitingForJailChoice
+            or LogicalTurnPhase.WaitingForEndTurn ? Guid.NewGuid() : Guid.Empty;
         switch (phase)
         {
             case LogicalTurnPhase.Idle: PresentPhase(TurnPhase.Idle); break;
@@ -298,14 +330,20 @@ public class TurnController : MonoBehaviour
         LogicalPhaseChanged?.Invoke(phase);
     }
 
-    private void PresentPhase(TurnPhase phase) => Presentation.Show(() => SetPresentedPhase(phase));
-
-    private void SetPresentedPhase(TurnPhase phase)
+    private void PresentPhase(TurnPhase phase)
     {
-        if (Phase == phase) return;
+        LocalCommandBinding binding = phase is TurnPhase.WaitingForRoll or TurnPhase.WaitingForJailChoice
+            or TurnPhase.WaitingForEndTurn ? commandInput.Bind(ActivePlayer, CommandWindow) : null;
+        Presentation.Show(() => SetPresentedPhase(phase, binding));
+    }
+
+    private void SetPresentedPhase(TurnPhase phase, LocalCommandBinding binding = null)
+    {
         if (Presentation.IsMatchOver && phase is not (TurnPhase.RollingDice or TurnPhase.MovingPawn or TurnPhase.GameOver))
             return;
 
+        DisplayedTurnBinding = binding;
+        if (Phase == phase) return;
         if (phase == TurnPhase.ResolvingDebt) presentedPhaseBeforeDebt = Phase;
         Phase = phase;
         if (phase is TurnPhase.WaitingForRoll or TurnPhase.WaitingForJailChoice)

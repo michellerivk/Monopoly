@@ -42,6 +42,9 @@ public class BoardSpaceResolver : MonoBehaviour
 
     public BoardState BoardState => boardState;
     internal LocalTurnPresentation Presentation { get; } = new();
+    internal LocalCommandInput CommandInput { get; private set; }
+    internal LocalLandingCommandHandler LandingCommands { get; private set; }
+    internal LocalAuctionCommandHandler AuctionCommands { get; private set; }
     public RequiredPaymentService Payments => payments ??=
         new RequiredPaymentService(new BankruptcySettlementService(boardState));
     public void InitializePayments(RequiredPaymentService service)
@@ -52,6 +55,14 @@ public class BoardSpaceResolver : MonoBehaviour
     }
     private PropertySpaceResolver PropertyResolver =>
         propertyResolver ??= new PropertySpaceResolver(boardState, payments: Payments);
+
+    internal void InitializeCommands(LocalCommandInput input, LocalLandingCommandHandler landing,
+        LocalAuctionCommandHandler auction)
+    {
+        CommandInput = input;
+        LandingCommands = landing;
+        AuctionCommands = auction;
+    }
 
     internal void InitializeMovement(BoardDefinitionSO definition)
     {

@@ -16,6 +16,9 @@ public sealed class GameEconomyBootstrap : MonoBehaviour
     private DebtTurnCoordinator debtTurns;
     private PropertyFinanceController finance;
     private BoardMortgagePresenter boardMortgages;
+    private MortgageService mortgages;
+    private PropertyDevelopmentSaleService sales;
+    private LocalAuctionCommandHandler auctionCommands;
 
     private void Awake()
     {
@@ -23,17 +26,41 @@ public sealed class GameEconomyBootstrap : MonoBehaviour
             details == null || canvasParent == null || boardInteraction == null || gameplayCanvases == null)
             throw new InvalidOperationException($"{name}'s economy references are incomplete.");
         resolver.InitializePayments(new RequiredPaymentService(new BankruptcySettlementService(resolver.BoardState, cards)));
-        debtTurns = new DebtTurnCoordinator(resolver.Payments, turns, session);
+        InitializeCommands();
+    }
+
+    private void InitializeCommands()
+    {
+        BoardState board = resolver.BoardState;
+        BoardDefinitionSO definition = boardView.Definition;
+        LocalCommandCatalog catalog = new(definition, session.PawnControllers);
+        mortgages = new MortgageService(board, new PropertyGroupCatalog(definition));
+        sales = PropertyDevelopmentSaleServiceFactory.Create(definition, board);
+        PropertyDevelopmentService development = PropertyDevelopmentServiceFactory.Create(definition, board);
+
+        ITradePropertyRules tradeRules = new TradePropertyRules(
+            PropertyOwnershipTransferServiceFactory.Create(definition, board));
+        ITradeService tradeService = new TradeService(new TradeOfferValidator(tradeRules), new TradeSettlementService(board));
+        LocalTradeCommandHandler trade = new(turns, catalog, tradeRules, tradeService);
+        LocalTurnCommandHandler turn = new(turns);
+        LocalLandingCommandHandler landing = new(turns, catalog);
+        LocalEconomyCommandHandler economy = new(turns, resolver.Payments, catalog, mortgages, development, sales);
+        auctionCommands = new LocalAuctionCommandHandler(session, turns, board);
+
+        GameCommandDispatcher dispatcher = new(catalog.ContainsSeat, turn, landing, auctionCommands, trade, economy);
+        LocalCommandInput input = new(dispatcher, resolver.Presentation, catalog);
+        session.InitializeCommands(input, trade);
+        turns.InitializeCommands(input, turn);
+        resolver.InitializeCommands(input, landing, auctionCommands);
+        debtTurns = new DebtTurnCoordinator(resolver.Payments, turns, session, trade.CancelForDebt);
     }
 
     private void Start()
     {
         BoardState board = resolver.BoardState;
-        MortgageService mortgages = new(board, new PropertyGroupCatalog(boardView.Definition));
-        PropertyDevelopmentSaleService sales = PropertyDevelopmentSaleServiceFactory.Create(boardView.Definition, board);
         PropertyFinanceView view = new PropertyFinanceViewFactory().Create(canvasParent);
         finance = new PropertyFinanceController(view, new PropertyFinancePresenter(board, mortgages, sales, resolver.Payments),
-            resolver.Payments, mortgages, sales, board, session, turns, details,
+            resolver.Payments, session.CommandInput, board, session, turns, details,
             new FinanceInputGate(gameplayCanvases, boardInteraction));
         boardMortgages = new BoardMortgagePresenter(boardView, board.Mortgages);
     }
@@ -43,5 +70,6 @@ public sealed class GameEconomyBootstrap : MonoBehaviour
         finance?.Dispose();
         boardMortgages?.Dispose();
         debtTurns?.Dispose();
+        auctionCommands?.Dispose();
     }
 }

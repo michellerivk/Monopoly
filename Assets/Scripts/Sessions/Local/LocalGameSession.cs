@@ -19,9 +19,17 @@ public class LocalGameSession : MonoBehaviour
     public int PlayerCount => pawnControllers.Length;
     public IReadOnlyList<PawnController> PawnControllers => pawnControllers;
     public PlayerSetupData SetupData { get; private set; }
+    internal LocalCommandInput CommandInput { get; private set; }
+    internal LocalTradeCommandHandler TradeCommands { get; private set; }
 
     public event Action<PlayerState> GameEnded;
     public event Action<PlayerState> TurnStarted;
+
+    internal void InitializeCommands(LocalCommandInput input, LocalTradeCommandHandler trade)
+    {
+        CommandInput = input;
+        TradeCommands = trade;
+    }
 
     public PawnController GetPawnForPlayer(PlayerState player)
     {

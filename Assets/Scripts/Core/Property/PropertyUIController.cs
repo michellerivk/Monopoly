@@ -11,7 +11,9 @@ public sealed class PropertyUIController : MonoBehaviour
     [SerializeField] private Button buyButton;
     [SerializeField] private Button declineButton;
 
-    private Action<bool> pendingDecision;
+    private LocalCommandBinding pendingDecision;
+    private PlayerState pendingBuyer;
+    private PropertyDefinitionSO pendingProperty;
     private bool decisionVisible;
 
     private void Awake()
@@ -44,14 +46,20 @@ public sealed class PropertyUIController : MonoBehaviour
                 $"{name} received another purchase offer before resolving the current one.");
         }
 
-        pendingDecision = onDecision;
-        boardSpaceResolver.Presentation.Show(() => ShowPurchase(player, property, onDecision));
+        Guid id = boardSpaceResolver.LandingCommands.RegisterPurchase(player, property, onDecision);
+        LocalCommandBinding binding = boardSpaceResolver.CommandInput.Bind(player, id);
+        pendingBuyer = player;
+        pendingProperty = property;
+        pendingDecision = binding;
+        boardSpaceResolver.Presentation.Show(() => ShowPurchase(binding));
     }
 
-    private void ShowPurchase(PlayerState player, PropertyDefinitionSO property, Action<bool> decision)
+    private void ShowPurchase(LocalCommandBinding decision)
     {
         if (!isActiveAndEnabled || pendingDecision != decision || boardSpaceResolver.Presentation.IsMatchOver) return;
 
+        PlayerState player = pendingBuyer;
+        PropertyDefinitionSO property = pendingProperty;
         decisionVisible = true;
         propertyUITextChanger.SetHeadlineColor(property.PropertyColor);
 
@@ -74,20 +82,29 @@ public sealed class PropertyUIController : MonoBehaviour
 
     private void SubmitDecision(bool shouldPurchase)
     {
-        if (pendingDecision == null)
-        {
-            return;
-        }
+        LocalCommandBinding decision = pendingDecision;
+        if (decision == null) return;
 
         DisableDecisionControls();
-
-        Action<bool> callback = pendingDecision;
-        pendingDecision = null;
         decisionVisible = false;
 
+        PlayerState buyer = pendingBuyer;
+        PropertyDefinitionSO property = pendingProperty;
+        pendingDecision = null;
+        pendingBuyer = null;
+        pendingProperty = null;
         purchasePanel.SetActive(false);
-        if (!boardSpaceResolver.Presentation.IsMatchOver)
-            boardSpaceResolver.Presentation.Run(() => callback.Invoke(shouldPurchase));
+        if (boardSpaceResolver.Presentation.IsMatchOver) return;
+
+        GameCommandKind kind = shouldPurchase ? GameCommandKind.BuyProperty : GameCommandKind.DeclinePurchase;
+        GameCommandResult result = decision.Submit(kind, boardSpaceResolver.CommandInput.Catalog.IndexOf(property));
+        if (!result.IsAccepted && isActiveAndEnabled && boardSpaceResolver.LandingCommands.IsPendingPurchase(decision.DecisionId))
+        {
+            pendingDecision = decision;
+            pendingBuyer = buyer;
+            pendingProperty = property;
+            ShowPurchase(decision);
+        }
     }
 
     private void EnableDecisionControls(bool canBuy)

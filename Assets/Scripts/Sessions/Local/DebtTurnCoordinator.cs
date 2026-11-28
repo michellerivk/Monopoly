@@ -5,13 +5,16 @@ public sealed class DebtTurnCoordinator : IDisposable
     private readonly RequiredPaymentService payments;
     private readonly TurnController turns;
     private readonly LocalGameSession session;
+    private readonly Action cancelTradeForDebt;
     private bool bankruptcyPending;
 
-    public DebtTurnCoordinator(RequiredPaymentService payments, TurnController turns, LocalGameSession session)
+    public DebtTurnCoordinator(RequiredPaymentService payments, TurnController turns, LocalGameSession session,
+        Action cancelTradeForDebt)
     {
         this.payments = payments;
         this.turns = turns;
         this.session = session;
+        this.cancelTradeForDebt = cancelTradeForDebt;
         payments.DebtChanged += HandleDebtChanged;
         payments.BankruptcySettled += HandleBankruptcy;
         turns.LogicalPhaseChanged += HandlePhaseChanged;
@@ -19,7 +22,11 @@ public sealed class DebtTurnCoordinator : IDisposable
 
     private void HandleDebtChanged()
     {
-        if (payments.CurrentDebt != null) turns.SuspendForDebt();
+        if (payments.CurrentDebt != null) turns.Presentation.Run(() =>
+        {
+            turns.SuspendForDebt();
+            cancelTradeForDebt();
+        });
         else turns.ResumeAfterDebt();
     }
 

@@ -62,8 +62,18 @@ namespace Monopoly.Tests
             turns.RollDice(new DiceRoll(1, 3));
             Assert.That(turns.Phase, Is.EqualTo(TurnPhase.WaitingForJailChoice));
             Assert.That(player.IsInJail, Is.True);
-            FindButton("Roll For Doubles Button").onClick.Invoke();
+            // The button uses live dice. Seed a failed attempt (1, 3) and restore the shared RNG.
+            UnityEngine.Random.State randomState = UnityEngine.Random.state;
+            try
+            {
+                UnityEngine.Random.InitState(12345);
+                FindButton("Roll For Doubles Button").onClick.Invoke();
+            }
+            finally { UnityEngine.Random.state = randomState; }
+
             Assert.That(turns.Phase, Is.EqualTo(TurnPhase.RollingDice));
+            Assert.That(turns.LogicalPhase, Is.EqualTo(LogicalTurnPhase.WaitingForEndTurn));
+            Assert.That(player.JailTurnCount, Is.EqualTo(1));
             Assert.That(view.gameObject.activeSelf, Is.False);
             Assert.That(turns.TryPayJailFine(), Is.False);
             Assert.That(turns.TryUseGetOutOfJailCard(), Is.False);

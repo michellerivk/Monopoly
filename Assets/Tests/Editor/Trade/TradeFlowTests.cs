@@ -75,6 +75,7 @@ namespace Monopoly.Tests
             Assert.That(resolver.BoardState.GetOwner(rail), Is.SameAs(partner));
             Assert.That(resolver.BoardState.GetOwner(utility), Is.SameAs(player));
             Assert.That(resolver.BoardState.Mortgages.IsMortgaged(rail), Is.True);
+            Assert.That(turns.LogicalPhase, Is.EqualTo(LogicalTurnPhase.WaitingForRoll));
             Assert.That(turns.Phase, Is.EqualTo(TurnPhase.Trading));
             TradeFlowTestDriver.Choose(TradeAction.Close);
             Assert.That(turns.Phase, Is.EqualTo(TurnPhase.WaitingForRoll));
