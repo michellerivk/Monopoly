@@ -250,7 +250,7 @@ sequenceDiagram
 | 4. Explicit match state | **Verified** | The local match captures and restores its ordered state, accepted command history and typed pending operations in memory. See the schema and verification below. |
 | 5. Transactions and checkpoints | **Implemented** | Hotseat commits state and receipts together. Save and Continue use `ISaveSystem` with local JSON and recovery of the previous valid checkpoint. Runtime verification is pending. |
 | 6. Local integration and cleanup | **Implemented** | Hotseat composition injects scoped commands and feature readers into UI. Local JSON storage runs in an engine-free assembly. Runtime verification is pending. |
-| 7. Fusion Host Mode design | **Planned** | Design the runner lifecycle, input authentication, roster and scene synchronization, read-model replication, reconnect, timeouts, checkpoint transfer and migration recovery. Networking implementation requires separate explicit approval. |
+| 7. Fusion Host Mode design | **Planned — awaiting approval** | Specify host authority, authenticated seats, runner and scene lifecycle, state sync, timeout policies and recoverable checkpoint transfer. Networking implementation requires separate explicit approval. |
 
 ### Stage 1 implementation
 
@@ -678,6 +678,43 @@ Relevant existing fixtures include `LocalCommandFlowTests`, `PropertyAuctionFlow
 
 **Verified — compilation and Unity assembly boundaries.** Standalone Roslyn compilation passed for Domain, Application, Infrastructure, the Unity runtime and its Editor fixtures. Read-only Unity inspection confirmed that `Monopoly.Infrastructure` references netstandard, System.Text.Json, Application and Domain. The inspected Unity scene adapter types still compile in `Assembly-CSharp`. The Continue prefab binding and checkpoint configuration resolved in the open Editor. The new assembly fixture compiled.
 
+### Stage 7 proposal — Fusion 2 Host Mode design
+
+**Planned — awaiting approval.** Produce an implementation-ready networking design for 2–8 online seats and keep Local Hotseat as its own composition. Update this section and the summary in §9. This stage covers the design and the prerequisites for a later, separately approved integration.
+
+#### Existing behavior and gaps
+
+- `NetworkGameSession.cs` is an empty Unity component. The Play Online menu handler remains a placeholder. The project packages and runtime scripts contain no Fusion SDK integration. The project currently uses Unity `6000.6.0f1`. The design will record an SDK compatibility gate before any package selection or scene wiring.
+- Hotseat already has a shared Application dispatcher, actor-scoped revisioned commands, committed receipts, state validation and typed continuations. These contracts are the starting point for authority on the Host. The Gameplay scene currently starts a local roster and local authority in `LocalGameSession` and `GameEconomyBootstrap`. A future online entry point needs a mode choice before Gameplay initialization and a presentation-only startup path for clients.
+- `GameStateView` exposes the public board, players, logical phase, revision and eligible decision ID. A client also needs feature-specific presentation data for auctions, trade reviews, bills and card prompts. Full `MatchSnapshot` data includes private authority state such as future deck order and retained receipts. The design will specify the client payload by viewer and feature.
+- The authored player setup currently exposes four pawn choices and a maximum of four local players. The online design targets up to eight seats, including the Host. It will specify the additional pawn and screen capacity work while preserving the local roster behavior.
+- `ISaveSystem` is synchronous and serves the local JSON slot. The Continue prefab, content asset and meta are tracked together after commit `0c62473`. Online recovery requires a separately scoped async storage contract, authorization and a successor-readable copy.
+
+#### Design deliverables
+
+| Area | Design to specify |
+| --- | --- |
+| Composition and runner lifecycle | Define states for menu, authenticated lobby, scene load, initial synchronization, live play, reconnect, migration and shutdown. Assign one runner owner per active online session, callback lifetime and cleanup. Specify how the Host and clients enter Gameplay in the correct mode before scene initialization. Map readiness acknowledgements to roster/content compatibility. Keep Hotseat startup independent of Photon. [Photon NetworkRunner](https://doc.photonengine.com/fusion/v2/manual/network-runner) · [Photon matchmaking](https://doc.photonengine.com/fusion/v2/manual/connection-and-matchmaking/matchmaking) |
+| Identity and reservation | Select an authentication approach and document the trust boundary from verified account to match seat to current Fusion connection. Define join and duplicate-connection behavior, revocation of superseded bindings, reserved-seat lifetime and reassignment policy. Specify which metadata is durable and private. Fusion's `PlayerRef` and connection tokens provide transport context and reconnect hooks. [Photon authentication](https://doc.photonengine.com/fusion/v2/manual/connection-and-matchmaking/authentication/overview-auth) · [Photon PlayerRef](https://doc.photonengine.com/fusion/v2/manual/playerref) · [Photon reconnect sample](https://doc.photonengine.com/fusion/v2/technical-samples/fusion-disconnect-reconnect) |
+| Command protocol | Specify the wire envelope, bounded payloads, match and authority epoch, command ID, expected revision and current decision ID. Derive the actor from the admitted connection and route Host-local and remote actions through the same dispatcher. Define duplicate receipts, stale commands, acknowledgement, resync and retry after a new host takes over. Confirm the transport limits of the selected SDK for small commands and larger payloads. [Photon RPCs](https://doc.photonengine.com/fusion/v2/manual/data-transfer/rpcs) · [Photon data streaming](https://doc.photonengine.com/fusion/v2/manual/data-transfer/data-streaming) |
+| Scene and state synchronization | Specify the initial viewer projection, incremental revisions or a full refresh, and cosmetic playback cues. Define public fields, per-seat fields and authority-only fields. Cover lobby roster updates, scene readiness, projection delivery, late arrival, revision gaps and UI reconciliation. Evaluate the existing Gameplay UI against a full eight-seat roster. |
+| Reconnect and decision timeouts | Define reconnect grace, the authority clock, decision-scoped deadlines and the race between a reconnect and an automatic action. Specify a rule-preserving action or pause outcome for every disconnected decision actor. Include normal turn, jail, card acknowledgement, purchase, auction, trade and off-turn debt. Decide which timers pause during migration and what metadata survives a restore. |
+| Migration and checkpoint transfer | Specify the Fusion migration callback/token and runner recreation separately from restoring the Monopoly checkpoint. Compare a protected Fusion-carried payload with an authenticated separate store. Require a verifiable way to grant the new host access and fence the old host. Define immutable checkpoint publication, compatible revision selection, the new authority epoch, receipt restoration and client resync. Record the accepted rollback window and the terminal failure state when no valid checkpoint exists. [Photon reconnect and migration sample](https://doc.photonengine.com/fusion/v2/technical-samples/fusion-disconnect-reconnect) · [Photon HostMigrationToken](https://doc-api.photonengine.com/en/fusion/current/class_fusion_1_1_host_migration_token.html) |
+| Storage seams and delivery plan | Describe a separate `IAsyncSaveSystem` or recovery-specific async adapter where network I/O is needed. Preserve the synchronous local `ISaveSystem` contract. Define the acceptance matrix for two to eight peers, same-seat reconnect, spoofed actor rejection, stale authority, checkpoint corruption and host loss in each pending decision, plus the failure behavior and localization-facing UI statuses. Order later implementation milestones by dependencies and approval gates. |
+
+#### Decisions to close during the design
+
+1. **Authentication and storage provider.** Review the required credentials, service ownership and trust guarantees. The async adapter boundary allows candidates to be evaluated before selecting a concrete provider.
+2. **Who may recover a checkpoint.** An ordinary client receives its viewer projection. A recovery store needs a trusted way to grant read and write access for the appropriate authority epoch. The design must distinguish Photon transport migration from protected access to private Monopoly data.
+3. **Timeout policy.** Compare withdrawing from an auction, declining a purchase or trade and ending an eligible turn with pause cases for debt or jail. Select explicit actions that reuse admitted commands. A timeout must prove that the same actor is disconnected and the same decision is still active.
+4. **SDK and readiness.** Record the Fusion minor version assumptions, Unity compatibility checks and tests that can only be verified after approved integration. A vendor example is API evidence. Actual successor access, multi-peer startup and checkpoint recovery need project-level verification later.
+
+#### Exact scope and acceptance
+
+The design deliverable updates `ARCHITECTURE.md` only. It will contain the compile-time dependency diagram, runtime sequence diagrams, authority and viewer message contracts, failure-state behavior, decision timeout table, migration protocol, remaining architectural gaps and an ordered integration checklist.
+
+Stage 7 completion requires a documented decision or an explicit prerequisite for each item above and a clear split between planned and proven behavior. Preserve the current code, scenes, prefabs, packages and Project Settings during this design stage. Runtime test execution remains with the user.
+
 ### Risks and remaining decisions
 
 - **High — timing and teardown.** Pending decisions still use scene UI listeners. Stage 2 verifies cue ordering and interruption recovery in the current scene. Later migrations should preserve that coverage as UI decisions move to commands.
@@ -686,4 +723,4 @@ Relevant existing fixtures include `LocalCommandFlowTests`, `PropertyAuctionFlow
 - **High — migration and identity.** Select and validate the authentication provider, reservation rules, timeout table, protected checkpoint carrier and Unity/Fusion version compatibility in Stage 7. Prove successor access before promising host-loss recovery.
 - **Medium — Unity wiring and coverage.** Serialized references, execution order, test fixture reflection and Fast Enter Play Mode constrain code moves. Preserve script metas, compare YAML and use scene flows. Session startup, dedicated command invariants, save/restore and eight-seat presentation need staged coverage.
 
-**Approval gate.** Stage 6 is implemented. Stage 7 design requires review of its scope and separate explicit approval.
+**Approval gate.** Stage 7 requires explicit approval of the design scope above. Networking implementation remains a separate approval.
