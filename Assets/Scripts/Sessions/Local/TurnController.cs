@@ -10,417 +10,307 @@ public class TurnController : MonoBehaviour
     [SerializeField] private DiceController diceController;
     [SerializeField] private DicePairView dicePairView;
     [SerializeField] private BoardView boardView;
-    [SerializeField] private BoardSpaceResolver boardSpaceResolver;
     [Tooltip("Component that implements IJailCardUser and returns used cards to their source deck.")]
     [SerializeField] private MonoBehaviour jailCardUserBehaviour;
+    [SerializeField] private BoardSpaceResolver boardSpaceResolver;
 
+    private TurnStateMachine turn;
     private PawnController activePawn;
-    private DiceRoll currentRoll;
-    private IDiceRollSource diceRollSource;
-    private IDoublesRule doublesRule;
-    private DoublesRollOutcome doublesOutcome;
     private BoardSpaceSO pendingResolvedSpace;
+    private IDiceRollSource diceRollSource;
     private JailChoiceService jailChoices;
-    private TurnPhase phaseBeforeDebt;
-    private TurnPhase phaseBeforeTrade;
+    private LocalTurnPresentation presentation;
+    private TurnPhase presentedPhaseBeforeDebt;
 
-    public bool TryBeginTrade()
-    {
-        if (Phase != TurnPhase.WaitingForRoll && Phase != TurnPhase.WaitingForEndTurn) return false;
-        if (ActivePlayer == null || ActivePlayer.IsBankrupt || boardSpaceResolver.Payments.CurrentDebt != null) return false;
-        phaseBeforeTrade = Phase;
-        SetPhase(TurnPhase.Trading);
-        return true;
-    }
-
-    public void EndTrade()
-    {
-        if (Phase == TurnPhase.Trading) SetPhase(phaseBeforeTrade);
-        else if (Phase == TurnPhase.ResolvingDebt && phaseBeforeDebt == TurnPhase.Trading)
-            phaseBeforeDebt = phaseBeforeTrade;
-    }
-
-    public void SuspendForDebt()
-    {
-        if (Phase == TurnPhase.ResolvingDebt || Phase == TurnPhase.GameOver) return;
-        phaseBeforeDebt = Phase;
-        SetPhase(TurnPhase.ResolvingDebt);
-    }
-
-    public void ResumeAfterDebt()
-    {
-        if (Phase == TurnPhase.ResolvingDebt) SetPhase(phaseBeforeDebt);
-    }
-
+    internal LocalTurnPresentation Presentation => presentation;
     public TurnPhase Phase { get; private set; }
+    public LogicalTurnPhase LogicalPhase => turn?.Phase ?? LogicalTurnPhase.Idle;
     public PlayerState ActivePlayer => activePawn != null ? activePawn.PlayerState : null;
-    public bool CanPayJailFine => Phase == TurnPhase.WaitingForJailChoice && jailChoices.CanPay(ActivePlayer);
-    public bool CanUseJailCard => Phase == TurnPhase.WaitingForJailChoice && jailChoices.CanUseCard(ActivePlayer);
-    public bool CanRollForDoubles => Phase == TurnPhase.WaitingForJailChoice && jailChoices.CanChoose(ActivePlayer);
+    public bool CanPayJailFine => IsJailChoiceReady && jailChoices.CanPay(ActivePlayer);
+    public bool CanUseJailCard => IsJailChoiceReady && jailChoices.CanUseCard(ActivePlayer);
+    public bool CanRollForDoubles => IsJailChoiceReady && jailChoices.CanChoose(ActivePlayer);
+
     public event Action<PawnController, DiceRoll, BoardSpaceSO> TurnCompleted;
     public event Action<TurnPhase> OnPhaseChanged;
+    public event Action<LogicalTurnPhase> LogicalPhaseChanged;
     public event Action<PlayerState> LeftJailByDoubles;
     public event Action<PlayerState, int> JailRollFailed;
     public event Action<PlayerState, int, bool> JailFineResolved;
     public event Action<PlayerState> JailCardUsed;
 
+    private bool IsJailChoiceReady =>
+        Phase == TurnPhase.WaitingForJailChoice && LogicalPhase == LogicalTurnPhase.WaitingForJailChoice;
+
     private void Awake()
     {
-        if (boardSpaceResolver == null)
-        {
-            boardSpaceResolver = GetComponent<BoardSpaceResolver>();
-        }
+        if (boardSpaceResolver == null) boardSpaceResolver = GetComponent<BoardSpaceResolver>();
+        if (diceController == null || dicePairView == null || boardView == null || boardSpaceResolver == null)
+            throw new InvalidOperationException($"{name}'s turn references are incomplete.");
 
-        if (dicePairView == null)
-        {
-            throw new InvalidOperationException($"{name} has no DicePairView assigned.");
-        }
-
-        if (diceController == null)
-        {
-            throw new InvalidOperationException($"{name} has no DiceController assigned.");
-        }
-
-        if (boardView == null)
-        {
-            throw new InvalidOperationException($"{name} has no BoardView assigned.");
-        }
-
-        if (boardSpaceResolver == null)
-        {
-            throw new InvalidOperationException($"{name} has no BoardSpaceResolver assigned.");
-        }
-
-        diceRollSource = diceController;
-        doublesRule = new MonopolyDoublesRule();
         IJailCardUser jailCards = jailCardUserBehaviour as IJailCardUser ??
             throw new InvalidOperationException($"{name} has no IJailCardUser assigned.");
-        jailChoices = new JailChoiceService(jailCards);
-    }
 
-    private void OnEnable()
-    {
-        dicePairView.RollAnimationFinished += HandleRollFinished;
+        diceRollSource = diceController;
+        jailChoices = new JailChoiceService(jailCards);
+        presentation = boardSpaceResolver.Presentation;
+        turn = new TurnStateMachine(new MonopolyDoublesRule(), MaximumJailTurns);
+        turn.PhaseChanged += HandleLogicalPhaseChanged;
+        boardSpaceResolver.InitializeMovement(boardView.Definition);
         boardSpaceResolver.HandleBoardSpaceResolved += HandleBoardSpaceResolved;
     }
-    private void OnDisable()
+
+    private void Update() => Presentation.Tick();
+
+    private void OnDestroy()
     {
-        if (dicePairView != null)
-        {
-            dicePairView.RollAnimationFinished -= HandleRollFinished;
-        }
-
-        if (activePawn)
-        {
-            activePawn.MovementEnded -= HandleMovementFinished;
-        }
-
+        if (turn != null) turn.PhaseChanged -= HandleLogicalPhaseChanged;
         if (boardSpaceResolver != null)
-        {
             boardSpaceResolver.HandleBoardSpaceResolved -= HandleBoardSpaceResolved;
-        }
+        presentation?.Clear();
     }
 
     public void BeginTurn(PawnController pawn)
     {
-        if (Phase != TurnPhase.Idle)
-        {
-            throw new InvalidOperationException(
-                "A new turn cannot begin while another turn is running.");
-        }
+        if (LogicalPhase != LogicalTurnPhase.Idle)
+            throw new InvalidOperationException("A new turn cannot begin while another turn is running.");
+        if (pawn == null) throw new ArgumentNullException(nameof(pawn));
+        PlayerState player = pawn.PlayerState;
+        if (player.IsBankrupt) throw new InvalidOperationException("A bankrupt player cannot begin a turn.");
 
-        activePawn = pawn != null ? pawn : throw new ArgumentNullException(nameof(pawn));
-
-        if (activePawn.PlayerState.IsBankrupt)
-        {
-            activePawn = null;
-            throw new InvalidOperationException("A bankrupt player cannot begin a turn.");
-        }
-
-        doublesRule.BeginTurn();
-        doublesOutcome = DoublesRollOutcome.EndTurnAfterResolution;
+        activePawn = pawn;
         pendingResolvedSpace = null;
+        turn.BeginTurn(player.IsBankrupt, player.IsInJail);
+    }
 
-        activePawn.MovementEnded += HandleMovementFinished;
+    public bool TryBeginTrade()
+    {
+        if (Phase is not (TurnPhase.WaitingForRoll or TurnPhase.WaitingForEndTurn) || ActivePlayer == null)
+            return false;
+        return turn.TryBeginTrade(ActivePlayer.IsBankrupt, boardSpaceResolver.Payments.CurrentDebt != null);
+    }
 
-        SetPhase(activePawn.PlayerState.IsInJail
-            ? TurnPhase.WaitingForJailChoice
-            : TurnPhase.WaitingForRoll);
-        dicePairView.ShowWaitingForRoll();
+    public void EndTrade() => turn.EndTrade();
+    public void SuspendForDebt() => turn.SuspendForDebt();
+
+    public void ResumeAfterDebt()
+    {
+        if (LogicalPhase != LogicalTurnPhase.ResolvingDebt) return;
+
+        turn.ResumeAfterDebt();
+        if (LogicalPhase == LogicalTurnPhase.ResolvingLanding)
+        {
+            Presentation.Show(() => SetPresentedPhase(presentedPhaseBeforeDebt == TurnPhase.RollingDice
+                ? TurnPhase.RollingDice
+                : TurnPhase.ResolvingSpace));
+        }
     }
 
     public bool TryPayJailFine()
     {
-        if (!CanPayJailFine || !jailChoices.TryPay(ActivePlayer))
-        {
-            return false;
-        }
-
         PlayerState player = ActivePlayer;
-        SetPhase(TurnPhase.WaitingForRoll);
+        if (!CanPayJailFine || !jailChoices.TryPay(player)) return false;
+
+        turn.CompleteJailChoice();
         JailFineResolved?.Invoke(player, JailFine, true);
         return true;
     }
 
     public bool TryUseGetOutOfJailCard()
     {
-        if (!CanUseJailCard || !jailChoices.TryUseCard(ActivePlayer))
-        {
-            return false;
-        }
-
         PlayerState player = ActivePlayer;
-        SetPhase(TurnPhase.WaitingForRoll);
+        if (!CanUseJailCard || !jailChoices.TryUseCard(player)) return false;
+
+        turn.CompleteJailChoice();
         JailCardUsed?.Invoke(player);
         return true;
     }
 
-    public bool TryRollForDoubles()
-    {
-        if (!CanRollForDoubles)
-        {
-            return false;
-        }
-
-        StartDiceRoll(diceRollSource.RollDice());
-        return true;
-    }
-
-    public bool TryRollForDoubles(DiceRoll roll)
-    {
-        if (!CanRollForDoubles)
-        {
-            return false;
-        }
-
-        StartDiceRoll(roll);
-        return true;
-    }
+    public bool TryRollForDoubles() => CanRollForDoubles && StartDiceRoll(diceRollSource.RollDice());
+    public bool TryRollForDoubles(DiceRoll roll) => CanRollForDoubles && StartDiceRoll(roll);
 
     public void RollDice()
     {
-        if (!CanRollDice())
-        {
-            return;
-        }
-
-        StartDiceRoll(diceRollSource.RollDice());
+        if (CanRollDice()) StartDiceRoll(diceRollSource.RollDice());
     }
 
     public void RollDice(DiceRoll roll)
     {
-        if (!CanRollDice())
-        {
-            return;
-        }
-
-        StartDiceRoll(roll);
-    }
-
-    private void HandleRollFinished(DiceRoll roll)
-    {
-        if (Phase != TurnPhase.RollingDice)
-        {
-            return;
-        }
-
-        if (activePawn.PlayerState.IsInJail)
-        {
-            doublesOutcome = DoublesRollOutcome.EndTurnAfterResolution;
-            HandleJailRoll(roll);
-            return;
-        }
-        
-        doublesOutcome = doublesRule.Evaluate(roll);
-
-        if (doublesOutcome == DoublesRollOutcome.GoDirectlyToJail)
-        {
-            SendActivePawnToJailForThreeDoubles();
-            return;
-        }
-
-        BeginPawnMovement(roll.Total);
-    }
-
-    private void SendActivePawnToJailForThreeDoubles()
-    {
-        doublesOutcome = DoublesRollOutcome.EndTurnAfterResolution;
-
-        PawnController pawnBeingJailed = activePawn;
-
-        SetPhase(TurnPhase.MovingPawn);
-
-        boardSpaceResolver.SendToJail(pawnBeingJailed, () =>
-        {
-            SetPhase(TurnPhase.ResolvingSpace);
-
-            BoardSpaceSO jailSpace =
-                boardView.GetSpaceDefinitionAt(
-                    pawnBeingJailed.CurrentSpaceIndex);
-
-            HandleBoardSpaceResolved(jailSpace);
-        });
-    }
-
-    private void HandleJailRoll(DiceRoll roll)
-    {
-        PlayerState state = activePawn.PlayerState;
-        if (roll.DieA == roll.DieB)
-        {
-            state.LeaveJail();
-            LeftJailByDoubles?.Invoke(state);
-            BeginPawnMovement(roll.Total);
-            return;
-        }
-
-        state.RecordJailTurn();
-        if (state.JailTurnCount < MaximumJailTurns)
-        {
-            JailRollFailed?.Invoke(state, MaximumJailTurns - state.JailTurnCount);
-            SetPhase(TurnPhase.ResolvingSpace);
-
-            HandleBoardSpaceResolved(
-                boardView.GetSpaceDefinitionAt(activePawn.CurrentSpaceIndex));
-            return;
-        }
-
-        boardSpaceResolver.Payments.Request(new PaymentRequest(state, null, JailFine, PaymentReason.JailFine), result =>
-        {
-            JailFineResolved?.Invoke(state, JailFine, result.PaidInFull);
-            if (result.PaidInFull)
-            {
-                state.LeaveJail();
-                BeginPawnMovement(roll.Total);
-            }
-            else
-            {
-                SetPhase(TurnPhase.ResolvingSpace);
-                HandleBoardSpaceResolved(boardView.GetSpaceDefinitionAt(activePawn.CurrentSpaceIndex));
-            }
-        });
-    }
-
-    private void BeginPawnMovement(int spacesToMove)
-    {
-        SetPhase(TurnPhase.MovingPawn);
-
-        activePawn.MoveSpaces(spacesToMove);
-    }
-
-    private void HandleMovementFinished()
-    {
-        if (Phase != TurnPhase.MovingPawn)
-        {
-            return;
-        }
-
-        SetPhase(TurnPhase.ResolvingSpace);
-
-        BoardSpaceSO landedSpace = 
-            boardView.GetSpaceDefinitionAt(activePawn.CurrentSpaceIndex);
-
-        Debug.Log($"Landed on: {landedSpace.SpaceType}");
-
-        boardSpaceResolver.ResolveBoardSpace(activePawn, landedSpace, currentRoll.Total);
-
-    }
-
-    private void HandleBoardSpaceResolved(BoardSpaceSO landedSpace)
-    {
-        if (activePawn == null)
-        {
-            Debug.LogWarning("There is no active turn to complete.");
-            return;
-        }
-
-        if (Phase != TurnPhase.ResolvingSpace)
-        {
-            Debug.LogWarning(
-                $"A board space cannot complete during the {Phase} phase.");
-            return;
-        }
-
-        bool canRollAgain =
-            doublesOutcome == DoublesRollOutcome.ExtraRollAfterResolution &&
-            !activePawn.PlayerState.IsInJail &&
-            !activePawn.PlayerState.IsBankrupt;
-
-        if (canRollAgain)
-        {
-            doublesOutcome = DoublesRollOutcome.EndTurnAfterResolution;
-            pendingResolvedSpace = null;
-
-            SetPhase(TurnPhase.WaitingForRoll);
-
-            dicePairView.ShowWaitingForRoll();
-            return;
-        }
-
-        pendingResolvedSpace = landedSpace;
-        SetPhase(TurnPhase.WaitingForEndTurn);
-    }
-
-    public void EndTurn()
-    {
-        if (Phase != TurnPhase.WaitingForEndTurn)
-        {
-            Debug.LogWarning("The turn cannot end before board-space resolution is complete.");
-            return;
-        }
-
-        PawnController completedPawn = activePawn;
-        BoardSpaceSO completedSpace = pendingResolvedSpace;
-
-        activePawn.MovementEnded -= HandleMovementFinished;
-        activePawn = null;
-        pendingResolvedSpace = null;
-        doublesOutcome = DoublesRollOutcome.EndTurnAfterResolution;
-
-        SetPhase(TurnPhase.Idle);
-
-        TurnCompleted?.Invoke(completedPawn, currentRoll, completedSpace);
-    }
-
-    public void FinishGame()
-    {
-        if (activePawn != null)
-        {
-            activePawn.MovementEnded -= HandleMovementFinished;
-        }
-
-        activePawn = null;
-        pendingResolvedSpace = null;
-        doublesOutcome = DoublesRollOutcome.EndTurnAfterResolution;
-        SetPhase(TurnPhase.GameOver);
-    }
-
-    private void SetPhase(TurnPhase phase)
-    {
-        if (Phase == phase)
-        {
-            return;
-        }
-
-        Phase = phase;
-        OnPhaseChanged?.Invoke(phase);
+        if (CanRollDice()) StartDiceRoll(roll);
     }
 
     private bool CanRollDice()
     {
-        if (Phase == TurnPhase.WaitingForRoll)
-        {
-            return true;
-        }
+        if (Phase == TurnPhase.WaitingForRoll && ActivePlayer is PlayerState player &&
+            turn.CanRoll(player.IsInJail, player.IsBankrupt)) return true;
 
         Debug.LogWarning("The dice cannot be rolled during this turn phase.");
         return false;
     }
 
-    private void StartDiceRoll(DiceRoll roll)
+    private bool StartDiceRoll(DiceRoll roll)
     {
-        SetPhase(TurnPhase.RollingDice);
-        currentRoll = roll;
-        dicePairView.PlayRoll(currentRoll);
+        PlayerState player = ActivePlayer;
+        if (!turn.TryAcceptRoll(roll, player.IsInJail, player.IsBankrupt, player.JailTurnCount, out TurnRollAction action))
+            return false;
+
+        Presentation.Run(() =>
+        {
+            PresentPhase(TurnPhase.RollingDice);
+            Presentation.Play(dicePairView.Play(roll));
+            ApplyRollAction(activePawn, roll, action);
+        });
+        return true;
     }
-    
+
+    private void ApplyRollAction(PawnController pawn, DiceRoll roll, TurnRollAction action)
+    {
+        PlayerState player = pawn.PlayerState;
+        switch (action)
+        {
+            case TurnRollAction.Advance:
+                AdvanceAndResolve(pawn, roll.Total);
+                break;
+            case TurnRollAction.GoDirectlyToJail:
+                PresentPhase(TurnPhase.MovingPawn);
+                boardSpaceResolver.SendToJail(pawn, () => CompleteAtCurrentSpace(pawn));
+                break;
+            case TurnRollAction.LeaveJailAndAdvance:
+                player.LeaveJail();
+                LeftJailByDoubles?.Invoke(player);
+                AdvanceAndResolve(pawn, roll.Total);
+                break;
+            case TurnRollAction.StayInJail:
+                player.RecordJailTurn();
+                JailRollFailed?.Invoke(player, MaximumJailTurns - player.JailTurnCount);
+                CompleteAtCurrentSpace(pawn);
+                break;
+            case TurnRollAction.RequestJailFine:
+                player.RecordJailTurn();
+                RequestJailFine(pawn, roll);
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(action), action, null);
+        }
+    }
+
+    private void RequestJailFine(PawnController pawn, DiceRoll roll)
+    {
+        PlayerState player = pawn.PlayerState;
+        boardSpaceResolver.Payments.Request(new PaymentRequest(player, null, JailFine, PaymentReason.JailFine),
+            result => Presentation.Run(() =>
+            {
+                if (LogicalPhase == LogicalTurnPhase.GameOver) return;
+
+                JailFineResolved?.Invoke(player, JailFine, result.PaidInFull);
+                if (result.PaidInFull)
+                {
+                    player.LeaveJail();
+                    AdvanceAndResolve(pawn, roll.Total);
+                }
+                else
+                {
+                    CompleteAtCurrentSpace(pawn);
+                }
+            }));
+    }
+
+    private void AdvanceAndResolve(PawnController pawn, int diceTotal)
+    {
+        PresentPhase(TurnPhase.MovingPawn);
+        boardSpaceResolver.MovePawnForward(pawn, diceTotal);
+        PresentPhase(TurnPhase.ResolvingSpace);
+
+        BoardSpaceSO landedSpace = boardView.Definition.GetSpaceAt(pawn.CurrentSpaceIndex);
+        Debug.Log($"Landed on: {landedSpace.SpaceType}");
+        boardSpaceResolver.ResolveBoardSpace(pawn, landedSpace, diceTotal);
+    }
+
+    private void CompleteAtCurrentSpace(PawnController pawn)
+    {
+        PresentPhase(TurnPhase.ResolvingSpace);
+        HandleBoardSpaceResolved(boardView.Definition.GetSpaceAt(pawn.CurrentSpaceIndex));
+    }
+
+    private void HandleBoardSpaceResolved(BoardSpaceSO landedSpace)
+    {
+        if (LogicalPhase == LogicalTurnPhase.GameOver) return;
+        if (ActivePlayer is not PlayerState player || LogicalPhase != LogicalTurnPhase.ResolvingLanding)
+        {
+            Debug.LogWarning($"A board space cannot complete during the {LogicalPhase} phase.");
+            return;
+        }
+
+        pendingResolvedSpace = landedSpace;
+        turn.CompleteLanding(player.IsInJail, player.IsBankrupt);
+    }
+
+    public void EndTurn()
+    {
+        if (Phase != TurnPhase.WaitingForEndTurn || LogicalPhase != LogicalTurnPhase.WaitingForEndTurn)
+        {
+            Debug.LogWarning("The turn cannot end before board-space resolution is complete.");
+            return;
+        }
+        CompleteTurn();
+    }
+
+    internal void EndBankruptTurn()
+    {
+        if (LogicalPhase == LogicalTurnPhase.WaitingForEndTurn && ActivePlayer?.IsBankrupt == true)
+            CompleteTurn();
+    }
+
+    private void CompleteTurn()
+    {
+        PawnController completedPawn = activePawn;
+        DiceRoll roll = turn.CurrentRoll;
+        BoardSpaceSO completedSpace = pendingResolvedSpace;
+        activePawn = null;
+        pendingResolvedSpace = null;
+        turn.EndTurn();
+        TurnCompleted?.Invoke(completedPawn, roll, completedSpace);
+    }
+
+    public void FinishGame()
+    {
+        activePawn = null;
+        pendingResolvedSpace = null;
+        Presentation.Run(() =>
+        {
+            Presentation.MarkMatchOver();
+            turn.FinishGame();
+        });
+    }
+
+    private void HandleLogicalPhaseChanged(LogicalTurnPhase phase)
+    {
+        switch (phase)
+        {
+            case LogicalTurnPhase.Idle: PresentPhase(TurnPhase.Idle); break;
+            case LogicalTurnPhase.WaitingForRoll: PresentPhase(TurnPhase.WaitingForRoll); break;
+            case LogicalTurnPhase.WaitingForJailChoice: PresentPhase(TurnPhase.WaitingForJailChoice); break;
+            case LogicalTurnPhase.ResolvingDebt: PresentPhase(TurnPhase.ResolvingDebt); break;
+            case LogicalTurnPhase.Trading: PresentPhase(TurnPhase.Trading); break;
+            case LogicalTurnPhase.WaitingForEndTurn: PresentPhase(TurnPhase.WaitingForEndTurn); break;
+            case LogicalTurnPhase.GameOver: PresentPhase(TurnPhase.GameOver); break;
+        }
+
+        LogicalPhaseChanged?.Invoke(phase);
+    }
+
+    private void PresentPhase(TurnPhase phase) => Presentation.Show(() => SetPresentedPhase(phase));
+
+    private void SetPresentedPhase(TurnPhase phase)
+    {
+        if (Phase == phase) return;
+        if (Presentation.IsMatchOver && phase is not (TurnPhase.RollingDice or TurnPhase.MovingPawn or TurnPhase.GameOver))
+            return;
+
+        if (phase == TurnPhase.ResolvingDebt) presentedPhaseBeforeDebt = Phase;
+        Phase = phase;
+        if (phase is TurnPhase.WaitingForRoll or TurnPhase.WaitingForJailChoice)
+            dicePairView.ShowWaitingForRoll();
+
+        OnPhaseChanged?.Invoke(phase);
+    }
 }

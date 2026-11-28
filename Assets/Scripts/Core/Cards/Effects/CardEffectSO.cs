@@ -29,36 +29,11 @@ public abstract class CardEffectSO : ScriptableObject
     }
 
     protected static void MoveForward(
-        PawnController pawn,
+        CardEffectContext context,
         int spacesToMove,
         Action completed)
     {
-        if (spacesToMove < 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(spacesToMove));
-        }
-
-        if (pawn.IsMoving)
-        {
-            throw new InvalidOperationException($"{pawn.name} is already moving.");
-        }
-
-        void HandleMovementEnded()
-        {
-            pawn.MovementEnded -= HandleMovementEnded;
-            completed.Invoke();
-        }
-
-        pawn.MovementEnded += HandleMovementEnded;
-
-        try
-        {
-            pawn.MoveSpaces(spacesToMove);
-        }
-        catch
-        {
-            pawn.MovementEnded -= HandleMovementEnded;
-            throw;
-        }
+        context.BoardSpaceResolver.MovePawnForward(context.Pawn, spacesToMove);
+        completed.Invoke();
     }
 }

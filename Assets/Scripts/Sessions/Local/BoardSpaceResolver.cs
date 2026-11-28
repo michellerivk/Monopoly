@@ -37,8 +37,11 @@ public class BoardSpaceResolver : MonoBehaviour
     private BoardSpaceSO currentLandedSpace;
     private bool isResolving;
     private RequiredPaymentService payments;
+    private BoardDefinitionSO boardDefinition;
+    private LocalPawnMovement movement;
 
     public BoardState BoardState => boardState;
+    internal LocalTurnPresentation Presentation { get; } = new();
     public RequiredPaymentService Payments => payments ??=
         new RequiredPaymentService(new BankruptcySettlementService(boardState));
     public void InitializePayments(RequiredPaymentService service)
@@ -49,6 +52,16 @@ public class BoardSpaceResolver : MonoBehaviour
     }
     private PropertySpaceResolver PropertyResolver =>
         propertyResolver ??= new PropertySpaceResolver(boardState, payments: Payments);
+
+    internal void InitializeMovement(BoardDefinitionSO definition)
+    {
+        boardDefinition = definition != null ? definition : throw new ArgumentNullException(nameof(definition));
+        movement = new LocalPawnMovement(definition.SpaceCount, Presentation);
+    }
+
+    internal void MovePawnForward(PawnController pawn, int spaces) => movement.MoveForward(pawn, spaces);
+    internal void MovePawnDirect(PawnController pawn, int destination) => movement.MoveDirect(pawn, destination);
+    internal void MovePawnBackward(PawnController pawn, int spaces) => movement.MoveBackward(pawn, spaces);
 
     public void ResolveBoardSpace(
         PawnController pawnController,
@@ -244,8 +257,9 @@ public class BoardSpaceResolver : MonoBehaviour
                 $"{pawnController.name} has no initialized PlayerState.");
         }
 
-        pawnController.MoveDirectlyToSpace(BoardSpaceType.Jail, () =>
+        Presentation.Run(() =>
         {
+            MovePawnDirect(pawnController, boardDefinition.FindSpaceIndex(BoardSpaceType.Jail));
             state.EnterJail();
             SentToJail?.Invoke(state);
             completed.Invoke();

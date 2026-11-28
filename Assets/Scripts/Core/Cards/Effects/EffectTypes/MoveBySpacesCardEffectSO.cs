@@ -21,15 +21,11 @@ public sealed class MoveBySpacesCardEffectSO : CardEffectSO
 
         if (spacesToMove > 0)
         {
-            MoveForward(context.Pawn, spacesToMove, completed);
+            MoveForward(context, spacesToMove, completed);
             return;
         }
 
-        int spaceCount = context.BoardDefinition.SpaceCount;
-        int targetSpaceIndex =
-            (context.Pawn.CurrentSpaceIndex + spacesToMove) % spaceCount;
-        targetSpaceIndex = (targetSpaceIndex + spaceCount) % spaceCount;
-
-        context.Pawn.MoveDirectlyToSpace(targetSpaceIndex, completed);
+        context.BoardSpaceResolver.MovePawnBackward(context.Pawn, spacesToMove);
+        completed.Invoke();
     }
 }

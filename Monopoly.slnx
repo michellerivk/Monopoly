@@ -31,10 +31,10 @@
   <Project Path="com.IvanMurzak.Unity.MCP.TestFiles.csproj" />
   <Project Path="Unity.InputSystem.ForUI.Editor.csproj" />
   <Project Path="Unity.CollabProxy.Editor.csproj" />
+  <Project Path="Monopoly.Application.csproj" />
   <Project Path="com.IvanMurzak.Unity.MCP.Editor.Rql.Lighting.csproj" />
   <Project Path="com.IvanMurzak.Unity.MCP.Editor.Rql.Physics.csproj" />
   <Project Path="Unity.InputSystem.DocCodeSamples.csproj" />
   <Project Path="Unity.VisualScripting.DocCodeExamples.csproj" />
-  <Project Path="Monopoly.Application.csproj" />
   <Project Path="Unity.PlasticSCM.Editor.Entities.csproj" />
 </Solution>

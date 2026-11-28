@@ -16,6 +16,8 @@ public sealed class PropertyAuctionController : MonoBehaviour
     private PropertyDefinitionSO property;
     private PropertyAuctionResult result;
     private Action completed;
+    private Action releaseResult;
+    private bool readyToPresent;
     private bool isSettling;
 
     private void Awake()
@@ -80,7 +82,7 @@ public sealed class PropertyAuctionController : MonoBehaviour
 
     private void Bid()
     {
-        if (auction == null || result != null || gameSession.IsGameOver) return;
+        if (!readyToPresent || auction == null || result != null || gameSession.IsGameOver) return;
         if (AuctionBidParser.TryParse(auctionView.BidText, out int amount) &&
             auction.TryBid(auction.CurrentBidder, amount)) Refresh(true);
         else Refresh(false);
@@ -88,7 +90,7 @@ public sealed class PropertyAuctionController : MonoBehaviour
 
     private void Withdraw()
     {
-        if (auction == null || result != null || gameSession.IsGameOver) return;
+        if (!readyToPresent || auction == null || result != null || gameSession.IsGameOver) return;
         if (auction.TryWithdraw(auction.CurrentBidder)) Refresh(true);
         else Refresh(false);
     }
@@ -106,20 +108,52 @@ public sealed class PropertyAuctionController : MonoBehaviour
         auction.RefreshEligibility();
         if (auction.IsComplete && result == null)
         {
-            isSettling = true;
-            try
-            {
-                PlayerState winner = auction.HighestBidder;
-                bool awarded = winner != null && settlement.TryAward(property, winner, auction.HighestBid);
-                result = new PropertyAuctionResult(winner, auction.HighestBid, awarded);
-            }
-            finally
-            {
-                isSettling = false;
-            }
+            boardSpaceResolver.Presentation.Run(Settle);
+            return;
         }
 
-        if (!auction.IsComplete && (resetBid || previousBidder != auction.CurrentBidder))
+        ShowAuction(resetBid || previousBidder != auction.CurrentBidder);
+    }
+
+    private void Settle()
+    {
+        isSettling = true;
+        try
+        {
+            PlayerState winner = auction.HighestBidder;
+            bool awarded = winner != null && settlement.TryAward(property, winner, auction.HighestBid);
+            result = new PropertyAuctionResult(winner, auction.HighestBid, awarded);
+        }
+        finally { isSettling = false; }
+
+        ShowAuction(false);
+        releaseResult = boardSpaceResolver.Presentation.HoldAfterQueuedCues();
+        Action callback = completed;
+        completed = null;
+        callback?.Invoke();
+    }
+
+    private void ShowAuction(bool resetBid)
+    {
+        if (readyToPresent)
+        {
+            UpdateView(resetBid);
+            return;
+        }
+
+        PropertyAuctionSession pending = auction;
+        boardSpaceResolver.Presentation.Show(() =>
+        {
+            if (auction != pending || gameSession.IsGameOver) return;
+            readyToPresent = true;
+            UpdateView(resetBid);
+        });
+    }
+
+    private void UpdateView(bool resetBid)
+    {
+        if (!isActiveAndEnabled) return;
+        if (!auction.IsComplete && resetBid)
         {
             auctionView.SetBidText(auction.MinimumBid.ToString(CultureInfo.InvariantCulture));
         }
@@ -130,7 +164,7 @@ public sealed class PropertyAuctionController : MonoBehaviour
 
     private void Render()
     {
-        if (auction != null && !isSettling)
+        if (readyToPresent && auction != null && !isSettling)
         {
             auctionView.Render(presenter.Present(property, auction, auctionView.BidText, result));
         }
@@ -138,10 +172,8 @@ public sealed class PropertyAuctionController : MonoBehaviour
 
     private void Continue()
     {
-        if (auction == null || result == null || gameSession.IsGameOver) return;
-        Action callback = completed;
+        if (!readyToPresent || auction == null || result == null || gameSession.IsGameOver) return;
         ClearAuction();
-        callback?.Invoke();
     }
 
     private void HandleGameEnded(PlayerState winner) => ClearAuction();
@@ -167,6 +199,10 @@ public sealed class PropertyAuctionController : MonoBehaviour
         property = null;
         result = null;
         completed = null;
+        readyToPresent = false;
+        Action release = releaseResult;
+        releaseResult = null;
         if (view != null) auctionView.SetVisible(false);
+        release?.Invoke();
     }
 }

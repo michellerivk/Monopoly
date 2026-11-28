@@ -30,6 +30,7 @@ public sealed class CardResolutionController : MonoBehaviour, IJailCardUser, IBa
     private CyclingCardDeck activeDeck;
     private int activeDiceTotal;
     private bool waitingForContinue;
+    private bool cardPresented;
 
     public event Action<CardDefinitionSO> CardPresentationRequested;
     public event Action CardDismissalRequested;
@@ -50,6 +51,7 @@ public sealed class CardResolutionController : MonoBehaviour, IJailCardUser, IBa
 
         CardPresentationRequested += resolutionView.Show;
         CardDismissalRequested += resolutionView.Hide;
+        if (waitingForContinue) QueueCardPresentation(activeCard);
     }
 
     private void OnDisable()
@@ -65,6 +67,7 @@ public sealed class CardResolutionController : MonoBehaviour, IJailCardUser, IBa
             CardPresentationRequested -= resolutionView.Show;
             CardDismissalRequested -= resolutionView.Hide;
         }
+        cardPresented = false;
     }
 
     private void HandleCardSpace(PawnController pawn, BoardSpaceType spaceType, int diceTotal)
@@ -81,12 +84,21 @@ public sealed class CardResolutionController : MonoBehaviour, IJailCardUser, IBa
         activeCard = activeDeck.DrawNext();
         waitingForContinue = true;
 
-        CardPresentationRequested?.Invoke(activeCard);
+        QueueCardPresentation(activeCard);
     }
+
+    private void QueueCardPresentation(CardDefinitionSO card) => boardSpaceResolver.Presentation.Show(() =>
+    {
+        if (!isActiveAndEnabled || boardSpaceResolver.Presentation.IsMatchOver || cardPresented ||
+            !waitingForContinue || activeCard != card) return;
+
+        cardPresented = true;
+        CardPresentationRequested?.Invoke(card);
+    });
 
     private void HandleContinueRequested()
     {
-        if (!waitingForContinue || activeCard == null)
+        if (!waitingForContinue || !cardPresented || activeCard == null || boardSpaceResolver.Presentation.IsMatchOver)
         {
             return;
         }
@@ -106,6 +118,12 @@ public sealed class CardResolutionController : MonoBehaviour, IJailCardUser, IBa
             players,
             activeDiceTotal);
 
+        boardSpaceResolver.Presentation.Run(() => ResolveEffect(context, effect, cardBeingResolved, sourceDeck));
+    }
+
+    private void ResolveEffect(CardEffectContext context, CardEffectSO effect, CardDefinitionSO card,
+        CyclingCardDeck sourceDeck)
+    {
         bool effectCompleted = false;
 
         try
@@ -121,7 +139,7 @@ public sealed class CardResolutionController : MonoBehaviour, IJailCardUser, IBa
                 FinishCardEffect(
                     context,
                     effect,
-                    cardBeingResolved,
+                    card,
                     sourceDeck);
             });
         }
@@ -129,7 +147,7 @@ public sealed class CardResolutionController : MonoBehaviour, IJailCardUser, IBa
         {
             if (!effectCompleted)
             {
-                sourceDeck.ReturnToBottom(cardBeingResolved);
+                sourceDeck.ReturnToBottom(card);
                 ClearActiveCard();
             }
 
@@ -219,6 +237,7 @@ public sealed class CardResolutionController : MonoBehaviour, IJailCardUser, IBa
         activeDeck = null;
         activeDiceTotal = 0;
         waitingForContinue = false;
+        cardPresented = false;
     }
 
     private void ValidateReferences()

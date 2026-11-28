@@ -86,11 +86,11 @@ public sealed class GameMessageController : MonoBehaviour
 
     private void HandlePropertyPurchased(PlayerState buyer, PropertyDefinitionSO property)
     {
-        messageQueue.Enqueue(formatter.PropertyPurchased(buyer, property));
+        QueueMessage(formatter.PropertyPurchased(buyer, property));
     }
 
     private void HandleBankruptcy(BankruptcyResult result) =>
-        messageQueue.Enqueue(BankruptcyMessageFormatter.Format(result));
+        QueueMessage(BankruptcyMessageFormatter.Format(result));
 
     private void HandleRentResolved(
         PlayerState payer,
@@ -99,33 +99,33 @@ public sealed class GameMessageController : MonoBehaviour
         int amount,
         bool paid)
     {
-        if (paid) messageQueue.Enqueue(
+        if (paid) QueueMessage(
             formatter.RentResolved(payer, owner, property, amount, true));
     }
 
     private void HandleTaxResolved(PlayerState player, int amount, bool paid)
     {
-        if (paid) messageQueue.Enqueue(formatter.TaxResolved(player, amount, true));
+        if (paid) QueueMessage(formatter.TaxResolved(player, amount, true));
     }
 
     private void HandleSentToJail(PlayerState player)
     {
-        messageQueue.Enqueue(formatter.SentToJail(player));
+        QueueMessage(formatter.SentToJail(player));
     }
 
     private void HandleLeftJailByDoubles(PlayerState player)
     {
-        messageQueue.Enqueue(formatter.LeftJailByDoubles(player));
+        QueueMessage(formatter.LeftJailByDoubles(player));
     }
 
     private void HandleJailRollFailed(PlayerState player, int turnsRemaining)
     {
-        messageQueue.Enqueue(formatter.JailRollFailed(player, turnsRemaining));
+        QueueMessage(formatter.JailRollFailed(player, turnsRemaining));
     }
 
     private void HandleJailFineResolved(PlayerState player, int amount, bool paid)
     {
-        if (paid) messageQueue.Enqueue(formatter.JailFineResolved(player, amount, true));
+        if (paid) QueueMessage(formatter.JailFineResolved(player, amount, true));
     }
 
     private void HandlePassedGo(PlayerState player, int amount)
@@ -135,6 +135,11 @@ public sealed class GameMessageController : MonoBehaviour
 
     private void HandleJailCardUsed(PlayerState player)
     {
-        messageQueue.Enqueue(formatter.JailCardUsed(player));
+        QueueMessage(formatter.JailCardUsed(player));
     }
+
+    private void QueueMessage(string message) => boardSpaceResolver.Presentation.Show(() =>
+    {
+        if (isActiveAndEnabled) messageQueue.Enqueue(message);
+    });
 }

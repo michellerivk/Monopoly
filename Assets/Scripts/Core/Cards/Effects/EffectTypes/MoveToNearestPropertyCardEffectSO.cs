@@ -41,7 +41,7 @@ public sealed class MoveToNearestPropertyCardEffectSO : CardEffectSO
             utilityDiceMultiplier);
 
         int spacesToMove = FindSpacesToNearestProperty(context);
-        MoveForward(context.Pawn, spacesToMove, completed);
+        MoveForward(context, spacesToMove, completed);
     }
 
     private int FindSpacesToNearestProperty(CardEffectContext context)

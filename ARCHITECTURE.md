@@ -1,6 +1,6 @@
 # Monopoly architecture
 
-**Stage 0 — Implemented. Stage 1 — Verified.** The audit below records the Stage 0 baseline. Stage 1 changes and verification appear in §12. **Existing** identifies baseline behavior. **Implemented** identifies delivered changes, and **Verified** identifies checks actually performed. **Planned** identifies proposed changes awaiting their own approval. **In Progress** applies to approved work underway.
+**Stage 0 — Implemented. Stage 1 — Verified. Stage 2 — Implemented, Unity verification pending.** The audit below records the Stage 0 baseline. Stage changes and verification appear in §12. **Existing** identifies baseline behavior. **Implemented** identifies delivered changes, and **Verified** identifies checks actually performed. **Planned** identifies proposed changes awaiting their own approval. **In Progress** applies to approved work underway.
 
 ## 1. Project and goals
 
@@ -245,7 +245,7 @@ sequenceDiagram
 | --- | --- | --- |
 | 0. Audit and baseline | **Implemented** | Current code, serialized dependencies, test inventory and proposed architecture recorded in this file. |
 | 1. Domain/Application foundation | **Verified** | The dice value and doubles rule compile in Domain, and the Application roll source is in use. The full Unity Editor suite and both random-roll entry points passed. |
-| 2. Decouple turns | **Planned** | Move turn phases, logical movement/GO and landing orchestration behind a testable Application boundary. Keep scene-bound `TurnController` and visuals as adapters. Migrate logical movement for jail and card travel as part of this seam. Verify doubles, jail, interrupted landings and completion without visual callbacks. |
+| 2. Decouple turns | **Implemented — Unity verification pending** | The turn state machine and movement rules compile independently. Hotseat playback consumes ordered updates, and auction Continue releases the result display hold. See the checks and Editor limitation below. |
 | 3. Commands and authorization | **Planned** | Route local mutations through the shared command lifecycle. Cover input paths for purchase, jail, debt, auction, trade, development and finance, including off-turn authorization. |
 | 4. Explicit match state | **Planned** | Make pending decisions, landing effects, card chains, debts, auctions and trades restorable as data. Verify it can be captured and rebuilt at each stable boundary. |
 | 5. Transactions and checkpoints | **Planned** | Formalize the commit/publication boundary and add local JSON save/load, schema validation and fallback. Verify interrupted-flow restore and atomic failure behavior. |
@@ -292,14 +292,100 @@ Stage 1 includes standard Unity metas for new source/assembly files and folders:
 
 Live assembly inspection confirmed the compiled dependency from `Monopoly.Application` to `Monopoly.Domain`, neither assembly referenced Unity engine/editor assemblies, and the two scene components remained in `Assembly-CSharp`. The moved source and metas matched their originals after line-ending normalization. Git showed no changes to scenes, prefabs, authored data, package configuration, project settings or either component's meta. Verification covered Unity automation and a focused runtime smoke test.
 
-**Remaining coupling.** Stage 1 only isolates the dice slice. Logical turn progression still waits for the dice view and pawn movement, and pending landing/debt/trade/card state still depends on scene-controlled continuations. Stage 2 requires its own approved implementation plan.
+**Stage 1 boundary.** Stage 1 isolated the dice slice. At that point, logical turn progression still waited for the dice view and pawn movement, and pending landing/debt/trade/card state used scene-controlled continuations.
+
+### Stage 2 implementation — turn progression and presentation
+
+**Implemented — Unity verification pending.** The approved work covers ordinary rolls, doubles, jail, logical pawn movement, and turn-facing landing and debt continuations. The legacy match, economy, card and auction services continue to resolve their existing rules. Commands, authenticated actors, snapshots, persistence and Photon belong to their later stages.
+
+#### Baseline reviewed
+
+- `TurnController` selects the roll up front, then waits for `DicePairView.RollAnimationFinished` before evaluating doubles or jail. It starts the pawn coroutine and waits for `PawnController.MovementEnded` before calling `BoardSpaceResolver`. Both callbacks can fail to arrive if the respective view stops.
+- `PawnController` advances `PlayerState.CurrentSpaceIndex` and adds the GO reward after each visible step. Its direct-movement coroutine applies position after the hop. `BoardSpaceResolver.SendToJail` sets jail state in the direct-movement completion, and forward card movement attaches its own `MovementEnded` handler in `CardEffectSO`. Backward and direct card effects use a single direct hop.
+- `BoardSpaceResolver.HandleBoardSpaceResolved` is the landing completion seam. Its handlers can run synchronously. `RequiredPaymentService` restores the suspended phase via `DebtChanged` before it invokes the original payment continuation. `DebtTurnCoordinator` currently uses the same phase event as the UI and waits for a safe phase before finishing the match or ending a bankrupt player's turn. An off-turn payer can be eliminated while the landing still has further work to do.
+- Card Continue currently starts the card effect. Purchase buttons and auction bids are gameplay decisions. Auction Continue currently releases the landing after the winner has already been charged and awarded the property. The existing auction flow tests assert the order of that callback and the visible end-turn phase.
+- Saved [`Gameplay.unity`](Assets/Scenes/Gameplay.unity) binds the turn adapter, resolver, economy bootstrap, authored board, dice pair and jail-card user. The saved [Dice Pair prefab](Assets/Prefabs/Dice/Dice%20Pair.prefab) uses two dice with authored roll clips and final-frame events. The [Pawn prefab](Assets/Prefabs/Player%20Pieces/Pawn.prefab) uses its existing `PawnView` anchors and hop settings. Roll/end/jail controls and the property, auction, card, finance and results flows use the existing scene bindings. Live inspection through ai-game-developer found clean `MainMenu` in Edit Mode and the imported dice and pawn prefabs. No scene was opened or saved for this proposal.
+
+#### Logic boundary and playback
+
+1. **Turn state in Application.** A plain C# `TurnStateMachine` owns `LogicalTurnPhase`, the current `DiceRoll`, doubles outcome, and interrupt/resume phases. It consumes the existing Domain doubles rule. `BeginTurn` accepts the player's eligibility/jail facts. Roll acceptance validates phase and actor eligibility using facts supplied by the adapter. It returns a `TurnRollAction` to advance, send directly to jail, finish a failed jail attempt, or request the compulsory fine and resume with the same roll. Completion accepts updated jail/bankruptcy facts and chooses extra roll or end-turn. Forced dice and the existing `IDiceRollSource` remain supported. The current voluntary jail actions and payment/card adapters still apply their existing rules. Logical phase uses `ResolvingLanding` for roll/landing work and omits the visual-only `RollingDice` and `MovingPawn` phases.
+2. **Synchronous movement and landing.** Pure Domain `BoardMovement` calculates ordered `BoardMovementStep` values from indices and the authored board size. A step records its destination and whether it reaches GO at index zero during forward travel. `LocalPawnMovement` applies position and reward in the same call as the move request, using the existing serialized reward. The Unity adapter reads board definitions for rules and passes the planned path to the views. Forward movement uses each waypoint and awards GO for every wrap. Direct/backward moves hop once without a GO reward. A zero-step forward move completes with no change or hop. Third doubles and Go To Jail update position and jail state immediately, and neither runs an ordinary landing on the jail space. Card destination rent modifiers and existing redirection/return-to-deck behavior are preserved.
+3. **Logical completion.** For a roll, the controller computes the outcome, applies movement and calls the resolver immediately. If a real gameplay decision is required, the turn waits on that decision and uses the existing continuation. Other landings reach the next logical phase within the initiating call. The debt coordinator listens to `LogicalPhaseChanged` and uses a guarded internal end-bankrupt-turn entry point. A cleared debt resumes its original operation, and a new off-turn debt or continued card chain keeps the turn in resolution. Checking for match end and selecting the next player operate on logical state. Elimination visuals follow via playback.
+4. **Presentation projection.** `LocalTurnPresentation` queues dice, pawn steps, modal reveals, notices and phase changes in their visible order. The legacy `TurnController.Phase` and `OnPhaseChanged` expose the paced UI projection and continue serving existing button, trade, jail and property controllers. The local entry points keep their existing signatures and check presentation readiness as well as the logical state; automatically resolved operations use the logical path. Queue effects may update presentation and input availability. They cannot invoke rule continuations or change the logical phase. Queue drain starts after synchronous roll/movement work has produced its cues. Ready interactions outside a running sequence still deliver their visible updates synchronously.
+5. **Decision versus result.** Purchase, bid/withdraw, jail, trade, debt and card acknowledgement remain explicit player decisions. Create the pending context immediately and expose its control once playback reaches it. Auction settlement publishes the existing landing-completion event once, when the award or unsold outcome is decided. The result view takes a presentation hold before that event. Continue releases the hold and exposes the next UI phase; the view cannot advance the logical turn by closing. Disabling/re-enabling the auction controller retains its active auction or result. Game end cancels obsolete result holds and prevents stale cues from reopening a modal. Existing purchase teardown decline remains a compatibility path for an abandoned decision.
+6. **Visual effect order and recovery.** Dice completion releases the pawn playback cue. Pawn arrival cues release the landing UI, and a GO notice and captured HUD balance follow the matching crossing step. Jail outcome notices, debt controls and the results screen use the same presentation order. When a view is unavailable or an animation completion is missing, complete its presentation step once and reconcile surviving views to the planned destination or selected face. Use a presentation-only time budget based on the authored clips/step duration where a callback can be lost. Reset busy flags, ignore late completions, and cancel queued UI work during teardown. A missing Animator, pawn or frame callback cannot change the logical outcome. Keep the authored animations and their regular timing on the normal path.
+
+**Implemented — runtime information flow.** Arrows represent calls and queued presentation effects. The earlier target layer diagram describes compile-time dependencies.
+
+```mermaid
+sequenceDiagram
+    participant UI as Hotseat controls
+    participant A as TurnController compatibility adapter
+    participant T as TurnStateMachine / Domain movement
+    participant L as Legacy landing and payment rules
+    participant P as LocalTurnPresentation
+    participant V as Dice, pawn and modal views
+    UI->>A: Roll request
+    A->>T: Validate, record dice and choose logical action
+    T-->>A: Move, jail or payment action
+    A->>L: Apply movement and resolve landing
+    L-->>A: Complete or await a player decision
+    A->>P: Queue ordered cues and visible phase
+    P->>V: Play dice, then pawn, then next visible affordance
+    V-->>P: Playback finished
+    UI->>A: Next explicit decision when available
+```
+
+The Unity runtime assembly references Application/Domain. The state machine depends on the existing Domain dice rule. It exchanges plain C# values with the adapter. `BoardView`, pawn, UI and authored definitions stay in the Unity assembly. The presentation queue is scoped to the existing gameplay scene and wired through its current resolver/turn references. It drains serialized UI updates independently of game rules. This keeps the existing scene lifecycle and avoids a broad replacement of board/property/card services during the turn migration.
+
+#### Changed files
+
+| Operation | Files and responsibility |
+| --- | --- |
+| Add Application state machine and value types | `Assets/Scripts/Application/Turns/TurnStateMachine.cs`, `LogicalTurnPhase.cs`, `TurnRollAction.cs` (all under `Application/Turns/`). State, roll branch decisions, landing completion and interruptions. |
+| Add Domain movement | `Assets/Scripts/Domain/Board/BoardMovement.cs` and `BoardMovementStep.cs` (both under `Domain/Board/`). Index-based forward, direct and backward route calculations with GO crossing flags. |
+| Add local bridges | `Assets/Scripts/Sessions/Local/LocalPawnMovement.cs` for synchronous state changes and creation of movement cues. `Assets/Scripts/Sessions/Local/LocalTurnPresentation.cs` for ordered playback, projection and result holds. Each class has one role and stays outside the pure assemblies. |
+| Modify scene-facing turn and match | `Assets/Scripts/Sessions/Local/TurnController.cs` composes the state machine using saved references and adapts its outputs. `BoardSpaceResolver.cs` in the same folder applies logical movement/jail and exposes the scene-specific playback path to its existing consumers. `DebtTurnCoordinator.cs` tracks logical phases and projects elimination. `LocalGameSession.cs` keeps logical seat/winner handling and schedules the existing `TurnStarted` UI notification at the displayed turn boundary. |
+| Modify dice and pawn playback | `Assets/Scripts/Core/Dice/DicePairView.cs` and `DieView.cs` (same folder) finish or reconcile presentation when playback is interrupted. `Assets/Scripts/Core/Pawn/PawnController.cs` animates the supplied waypoints and can snap to the queued destination. Keep its serialized board, view and reward references; only the movement adapter applies the reward. |
+| Modify card movement and popup | `Assets/Scripts/Core/Cards/Effects/CardEffectSO.cs` changes the forward helper to accept the effect context and route through its resolver. `Assets/Scripts/Core/Cards/Effects/EffectTypes/MoveBySpacesCardEffectSO.cs`, `MoveToSpaceCardEffectSO.cs` and `MoveToNearestPropertyCardEffectSO.cs` (same `EffectTypes/` folder) use logical movement. `Assets/Scripts/Core/Cards/Deck/CardResolutionController.cs` accepts Continue only for the presented card and queues its popup. The jail effect already calls the resolver's jail operation. |
+| Modify property decision and result adapters | `Assets/Scripts/Core/Property/PropertyUIController.cs` registers the decision, then reveals it on cue. `Assets/Scripts/UI/Auction/PropertyAuctionController.cs` retains the current bidder/award rules, invokes logical completion on settlement, and holds the result display until Continue. |
+| Modify debt, results, HUD and notices | `Assets/Scripts/UI/Finance/PropertyFinanceController.cs` gates debt display/input against the projected phase and current debt. `Assets/Scripts/UI/GameFinished/GameFinishedController.cs` renders results at the visual boundary. `Assets/Scripts/Core/PlayerHUD/PlayerHUDController.cs` captures balances to display in cue order. `Assets/Scripts/UI/GameMessages/GameMessageController.cs` schedules existing messages against the presentation sequence. |
+| Add focused tests | `Assets/Tests/Editor/Turns/TurnStateMachineTests.cs`, `BoardMovementTests.cs` and `TurnPresentationFlowTests.cs` (all under `Tests/Editor/Turns/`). Pure rule cases and actual `Gameplay` scene checks. |
+| Update auction regression assertions | `Assets/Tests/Editor/Auction/PropertyAuctionFlowTests.cs` observes logical completion at settlement and still verifies the visible phase and disabled input until Continue. Verify a second Continue leaves completion count and ownership unchanged. |
+| Update architecture status | `ARCHITECTURE.md` records the implemented design and verification. |
+
+The seven new runtime source files, three new test files and new folders `Assets/Scripts/Application/Turns`, `Assets/Scripts/Domain/Board` and `Assets/Tests/Editor/Turns` have Unity metas. The implementation uses the Stage 1 asmdefs, keeps the legacy `TurnPhase.cs` for UI compatibility and preserves existing component GUIDs and serialized fields. Git showed no changes to scenes, prefabs, board/card content, Animator assets, packages or project settings.
+
+#### Behavior comparison and acceptance
+
+| Flow | Stage 1 | Implemented Stage 2 |
+| --- | --- | --- |
+| Ordinary roll | Dice event starts movement. Pawn event starts landing. | Roll, movement and landing advance logically in the initiating call, up to a pending decision. Local playback remains dice, pawn, landing UI, next action. |
+| Doubles and jail | Extra rolls wait for settlement. Three consecutive doubles go straight to jail. Jail doubles release without an extra roll, and the third failure uses the original dice after the fine. | Same outcomes and prompt order. The state machine computes the branch before animations. The same fine, roll and interruption survive a pending payment. |
+| Cards and GO | Some continuations wait on pawn movement. The GO balance and notice change at the crossing. | Position and GO commit synchronously. The matching waypoint releases the balance/notice. A presented card still requests Continue, and any destination decision is revealed after its travel. |
+| Auctions | Award is settled before Continue. Continue completes the landing. | Final bid/withdrawal also completes the landing. Continue releases the result hold, preserving when the player can take the next local action. |
+| Debt, bankruptcy and game over | Debt restores the old phase before continuing; elimination and advancement are coordinated through the UI-facing phase stream. | Logical phases coordinate continuation and winner selection. Finance, pawn elimination and results keep the familiar visible order. |
+
+| Regression risk | Required check |
+| --- | --- |
+| A roll or landing advances twice, the extra roll opens early, or animation loss blocks input indefinitely | Pure tests cover roll permissions, the first/second/third doubles, debt/trade phase nesting and game-over rejection. Scene tests compare logical and presented phases before animation completion, disable a visual, verify fallback and exactly one landing, and reject local roll/end input until presentation is ready. |
+| A movement change grants the wrong GO reward or resolves jail as a normal landing | Test multi-wrap, zero-step, ordinary forward, direct and backward routes. Use scene tests for authored anchors, GO money/notice ordering and third-doubles jail. Rerun jail, property and card-destination flows. |
+| Movement reveals a pending choice early, or the auction result releases twice | Check that buy, card, debt and auction affordances appear at the right cue. Assert that awaited player decisions still block logical completion. Give auction results a separate regression check for logical end, visible hold, disable/re-enable, repeated Continue and game end. |
+| An off-turn debt lets the next player start early or drops a chained card effect | Rerun `DebtFlowTests`, `RequiredPaymentServiceTests`, `JailChoiceFlowTests`, `TradeFlowTests` and `GameFinishedFlowTests`. Check that card payments can open successive debts, that a bankrupt player is skipped and that a winner is announced once. |
+| Fast Enter Play Mode or stale callbacks leave UI from an old scene | Exercise repeat scene entry and replay, compare GUIDs/YAML, and verify queue cleanup. Compare the full Editor suite against the verified Stage 1 baseline of 183 passing cases. |
+
+**Verified — managed checks.** A standalone Roslyn build compiled `Monopoly.Domain`, `Monopoly.Application`, `Assembly-CSharp` and `Assembly-CSharp-Editor` with the project compiler references. A separate .NET harness invoked all 12 NUnit cases in `TurnStateMachineTests` and `BoardMovementTests`; all passed. Git diff checks confirmed preservation of serialized assets and existing script metas.
+
+**Pending — Unity scene checks.** The ai-game-developer EditMode run timed out after 300 seconds. Follow-up queries reported the Editor plugin offline or reconnecting. No Stage 2 Unity pass/fail result was available. The scene flow tests cover early logical landing, interrupted visuals, third-doubles jail, and auction result holds. The full Stage 1 Unity baseline remains 183 passing cases. Stage 2 still needs a completed Editor run and visual timing verification.
+
+**Deferred work within the plan.** The existing scene-side continuation callbacks still represent pending payments and decisions. Eliminating the remaining callback state, enforcing command-wide consistency, and widening the shared authoritative rules beyond the turn slice belong to Stages 3–5. The local UI projection is a compatibility adapter and can be replaced when those contracts are ready.
 
 ### Risks and remaining decisions
 
-- **High — timing and teardown.** Resolver outcomes currently depend on UI listeners and movement completion. Moving rules before presentation can expose wrong inputs or reorder messages unless presentation queues and gates are verified. Preserve lifecycle behavior during each adapter migration.
+- **High — timing and teardown.** Stage 2 removes movement completion from turn decisions. Pending decisions still use scene UI listeners. Verify cue ordering, interruption cleanup and input availability in Unity before advancing.
 - **High — interrupted flows.** Off-turn debts and card continuations can recurse through multiple landings or payments. Model the exact continuation and prove it resumes once before persistence is enabled.
 - **High — transaction consistency.** Synchronous observers and callback re-entry can see partial writes. Align purchase, auction, debt and trade commit boundaries before publishing checkpoints.
 - **High — migration and identity.** Select and validate the authentication provider, reservation rules, timeout table, protected checkpoint carrier and Unity/Fusion version compatibility in Stage 7. Prove successor access before promising host-loss recovery.
 - **Medium — Unity wiring and coverage.** Serialized references, execution order, test fixture reflection and Fast Enter Play Mode constrain code moves. Preserve script metas, compare YAML and use scene flows. Session startup, dedicated command invariants, save/restore and eight-seat presentation need staged coverage.
 
-**Approval gate.** Stage 1 is complete. Stage 2 remains planned and requires separate approval.
+**Approval gate.** Finish Stage 2 Unity verification before advancing. Later stages require separate approval.

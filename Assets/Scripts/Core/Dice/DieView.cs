@@ -13,6 +13,8 @@ public sealed class DieView : MonoBehaviour
     [SerializeField] private Rigidbody dieRigidbody;
 
     public bool IsRolling { get; private set; }
+    internal bool CanAnimate => isActiveAndEnabled && animator != null && animator.isActiveAndEnabled
+        && animator.runtimeAnimatorController != null;
 
     public event Action RollFinished;
 
@@ -71,5 +73,39 @@ public sealed class DieView : MonoBehaviour
         animator.speed = 1f;
         IsRolling = false;
         RollFinished?.Invoke();
+    }
+
+    internal float EstimateRollSeconds(int face)
+    {
+        AnimationClip clip = FindRollClip(face);
+        float duration = clip != null ? clip.length : 1.15f;
+        return duration / Mathf.Max(animator.speed, 0.01f);
+    }
+
+    internal void SnapToFace(int face)
+    {
+        IsRolling = false;
+        if (animator == null || animator.runtimeAnimatorController == null) return;
+
+        animator.speed = 1f;
+        animator.ResetTrigger(RollParameter);
+        if (animator.isActiveAndEnabled)
+        {
+            animator.Play($"Roll_{face}", 0, 1f);
+            animator.Update(0f);
+            return;
+        }
+
+        AnimationClip clip = FindRollClip(face);
+        if (clip != null) clip.SampleAnimation(animator.gameObject, clip.length);
+    }
+
+    private AnimationClip FindRollClip(int face)
+    {
+        foreach (AnimationClip clip in animator.runtimeAnimatorController.animationClips)
+        {
+            if (clip.name == $"Roll_{face}") return clip;
+        }
+        return null;
     }
 }

@@ -33,9 +33,8 @@ public sealed class MoveToSpaceCardEffectSO : CardEffectSO
         switch (movementMode)
         {
             case CardMovementMode.Direct:
-                context.Pawn.MoveDirectlyToSpace(
-                    targetSpaceIndex,
-                    completed);
+                context.BoardSpaceResolver.MovePawnDirect(context.Pawn, targetSpaceIndex);
+                completed.Invoke();
                 return;
 
             case CardMovementMode.AdvanceForward:
@@ -44,7 +43,7 @@ public sealed class MoveToSpaceCardEffectSO : CardEffectSO
                      context.BoardDefinition.SpaceCount) %
                     context.BoardDefinition.SpaceCount;
 
-                MoveForward(context.Pawn, spacesToMove, completed);
+                MoveForward(context, spacesToMove, completed);
                 return;
 
             default:

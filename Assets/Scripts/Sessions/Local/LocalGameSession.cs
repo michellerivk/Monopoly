@@ -193,9 +193,16 @@ public class LocalGameSession : MonoBehaviour
             ActivePlayerIndex = FindNextActivePlayerIndex(ActivePlayerIndex);
         }
 
-        turnController.BeginTurn(pawnControllers[ActivePlayerIndex]);
-        CurrentPlayer = pawnControllers[ActivePlayerIndex].PlayerState;
-        TurnStarted?.Invoke(CurrentPlayer);
+        PawnController pawn = pawnControllers[ActivePlayerIndex];
+        turnController.Presentation.Run(() =>
+        {
+            turnController.BeginTurn(pawn);
+            CurrentPlayer = pawn.PlayerState;
+            turnController.Presentation.Show(() =>
+            {
+                if (!IsGameOver) TurnStarted?.Invoke(pawn.PlayerState);
+            });
+        });
     }
 
 
@@ -256,8 +263,11 @@ public class LocalGameSession : MonoBehaviour
 
         IsGameOver = true;
         Winner = winner;
-        turnController.FinishGame();
-        GameEnded?.Invoke(winner);
+        turnController.Presentation.Run(() =>
+        {
+            turnController.FinishGame();
+            GameEnded?.Invoke(winner);
+        });
         return true;
     }
 }

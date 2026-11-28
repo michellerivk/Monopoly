@@ -14,7 +14,7 @@ public sealed class DebtTurnCoordinator : IDisposable
         this.session = session;
         payments.DebtChanged += HandleDebtChanged;
         payments.BankruptcySettled += HandleBankruptcy;
-        turns.OnPhaseChanged += HandlePhaseChanged;
+        turns.LogicalPhaseChanged += HandlePhaseChanged;
     }
 
     private void HandleDebtChanged()
@@ -25,28 +25,34 @@ public sealed class DebtTurnCoordinator : IDisposable
 
     private void HandleBankruptcy(BankruptcyResult result)
     {
-        session.GetPawnForPlayer(result.Debt.Debtor).gameObject.SetActive(false);
-        bankruptcyPending = true;
-        TryAdvance();
+        PawnController pawn = session.GetPawnForPlayer(result.Debt.Debtor);
+        turns.Presentation.Run(() =>
+        {
+            turns.Presentation.Show(() =>
+            {
+                if (pawn != null) pawn.gameObject.SetActive(false);
+            });
+            bankruptcyPending = true;
+            TryAdvance();
+        });
     }
 
-    private void HandlePhaseChanged(TurnPhase phase) => TryAdvance();
+    private void HandlePhaseChanged(LogicalTurnPhase phase) => TryAdvance();
 
     private void TryAdvance()
     {
         if (!bankruptcyPending || payments.CurrentDebt != null || session.IsGameOver) return;
-        if (turns.Phase != TurnPhase.WaitingForEndTurn && turns.Phase != TurnPhase.WaitingForRoll &&
-            turns.Phase != TurnPhase.WaitingForJailChoice) return;
+        if (turns.LogicalPhase is not (LogicalTurnPhase.WaitingForEndTurn or LogicalTurnPhase.WaitingForRoll
+            or LogicalTurnPhase.WaitingForJailChoice)) return;
         bankruptcyPending = false;
         if (session.CheckForGameEnd()) return;
-        if (turns.ActivePlayer?.IsBankrupt == true && turns.Phase == TurnPhase.WaitingForEndTurn)
-            turns.EndTurn();
+        turns.EndBankruptTurn();
     }
 
     public void Dispose()
     {
         payments.DebtChanged -= HandleDebtChanged;
         payments.BankruptcySettled -= HandleBankruptcy;
-        turns.OnPhaseChanged -= HandlePhaseChanged;
+        turns.LogicalPhaseChanged -= HandlePhaseChanged;
     }
 }

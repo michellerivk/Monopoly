@@ -12,6 +12,7 @@ public sealed class PropertyUIController : MonoBehaviour
     [SerializeField] private Button declineButton;
 
     private Action<bool> pendingDecision;
+    private bool decisionVisible;
 
     private void Awake()
     {
@@ -44,7 +45,14 @@ public sealed class PropertyUIController : MonoBehaviour
         }
 
         pendingDecision = onDecision;
+        boardSpaceResolver.Presentation.Show(() => ShowPurchase(player, property, onDecision));
+    }
 
+    private void ShowPurchase(PlayerState player, PropertyDefinitionSO property, Action<bool> decision)
+    {
+        if (!isActiveAndEnabled || pendingDecision != decision || boardSpaceResolver.Presentation.IsMatchOver) return;
+
+        decisionVisible = true;
         propertyUITextChanger.SetHeadlineColor(property.PropertyColor);
 
         int balanceAfterPurchase = player.Money - property.PurchasePrice;
@@ -54,8 +62,15 @@ public sealed class PropertyUIController : MonoBehaviour
         purchasePanel.SetActive(true);
     }
 
-    public void Buy() => SubmitDecision(true);
-    public void Decline() => SubmitDecision(false);
+    public void Buy()
+    {
+        if (decisionVisible) SubmitDecision(true);
+    }
+
+    public void Decline()
+    {
+        if (decisionVisible) SubmitDecision(false);
+    }
 
     private void SubmitDecision(bool shouldPurchase)
     {
@@ -68,9 +83,11 @@ public sealed class PropertyUIController : MonoBehaviour
 
         Action<bool> callback = pendingDecision;
         pendingDecision = null;
+        decisionVisible = false;
 
         purchasePanel.SetActive(false);
-        callback.Invoke(shouldPurchase);
+        if (!boardSpaceResolver.Presentation.IsMatchOver)
+            boardSpaceResolver.Presentation.Run(() => callback.Invoke(shouldPurchase));
     }
 
     private void EnableDecisionControls(bool canBuy)

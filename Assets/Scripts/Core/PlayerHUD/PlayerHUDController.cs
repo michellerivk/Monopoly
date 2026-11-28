@@ -101,6 +101,11 @@ public class PlayerHUDController : MonoBehaviour
             return;
         }
 
-        playerMoney.text = displayedPlayer.Money.ToString();
+        PlayerState player = displayedPlayer;
+        int money = player.Money;
+        boardSpaceResolver.Presentation.Show(() =>
+        {
+            if (isActiveAndEnabled && displayedPlayer == player) playerMoney.text = money.ToString();
+        });
     }
 }

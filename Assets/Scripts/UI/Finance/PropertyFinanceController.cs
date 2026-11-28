@@ -57,6 +57,8 @@ public sealed class PropertyFinanceController : IDisposable
 
     private void HandleDebt()
     {
+        if (payments.CurrentDebt != null && turns.Phase != TurnPhase.ResolvingDebt) return;
+
         SetActor(payments.CurrentDebt?.Payment.Debtor);
         propertyIndex = 0;
         Show(payments.CurrentDebt != null);
@@ -93,6 +95,12 @@ public sealed class PropertyFinanceController : IDisposable
     private void HandleOwnership(PropertyDefinitionSO property, PlayerState owner) => Refresh();
     private void HandlePhase(TurnPhase phase)
     {
+        if (phase == TurnPhase.ResolvingDebt)
+        {
+            HandleDebt();
+            return;
+        }
+
         if (session.IsGameOver || phase == TurnPhase.GameOver ||
             (visible && payments.CurrentDebt == null && phase != TurnPhase.WaitingForRoll &&
              phase != TurnPhase.WaitingForEndTurn)) { Show(false); SetActor(null); }

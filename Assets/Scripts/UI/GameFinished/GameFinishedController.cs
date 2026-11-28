@@ -31,13 +31,13 @@ public sealed class GameFinishedController : MonoBehaviour
 
     private void OnEnable()
     {
-        gameSession.GameEnded += ShowResults;
+        gameSession.GameEnded += QueueResults;
         resultsView.PlayAgainRequested += PlayAgain;
         resultsView.MainMenuRequested += ReturnToMainMenu;
 
         if (gameSession.IsGameOver)
         {
-            ShowResults(gameSession.Winner);
+            QueueResults(gameSession.Winner);
         }
     }
 
@@ -45,7 +45,7 @@ public sealed class GameFinishedController : MonoBehaviour
     {
         if (gameSession != null)
         {
-            gameSession.GameEnded -= ShowResults;
+            gameSession.GameEnded -= QueueResults;
         }
 
         if (resultsView != null)
@@ -54,6 +54,11 @@ public sealed class GameFinishedController : MonoBehaviour
             resultsView.MainMenuRequested -= ReturnToMainMenu;
         }
     }
+
+    private void QueueResults(PlayerState winner) => boardSpaceResolver.Presentation.Show(() =>
+    {
+        if (isActiveAndEnabled) ShowResults(winner);
+    });
 
     private void ShowResults(PlayerState winner)
     {
