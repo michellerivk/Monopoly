@@ -32,16 +32,16 @@ public sealed class MoveToNearestPropertyCardEffectSO : CardEffectSO
 
     public override bool ResolveDestinationSpace => true;
 
-    public override void Resolve(CardEffectContext context, Action completed)
+    public override void Resolve(CardEffectContext context)
     {
-        ValidateArguments(context, completed);
+        ValidateContext(context);
 
         context.ConfigureDestinationRent(
             rentMultiplier,
             utilityDiceMultiplier);
 
         int spacesToMove = FindSpacesToNearestProperty(context);
-        MoveForward(context, spacesToMove, completed);
+        context.BoardSpaceResolver.MovePawnForward(context.Pawn, spacesToMove);
     }
 
     private int FindSpacesToNearestProperty(CardEffectContext context)

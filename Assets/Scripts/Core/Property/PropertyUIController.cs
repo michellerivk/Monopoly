@@ -33,12 +33,12 @@ public sealed class PropertyUIController : MonoBehaviour
         boardSpaceResolver.PurchaseOffered -= HandlePurchaseOffered;
 
         // If the UI controller gets disabled while the player is still choosing, automatically decline the offer.
-        SubmitDecision(false);
+        if (!boardSpaceResolver.IsPreparingRestore) SubmitDecision(false);
     }
 
     private void HandlePurchaseOffered(PlayerState player,
                                        PropertyDefinitionSO property,
-                                       Action<bool> onDecision)
+                                       Guid id)
     {
         if (pendingDecision != null)
         {
@@ -46,7 +46,6 @@ public sealed class PropertyUIController : MonoBehaviour
                 $"{name} received another purchase offer before resolving the current one.");
         }
 
-        Guid id = boardSpaceResolver.LandingCommands.RegisterPurchase(player, property, onDecision);
         LocalCommandBinding binding = boardSpaceResolver.CommandInput.Bind(player, id);
         pendingBuyer = player;
         pendingProperty = property;

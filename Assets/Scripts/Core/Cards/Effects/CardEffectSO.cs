@@ -11,29 +11,10 @@ public abstract class CardEffectSO : ScriptableObject
     public virtual bool ResolveDestinationSpace => false;
     public virtual bool RetainCardAfterResolution => false;
 
-    public abstract void Resolve(CardEffectContext context, Action completed);
+    public abstract void Resolve(CardEffectContext context);
 
-    protected static void ValidateArguments(
-        CardEffectContext context,
-        Action completed)
+    protected static void ValidateContext(CardEffectContext context)
     {
-        if (context == null)
-        {
-            throw new ArgumentNullException(nameof(context));
-        }
-
-        if (completed == null)
-        {
-            throw new ArgumentNullException(nameof(completed));
-        }
-    }
-
-    protected static void MoveForward(
-        CardEffectContext context,
-        int spacesToMove,
-        Action completed)
-    {
-        context.BoardSpaceResolver.MovePawnForward(context.Pawn, spacesToMove);
-        completed.Invoke();
+        if (context == null) throw new ArgumentNullException(nameof(context));
     }
 }

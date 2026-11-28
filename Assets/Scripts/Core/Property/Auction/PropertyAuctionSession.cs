@@ -17,9 +17,17 @@ public sealed class PropertyAuctionSession
     public bool IsComplete { get; private set; }
 
     public PropertyAuctionSession(IEnumerable<PlayerState> players, PlayerState firstBidder)
+        : this(players)
+    {
+        if (firstBidder == null) throw new ArgumentNullException(nameof(firstBidder));
+        bidderIndex = participants.IndexOf(firstBidder);
+        if (bidderIndex < 0) throw new ArgumentException("The first bidder must belong to the auction.", nameof(firstBidder));
+        AdvanceFrom(bidderIndex);
+    }
+
+    private PropertyAuctionSession(IEnumerable<PlayerState> players)
     {
         if (players == null) throw new ArgumentNullException(nameof(players));
-        if (firstBidder == null) throw new ArgumentNullException(nameof(firstBidder));
 
         participants = new List<PlayerState>();
         HashSet<int> playerIds = new();
@@ -34,13 +42,35 @@ public sealed class PropertyAuctionSession
         }
 
         participantsView = participants.AsReadOnly();
-        bidderIndex = participants.IndexOf(firstBidder);
-        if (bidderIndex < 0)
-        {
-            throw new ArgumentException("The first bidder must belong to the auction.", nameof(firstBidder));
-        }
+    }
 
-        AdvanceFrom(bidderIndex);
+    internal static PropertyAuctionSession Restore(AuctionSnapshot snapshot, Func<int, PlayerState> find)
+    {
+        List<PlayerState> players = new();
+        foreach (int participant in snapshot.Participants) players.Add(find(participant));
+        PropertyAuctionSession session = new(players)
+        {
+            bidderIndex = snapshot.Cursor,
+            IsComplete = snapshot.Settled,
+            CurrentBidder = snapshot.CurrentBidderId is int bidder ? find(bidder) : null,
+            HighestBidder = snapshot.HighestBidderId is int highBidder ? find(highBidder) : null,
+            HighestBid = snapshot.HighestBid
+        };
+        foreach (int id in snapshot.Withdrawn) session.withdrawn.Add(find(id));
+        return session;
+    }
+
+    internal AuctionSnapshot Capture(Guid landingId, string spaceId, Guid decision, bool awarded)
+    {
+        List<int> seats = new();
+        List<int> withdrawnSeats = new();
+        foreach (PlayerState player in participants)
+        {
+            seats.Add(player.PlayerId);
+            if (withdrawn.Contains(player)) withdrawnSeats.Add(player.PlayerId);
+        }
+        return new AuctionSnapshot(landingId, spaceId, seats, withdrawnSeats, bidderIndex,
+            CurrentBidder?.PlayerId, HighestBidder?.PlayerId, HighestBid, decision, IsComplete, awarded);
     }
 
     public bool CanBid(PlayerState player, int amount)

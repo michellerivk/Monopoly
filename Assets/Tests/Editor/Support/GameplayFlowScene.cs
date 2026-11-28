@@ -15,24 +15,24 @@ namespace Monopoly.Tests
             yield return WaitUntilReady(playerCount);
         }
 
-        public static IEnumerator WaitUntilReady(int playerCount)
+        public static IEnumerator WaitUntilReady(int playerCount, TurnPhase phase = TurnPhase.WaitingForRoll)
         {
             int startingFrame = Time.frameCount;
             double deadline = EditorApplication.timeSinceStartup + 15d;
             // Let Start, the first Animator evaluation, and canvas initialization finish.
-            while ((!IsReady(playerCount) || Time.frameCount - startingFrame < 2) &&
+            while ((!IsReady(playerCount, phase) || Time.frameCount - startingFrame < 2) &&
                    EditorApplication.timeSinceStartup < deadline)
             {
                 EditorApplication.QueuePlayerLoopUpdate();
                 yield return null;
             }
 
-            Assert.That(IsReady(playerCount), Is.True, Describe(playerCount));
+            Assert.That(IsReady(playerCount, phase), Is.True, Describe(playerCount));
             Assert.That(Time.frameCount - startingFrame, Is.GreaterThanOrEqualTo(2),
                 "The Editor advanced the test iterator without advancing runtime frames. " + Describe(playerCount));
         }
 
-        private static bool IsReady(int playerCount)
+        private static bool IsReady(int playerCount, TurnPhase phase)
         {
             Scene scene = SceneManager.GetActiveScene();
             if (!Application.isPlaying || scene.name != "Gameplay" || !scene.isLoaded) return false;
@@ -40,10 +40,11 @@ namespace Monopoly.Tests
                 .Where(session => session.gameObject.scene == scene).ToArray();
             if (sessions.Length != 1) return false;
             LocalGameSession game = sessions[0];
-            if (game.PlayerCount != playerCount || game.CurrentPlayer == null || game.IsGameOver ||
+            if (game.PlayerCount != playerCount || game.CurrentPlayer == null || game.IsGameOver != (phase == TurnPhase.GameOver) ||
                 game.PawnControllers.Any(pawn => pawn == null || pawn.PlayerState == null)) return false;
             TurnController turns = game.GetComponent<TurnController>();
-            return turns != null && turns.ActivePlayer == game.CurrentPlayer && turns.Phase == TurnPhase.WaitingForRoll &&
+            return turns != null && (phase == TurnPhase.GameOver || turns.ActivePlayer == game.CurrentPlayer) &&
+                turns.Phase == phase &&
                 Object.FindAnyObjectByType<PropertyFinanceView>(FindObjectsInactive.Include) != null &&
                 Object.FindAnyObjectByType<TradeView>(FindObjectsInactive.Include) != null;
         }

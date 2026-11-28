@@ -179,11 +179,7 @@ namespace Monopoly.Tests
             SetMoney(landingPlayer, 0);
             SetMoney(otherPlayer, 100);
             CardResolutionController cards = Object.FindAnyObjectByType<CardResolutionController>();
-            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-            CyclingCardDeck deck = (CyclingCardDeck)typeof(CardResolutionController).GetField("chanceCards", flags).GetValue(cards);
-            Queue<CardDefinitionSO> queue = (Queue<CardDefinitionSO>)typeof(CyclingCardDeck).GetField("cards", flags).GetValue(deck);
-            queue.Clear();
-            queue.Enqueue(AssetDatabase.LoadAssetAtPath<CardDefinitionSO>("Assets/Data/Cards/Chance/03 Advance To Bialik Street.asset"));
+            DebtTestCardDeck.SetNext(cards, CardDeckType.Chance, "Assets/Data/Cards/Chance/03 Advance To Bialik Street.asset");
             PropertyDefinitionSO property = (PropertyDefinitionSO)Object.FindAnyObjectByType<BoardView>().Definition.GetSpaceAt(24);
             LogAssert.Expect(LogType.Log, "Landed on: Chance");
             LogAssert.Expect(LogType.Log,

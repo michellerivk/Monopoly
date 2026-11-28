@@ -43,7 +43,28 @@ public sealed class TradeController : IDisposable
         resolver.BoardState.Mortgages.Changed += HandleMortgage;
         authority.ResultReady += HoldResult;
         view.SetVisible(false);
+        RestoreVisibleTrade();
         Refresh();
+    }
+
+    private void RestoreVisibleTrade()
+    {
+        if (turns.LogicalPhase != LogicalTurnPhase.Trading || Offer == null) return;
+        PlayerState proposer = authority.Proposer;
+        PlayerState recipient = Offer.Offer?.Recipient ?? Partners(proposer).FirstOrDefault();
+        if (recipient == null) return;
+        draft = new TradeDraft(proposer, recipient);
+        if (Offer.Offer is TradeOffer offer)
+        {
+            draft.OfferedCashText = offer.OfferedCash.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            draft.RequestedCashText = offer.RequestedCash.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            foreach (PropertyDefinitionSO property in offer.OfferedProperties) draft.Select(property, true, true);
+            foreach (PropertyDefinitionSO property in offer.RequestedProperties) draft.Select(property, false, true);
+        }
+        WatchMoney(true);
+        visible = true;
+        input.SetBlocked(true, false);
+        view.SetVisible(true);
     }
 
     private ITradeOfferReader Offer => authority.Current;

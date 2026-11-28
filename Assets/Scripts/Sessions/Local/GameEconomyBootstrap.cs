@@ -19,6 +19,7 @@ public sealed class GameEconomyBootstrap : MonoBehaviour
     private MortgageService mortgages;
     private PropertyDevelopmentSaleService sales;
     private LocalAuctionCommandHandler auctionCommands;
+    private LocalLandingResolution landingResolution;
 
     private void Awake()
     {
@@ -34,6 +35,10 @@ public sealed class GameEconomyBootstrap : MonoBehaviour
         BoardState board = resolver.BoardState;
         BoardDefinitionSO definition = boardView.Definition;
         LocalCommandCatalog catalog = new(definition, session.PawnControllers);
+        LocalMatchContentCatalog content = new(definition, cards.ChanceDeck, cards.CommunityChestDeck,
+            session.AvailablePawnIds);
+        MatchProgress progress = new();
+        cards.Initialize(catalog, content, progress, session.RestoreCandidate);
         mortgages = new MortgageService(board, new PropertyGroupCatalog(definition));
         sales = PropertyDevelopmentSaleServiceFactory.Create(definition, board);
         PropertyDevelopmentService development = PropertyDevelopmentServiceFactory.Create(definition, board);
@@ -43,16 +48,20 @@ public sealed class GameEconomyBootstrap : MonoBehaviour
         ITradeService tradeService = new TradeService(new TradeOfferValidator(tradeRules), new TradeSettlementService(board));
         LocalTradeCommandHandler trade = new(turns, catalog, tradeRules, tradeService);
         LocalTurnCommandHandler turn = new(turns);
-        LocalLandingCommandHandler landing = new(turns, catalog);
         LocalEconomyCommandHandler economy = new(turns, resolver.Payments, catalog, mortgages, development, sales);
         auctionCommands = new LocalAuctionCommandHandler(session, turns, board);
+        landingResolution = new LocalLandingResolution(resolver, turns, catalog, content, progress, cards.Authority,
+            auctionCommands);
+        LocalLandingCommandHandler landing = new(turns, catalog, landingResolution, cards.Authority, progress);
 
         GameCommandDispatcher dispatcher = new(catalog.ContainsSeat, turn, landing, auctionCommands, trade, economy);
         LocalCommandInput input = new(dispatcher, resolver.Presentation, catalog);
         session.InitializeCommands(input, trade);
         turns.InitializeCommands(input, turn);
-        resolver.InitializeCommands(input, landing, auctionCommands);
-        debtTurns = new DebtTurnCoordinator(resolver.Payments, turns, session, trade.CancelForDebt);
+        resolver.InitializeCommands(input, landing, auctionCommands, landingResolution);
+        debtTurns = new DebtTurnCoordinator(resolver.Payments, turns, session, trade.CancelForDebt, progress);
+        session.InitializeSnapshots(new LocalMatchSnapshotAdapter(session, turns, resolver, catalog, content, progress,
+            cards.Authority, landingResolution, auctionCommands, trade, dispatcher));
     }
 
     private void Start()
@@ -70,6 +79,7 @@ public sealed class GameEconomyBootstrap : MonoBehaviour
         finance?.Dispose();
         boardMortgages?.Dispose();
         debtTurns?.Dispose();
+        landingResolution?.Dispose();
         auctionCommands?.Dispose();
     }
 }

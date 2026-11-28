@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 public sealed class GameCommandDispatcher : IGameCommandDispatcher
 {
@@ -25,6 +26,35 @@ public sealed class GameCommandDispatcher : IGameCommandDispatcher
     public GameCommandResult Dispatch(GameCommandActor actor, GameCommand command)
     {
         lock (gate) return DispatchCore(actor, command);
+    }
+
+    public T ReadAtBoundary<T>(Func<long, T> read)
+    {
+        lock (gate)
+        {
+            if (executing || fault != null)
+                throw new InvalidOperationException("Match state requires a stable command boundary.");
+            return read(revision);
+        }
+    }
+
+    public T CaptureAtBoundary<T>(Func<long, IReadOnlyList<CommandReceiptSnapshot>, T> capture) =>
+        ReadAtBoundary(currentRevision => capture(currentRevision, receipts
+            .Select(entry => new CommandReceiptSnapshot(entry.Key.Seat, entry.Value.Command, entry.Value.Result))
+            .OrderBy(entry => entry.Result.Revision)
+            .ToArray()));
+
+    public void RestoreReceipts(MatchSnapshot snapshot)
+    {
+        lock (gate)
+        {
+            if (executing || fault != null || revision != 0 || receipts.Count != 0)
+                throw new InvalidOperationException("Receipt restoration requires a fresh dispatcher.");
+
+            foreach (CommandReceiptSnapshot entry in snapshot.Receipts)
+                receipts.Add((entry.ActorSeatId, entry.Command.CommandId), (entry.Command, entry.Result));
+            revision = snapshot.Revision;
+        }
     }
 
     private GameCommandResult DispatchCore(GameCommandActor actor, GameCommand command)

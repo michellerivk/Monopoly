@@ -30,6 +30,29 @@ internal sealed class LocalTradeCommandHandler : IGameCommandHandler
     public Guid DecisionId { get; private set; }
     public event Action ResultReady;
 
+    public TradeSnapshot Capture(LocalMatchContentCatalog content)
+    {
+        if (session == null) return null;
+        TradeOffer offer = session.Offer;
+        return new TradeSnapshot(Proposer.PlayerId, offer?.Recipient.PlayerId, DecisionId, session.Stage,
+            offer?.OfferedCash ?? 0, offer?.RequestedCash ?? 0,
+            offer?.OfferedProperties.Select(content.IdOf) ?? Array.Empty<string>(),
+            offer?.RequestedProperties.Select(content.IdOf) ?? Array.Empty<string>());
+    }
+
+    public void Restore(TradeSnapshot snapshot, LocalMatchContentCatalog content)
+    {
+        if (snapshot == null) return;
+        Proposer = catalog.FindPlayer(snapshot.ProposerId);
+        DecisionId = snapshot.DecisionId;
+        TradeOffer offer = snapshot.RecipientId is int recipient
+            ? new TradeOffer(Proposer, catalog.FindPlayer(recipient), snapshot.OfferedCash, snapshot.RequestedCash,
+                snapshot.OfferedProperties.Select(content.Find<PropertyDefinitionSO>),
+                snapshot.RequestedProperties.Select(content.Find<PropertyDefinitionSO>))
+            : null;
+        session = TradeOfferSession.Restore(Service, snapshot.Stage, offer);
+    }
+
     public GameCommandStatus Execute(GameCommandActor actor, GameCommand command)
     {
         if (command.Kind == GameCommandKind.OpenTrade) return Open(actor, command);

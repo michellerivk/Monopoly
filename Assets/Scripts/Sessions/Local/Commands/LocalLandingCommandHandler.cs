@@ -1,44 +1,31 @@
-using System;
-using System.Collections.Generic;
-
 internal sealed class LocalLandingCommandHandler : IGameCommandHandler
 {
     private readonly TurnController turns;
     private readonly LocalCommandCatalog catalog;
-    private (Guid Id, PlayerState Buyer, int Property, Action<bool> Apply) purchase;
-    private (Guid Id, PlayerState Recipient, Action Apply) card;
+    private readonly LocalLandingResolution landing;
+    private readonly LocalCardResolution cards;
+    private readonly MatchProgress progress;
 
-    public LocalLandingCommandHandler(TurnController turns, LocalCommandCatalog catalog)
+    public LocalLandingCommandHandler(TurnController turns, LocalCommandCatalog catalog,
+        LocalLandingResolution landing, LocalCardResolution cards, MatchProgress progress)
     {
         this.turns = turns;
         this.catalog = catalog;
+        this.landing = landing;
+        this.cards = cards;
+        this.progress = progress;
     }
 
-    public IReadOnlyList<GameCommandKind> Kinds { get; } = new[]
+    public System.Collections.Generic.IReadOnlyList<GameCommandKind> Kinds { get; } = new[]
     {
         GameCommandKind.BuyProperty, GameCommandKind.DeclinePurchase, GameCommandKind.AcknowledgeCard
     };
 
-    public Guid RegisterPurchase(PlayerState buyer, PropertyDefinitionSO property, Action<bool> apply)
-    {
-        if (purchase.Apply != null) throw new InvalidOperationException("A purchase decision is already pending.");
-        purchase = (Guid.NewGuid(), buyer, catalog.IndexOf(property), apply);
-        return purchase.Id;
-    }
-
-    public Guid RegisterCard(PlayerState recipient, Action apply)
-    {
-        if (card.Apply != null) throw new InvalidOperationException("A card acknowledgement is already pending.");
-        card = (Guid.NewGuid(), recipient, apply);
-        return card.Id;
-    }
-
-    public bool IsPendingPurchase(Guid id) => purchase.Apply != null && purchase.Id == id;
+    public bool IsPendingPurchase(System.Guid id) => progress.Purchase?.DecisionId == id;
 
     public GameCommandStatus Execute(GameCommandActor actor, GameCommand command)
     {
         if (turns.LogicalPhase != LogicalTurnPhase.ResolvingLanding) return GameCommandStatus.WrongPhase;
-
         return command.Kind == GameCommandKind.AcknowledgeCard
             ? AcknowledgeCard(actor, command)
             : DecidePurchase(actor, command);
@@ -46,24 +33,24 @@ internal sealed class LocalLandingCommandHandler : IGameCommandHandler
 
     private GameCommandStatus DecidePurchase(GameCommandActor actor, GameCommand command)
     {
-        if (!IsPendingPurchase(command.DecisionId)) return GameCommandStatus.InvalidDecision;
-        if (purchase.Buyer.PlayerId != actor.SeatId || purchase.Buyer.IsBankrupt) return GameCommandStatus.WrongActor;
-        if (purchase.Property != command.PropertyIndex) return GameCommandStatus.InvalidTarget;
+        PurchaseDecision purchase = progress.Purchase;
+        if (purchase == null || purchase.DecisionId != command.DecisionId) return GameCommandStatus.InvalidDecision;
+        if (purchase.BuyerId != actor.SeatId || catalog.FindPlayer(actor.SeatId).IsBankrupt) return GameCommandStatus.WrongActor;
+        PropertyDefinitionSO property = catalog.FindProperty(command.PropertyIndex.Value);
+        if (property == null || landing.IdOf(property) != purchase.SpaceId) return GameCommandStatus.InvalidTarget;
 
-        Action<bool> apply = purchase.Apply;
-        purchase = default;
-        apply(command.Kind == GameCommandKind.BuyProperty);
+        landing.DecidePurchase(command.Kind == GameCommandKind.BuyProperty);
         return GameCommandStatus.Accepted;
     }
 
     private GameCommandStatus AcknowledgeCard(GameCommandActor actor, GameCommand command)
     {
-        if (card.Apply == null || card.Id != command.DecisionId) return GameCommandStatus.InvalidDecision;
-        if (card.Recipient.PlayerId != actor.SeatId || card.Recipient.IsBankrupt) return GameCommandStatus.WrongActor;
+        CardProgress card = progress.Card;
+        if (card?.Stage != CardProgressStage.AwaitingAcknowledgement || card.Id != command.DecisionId)
+            return GameCommandStatus.InvalidDecision;
+        if (card.PlayerId != actor.SeatId || catalog.FindPlayer(actor.SeatId).IsBankrupt) return GameCommandStatus.WrongActor;
 
-        Action apply = card.Apply;
-        card = default;
-        apply();
+        cards.Acknowledge();
         return GameCommandStatus.Accepted;
     }
 }

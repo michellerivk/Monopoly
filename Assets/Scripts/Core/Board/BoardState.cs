@@ -10,6 +10,22 @@ public sealed class BoardState : IPropertyOwnershipReader, IPropertyDevelopmentR
     public event Action<PropertyDefinitionSO, PlayerState> OwnershipChanged;
     public event Action<PropertyDefinitionSO, int> DevelopmentLevelChanged;
 
+    internal void RestoreProperty(PropertyDefinitionSO property, PlayerState owner, int level, bool mortgaged)
+    {
+        if (owner == null) return;
+        propertyOwners.Add(property, owner);
+        owner.AddProperty(property);
+        if (level > 0) developmentLevels.Add(property, level);
+        Mortgages.SetMortgaged(property, mortgaged, notify: false);
+    }
+
+    internal void PublishRestoredProperty(PropertyDefinitionSO property)
+    {
+        NotifyOwnershipChanged(property);
+        DevelopmentLevelChanged?.Invoke(property, GetDevelopmentLevel(property));
+        Mortgages.NotifyChanged(property);
+    }
+
     public PlayerState GetOwner(PropertyDefinitionSO property)
     {
         if (property == null)

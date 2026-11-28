@@ -19,6 +19,20 @@ public sealed class TurnStateMachine
     public DiceRoll CurrentRoll { get; private set; }
     public event Action<LogicalTurnPhase> PhaseChanged;
 
+    public TurnSnapshot Capture(Guid decisionId, string resolvedSpaceId) =>
+        new(Phase, phaseBeforeDebt, phaseBeforeTrade, decisionId, resolvedSpaceId,
+            CurrentRoll.DieA > 0 ? CurrentRoll : null, doublesRule.ConsecutiveDoubles, doublesOutcome);
+
+    public void Restore(TurnSnapshot snapshot)
+    {
+        doublesRule.RestoreCounter(snapshot.ConsecutiveDoubles);
+        CurrentRoll = snapshot.Roll.GetValueOrDefault();
+        doublesOutcome = snapshot.DoublesOutcome;
+        phaseBeforeDebt = snapshot.PhaseBeforeDebt;
+        phaseBeforeTrade = snapshot.PhaseBeforeTrade;
+        Phase = snapshot.Phase;
+    }
+
     public void BeginTurn(bool isBankrupt, bool isInJail)
     {
         if (Phase != LogicalTurnPhase.Idle)

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -19,8 +20,14 @@ public class LocalGameSession : MonoBehaviour
     public int PlayerCount => pawnControllers.Length;
     public IReadOnlyList<PawnController> PawnControllers => pawnControllers;
     public PlayerSetupData SetupData { get; private set; }
+    public Guid MatchId { get; private set; }
+    public IGameStateReader StateReader => snapshots;
     internal LocalCommandInput CommandInput { get; private set; }
     internal LocalTradeCommandHandler TradeCommands { get; private set; }
+    internal MatchSnapshot RestoreCandidate { get; private set; }
+    internal IEnumerable<string> AvailablePawnIds => availablePawnControllers.Select(
+        pawn => pawn.GetComponent<PlayerRuntime>().PawnId);
+    private LocalMatchSnapshotAdapter snapshots;
 
     public event Action<PlayerState> GameEnded;
     public event Action<PlayerState> TurnStarted;
@@ -30,6 +37,11 @@ public class LocalGameSession : MonoBehaviour
         CommandInput = input;
         TradeCommands = trade;
     }
+
+    internal void InitializeSnapshots(LocalMatchSnapshotAdapter adapter) => snapshots = adapter;
+
+    public MatchSnapshot CaptureSnapshot() => snapshots.Capture();
+    public string PrepareSnapshotRestore(MatchSnapshot snapshot) => snapshots.PrepareRestore(snapshot);
 
     public PawnController GetPawnForPlayer(PlayerState player)
     {
@@ -47,11 +59,15 @@ public class LocalGameSession : MonoBehaviour
     private void Awake()
     {
         ValidateReferences();
-        SetupData = PlayerSetupDataStore.HasSetup
+        RestoreCandidate = LocalMatchRestoreInput.Take();
+        MatchId = RestoreCandidate?.MatchId ?? Guid.NewGuid();
+        SetupData = RestoreCandidate != null
+            ? new PlayerSetupData(RestoreCandidate.Players.Select(player => new PlayerSetupEntry(player.DisplayName, player.PawnId)))
+            : PlayerSetupDataStore.HasSetup
             ? PlayerSetupDataStore.Current
             : BuildDefaultSetupData();
         InitializePlayers(SetupData);
-        ActivePlayerIndex = ChooseStartPlayer();
+        ActivePlayerIndex = RestoreCandidate?.ActiveSeatId ?? ChooseStartPlayer();
     }
 
     private int ChooseStartPlayer()
@@ -181,7 +197,20 @@ public class LocalGameSession : MonoBehaviour
 
     private void Start()
     {
-        BeginNextTurn();
+        if (RestoreCandidate == null)
+        {
+            BeginNextTurn();
+            return;
+        }
+
+        MatchSnapshot snapshot = RestoreCandidate;
+        RestoreCandidate = null;
+        IsGameOver = snapshot.IsGameOver;
+        Winner = snapshot.WinnerId is int winner ? pawnControllers[winner].PlayerState : null;
+        CurrentPlayer = pawnControllers[ActivePlayerIndex].PlayerState;
+        snapshots.Restore(snapshot);
+        if (IsGameOver) GameEnded?.Invoke(Winner);
+        else TurnStarted?.Invoke(CurrentPlayer);
     }
 
     public void BeginNextTurn()

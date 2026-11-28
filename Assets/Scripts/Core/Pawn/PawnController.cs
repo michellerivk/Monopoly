@@ -50,4 +50,7 @@ public class PawnController : MonoBehaviour
     }
 
     internal void ShowPassGo() => PassedGo?.Invoke(PlayerState, passGoReward);
+
+    internal void SnapToCurrentSpace() =>
+        pawnView.transform.position = boardView.GetSpaceViewAt(CurrentSpaceIndex).PawnAnchor.position;
 }

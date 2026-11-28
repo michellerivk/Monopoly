@@ -4,9 +4,12 @@ public sealed class RequiredPaymentService : IRequiredPaymentService
 {
     private readonly IBankruptcySettlement bankruptcy;
     private bool settling;
+    private Action<PaymentResult> transientObserver;
     public PendingDebt CurrentDebt { get; private set; }
     public event Action DebtChanged;
     public event Action<BankruptcyResult> BankruptcySettled;
+    public event Action<PendingDebt, PaymentResult> PaymentResolved;
+    internal bool HasTransientObserver => transientObserver != null;
     public bool CanPay => !settling && CurrentDebt != null &&
         CurrentDebt.Payment.Debtor.Money >= CurrentDebt.Payment.Amount;
     public bool CanDeclareBankruptcy => !settling && CurrentDebt != null &&
@@ -19,20 +22,35 @@ public sealed class RequiredPaymentService : IRequiredPaymentService
 
     public void Request(PaymentRequest payment, Action<PaymentResult> completed)
     {
-        if (payment == null) throw new ArgumentNullException(nameof(payment));
         if (completed == null) throw new ArgumentNullException(nameof(completed));
+        Request(payment, new PaymentContinuation(PaymentContinuationKind.None, Guid.Empty), completed);
+    }
+
+    public void Request(PaymentRequest payment, PaymentContinuation continuation)
+    {
+        if (continuation == null) throw new ArgumentNullException(nameof(continuation));
+        Request(payment, continuation, null);
+    }
+
+    private void Request(PaymentRequest payment, PaymentContinuation continuation, Action<PaymentResult> observer)
+    {
+        if (payment == null) throw new ArgumentNullException(nameof(payment));
         if (CurrentDebt != null || settling) throw new InvalidOperationException("A debt is already being resolved.");
         if (payment.Debtor.IsBankrupt || payment.Creditor?.IsBankrupt == true)
             throw new InvalidOperationException("Bankrupt players cannot make or receive required payments.");
+        PendingDebt debt = new(payment, continuation, Guid.NewGuid());
         if (payment.Debtor.Money >= payment.Amount)
         {
             Transfer(payment);
-            completed(new PaymentResult(true, payment.Amount));
+            PublishResolution(debt, new PaymentResult(true, payment.Amount), observer);
             return;
         }
-        CurrentDebt = new PendingDebt(payment, completed);
+        CurrentDebt = debt;
+        transientObserver = observer;
         DebtChanged?.Invoke();
     }
+
+    internal void Restore(PendingDebt debt) => CurrentDebt = debt;
 
     public bool TryPayDebt()
     {
@@ -64,10 +82,18 @@ public sealed class RequiredPaymentService : IRequiredPaymentService
 
     private void Complete(PendingDebt debt, PaymentResult result)
     {
+        Action<PaymentResult> observer = transientObserver;
+        transientObserver = null;
         CurrentDebt = null;
-        // Restore the suspended turn before the source board/card callback continues.
+        // Restore the suspended turn before the source operation continues.
         DebtChanged?.Invoke();
-        debt.Complete(result);
+        PublishResolution(debt, result, observer);
+    }
+
+    private void PublishResolution(PendingDebt debt, PaymentResult result, Action<PaymentResult> observer)
+    {
+        if (debt.Continuation.Kind != PaymentContinuationKind.None) PaymentResolved?.Invoke(debt, result);
+        observer?.Invoke(result);
     }
 
     private static void Transfer(PaymentRequest payment)

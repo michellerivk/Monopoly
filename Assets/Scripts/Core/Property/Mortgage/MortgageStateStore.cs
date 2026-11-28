@@ -8,10 +8,12 @@ public sealed class MortgageStateStore : IMortgageStateReader
 
     public bool IsMortgaged(PropertyDefinitionSO property) => mortgaged.Contains(property);
 
-    internal void SetMortgaged(PropertyDefinitionSO property, bool value)
+    internal void SetMortgaged(PropertyDefinitionSO property, bool value, bool notify = true)
     {
         if (property == null) throw new ArgumentNullException(nameof(property));
         bool changed = value ? mortgaged.Add(property) : mortgaged.Remove(property);
-        if (changed) Changed?.Invoke(property, value);
+        if (changed && notify) Changed?.Invoke(property, value);
     }
+
+    internal void NotifyChanged(PropertyDefinitionSO property) => Changed?.Invoke(property, IsMortgaged(property));
 }

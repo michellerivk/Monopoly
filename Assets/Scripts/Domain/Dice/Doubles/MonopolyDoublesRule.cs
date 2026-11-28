@@ -4,6 +4,7 @@ public sealed class MonopolyDoublesRule : IDoublesRule
 {
     private readonly int maximumConsecutiveDoubles;
     private int consecutiveDoubles;
+    public int ConsecutiveDoubles => consecutiveDoubles;
 
     public MonopolyDoublesRule(int maximumConsecutiveDoubles = 3)
     {
@@ -18,6 +19,13 @@ public sealed class MonopolyDoublesRule : IDoublesRule
     public void BeginTurn()
     {
         consecutiveDoubles = 0;
+    }
+
+    public void RestoreCounter(int count)
+    {
+        if (count < 0 || count > maximumConsecutiveDoubles)
+            throw new ArgumentOutOfRangeException(nameof(count));
+        consecutiveDoubles = count;
     }
 
     public DoublesRollOutcome Evaluate(DiceRoll roll)

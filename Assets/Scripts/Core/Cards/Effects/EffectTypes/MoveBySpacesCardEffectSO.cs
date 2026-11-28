@@ -9,9 +9,9 @@ public sealed class MoveBySpacesCardEffectSO : CardEffectSO
 
     public override bool ResolveDestinationSpace => true;
 
-    public override void Resolve(CardEffectContext context, Action completed)
+    public override void Resolve(CardEffectContext context)
     {
-        ValidateArguments(context, completed);
+        ValidateContext(context);
 
         if (spacesToMove == 0)
         {
@@ -21,11 +21,10 @@ public sealed class MoveBySpacesCardEffectSO : CardEffectSO
 
         if (spacesToMove > 0)
         {
-            MoveForward(context, spacesToMove, completed);
+            context.BoardSpaceResolver.MovePawnForward(context.Pawn, spacesToMove);
             return;
         }
 
         context.BoardSpaceResolver.MovePawnBackward(context.Pawn, spacesToMove);
-        completed.Invoke();
     }
 }

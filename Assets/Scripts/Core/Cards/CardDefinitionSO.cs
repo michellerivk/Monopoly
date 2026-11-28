@@ -1,11 +1,5 @@
 using UnityEngine;
 
-public enum CardDeckType
-{
-    Chance,
-    CommunityChest
-}
-
 [CreateAssetMenu(fileName = "Card", menuName = "Cards/Card")]
 public sealed class CardDefinitionSO : ScriptableObject
 {

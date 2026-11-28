@@ -5,6 +5,17 @@ public sealed class GetOutOfJailCardStore
 {
     private readonly Dictionary<PlayerState, Queue<HeldJailCard>> cardsByPlayer = new();
 
+    internal IEnumerable<HeldCardSnapshot> Capture(IEnumerable<PlayerState> players,
+        Func<CardDefinitionSO, string> getId)
+    {
+        foreach (PlayerState player in players)
+        {
+            if (!cardsByPlayer.TryGetValue(player, out Queue<HeldJailCard> heldCards)) continue;
+            foreach (HeldJailCard held in heldCards)
+                yield return new HeldCardSnapshot(player.PlayerId, held.Card.DeckType, getId(held.Card));
+        }
+    }
+
     public void Hold(
         PlayerState player,
         CardDefinitionSO card,

@@ -6,15 +6,16 @@ public sealed class DebtTurnCoordinator : IDisposable
     private readonly TurnController turns;
     private readonly LocalGameSession session;
     private readonly Action cancelTradeForDebt;
-    private bool bankruptcyPending;
+    private readonly MatchProgress progress;
 
     public DebtTurnCoordinator(RequiredPaymentService payments, TurnController turns, LocalGameSession session,
-        Action cancelTradeForDebt)
+        Action cancelTradeForDebt, MatchProgress progress)
     {
         this.payments = payments;
         this.turns = turns;
         this.session = session;
         this.cancelTradeForDebt = cancelTradeForDebt;
+        this.progress = progress;
         payments.DebtChanged += HandleDebtChanged;
         payments.BankruptcySettled += HandleBankruptcy;
         turns.LogicalPhaseChanged += HandlePhaseChanged;
@@ -39,8 +40,11 @@ public sealed class DebtTurnCoordinator : IDisposable
             {
                 if (pawn != null) pawn.gameObject.SetActive(false);
             });
-            bankruptcyPending = true;
-            TryAdvance();
+            if (!session.IsGameOver)
+            {
+                progress.BankruptcyPending = true;
+                TryAdvance();
+            }
         });
     }
 
@@ -48,10 +52,10 @@ public sealed class DebtTurnCoordinator : IDisposable
 
     private void TryAdvance()
     {
-        if (!bankruptcyPending || payments.CurrentDebt != null || session.IsGameOver) return;
+        if (!progress.BankruptcyPending || payments.CurrentDebt != null || session.IsGameOver) return;
         if (turns.LogicalPhase is not (LogicalTurnPhase.WaitingForEndTurn or LogicalTurnPhase.WaitingForRoll
             or LogicalTurnPhase.WaitingForJailChoice)) return;
-        bankruptcyPending = false;
+        progress.BankruptcyPending = false;
         if (session.CheckForGameEnd()) return;
         turns.EndBankruptTurn();
     }

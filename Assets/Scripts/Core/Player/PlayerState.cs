@@ -29,6 +29,17 @@ public sealed class PlayerState
 
     internal void NotifyMoneyChanged() => OnMoneyChanged?.Invoke();
 
+    internal void Restore(PlayerSnapshot snapshot, int spaceIndex, int heldCards)
+    {
+        Money = snapshot.Money;
+        CurrentSpaceIndex = spaceIndex;
+        IsInJail = snapshot.IsInJail;
+        JailTurnCount = snapshot.JailTurns;
+        GetOutOfJailCardCount = heldCards;
+        IsBankrupt = snapshot.IsBankrupt;
+        MatchStatistics.RestoreRentCollected(snapshot.RentCollected);
+    }
+
     public PlayerState(int playerId, string displayName, int startingMoney, int startingSpaceIndex = 0)
     {
         if (playerId < 0)

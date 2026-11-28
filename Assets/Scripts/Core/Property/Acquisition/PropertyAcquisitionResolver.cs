@@ -26,7 +26,7 @@ public sealed class PropertyAcquisitionResolver : IPropertyAcquisitionResolver
             return;
         }
 
-        if (player.Money < property.PurchasePrice)
+        if (!CanOffer(player, property))
         {
             RequestAuction(player, property, completed);
             return;
@@ -44,22 +44,33 @@ public sealed class PropertyAcquisitionResolver : IPropertyAcquisitionResolver
         {
             if (decisionHandled) return;
             decisionHandled = true;
-            if (shouldPurchase && board.TryPurchase(property, player))
+            if (ApplyDecision(player, property, shouldPurchase))
             {
-                Debug.Log($"[Property] {player.DisplayName} purchased " +
-                    $"{property.DisplayName} for ${property.PurchasePrice} and now has {player.Money}.");
-                PropertyPurchased?.Invoke(player, property);
                 completed();
                 return;
             }
-
-            Debug.Log(shouldPurchase
-                ? $"[Property] {player.DisplayName} could not purchase {property.DisplayName} and still has {player.Money}."
-                : $"[Property] {player.DisplayName} declined {property.DisplayName} and still has {player.Money}.");
             RequestAuction(player, property, completed);
         });
     }
 
+    public bool CanOffer(PlayerState player, PropertyDefinitionSO property) =>
+        board.GetOwner(property) == null && player.Money >= property.PurchasePrice;
+
+    public bool ApplyDecision(PlayerState player, PropertyDefinitionSO property, bool shouldPurchase)
+    {
+        if (shouldPurchase && board.TryPurchase(property, player))
+        {
+            Debug.Log($"[Property] {player.DisplayName} purchased " +
+                $"{property.DisplayName} for ${property.PurchasePrice} and now has {player.Money}.");
+            PropertyPurchased?.Invoke(player, property);
+            return true;
+        }
+
+        Debug.Log(shouldPurchase
+            ? $"[Property] {player.DisplayName} could not purchase {property.DisplayName} and still has {player.Money}."
+            : $"[Property] {player.DisplayName} declined {property.DisplayName} and still has {player.Money}.");
+        return false;
+    }
     private void RequestAuction(PlayerState player, PropertyDefinitionSO property, Action completed)
     {
         if (board.GetOwner(property) != null)

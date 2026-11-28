@@ -8,7 +8,7 @@ internal sealed class LocalAuctionCommandHandler : IGameCommandHandler, IDisposa
     private readonly TurnController turns;
     private readonly BoardState board;
     private readonly IPropertyAuctionSettlement settlement;
-    private Action completeLanding;
+    private Guid landingId;
     private bool settling;
 
     public LocalAuctionCommandHandler(LocalGameSession game, TurnController turns, BoardState board)
@@ -28,21 +28,22 @@ internal sealed class LocalAuctionCommandHandler : IGameCommandHandler, IDisposa
     public PropertyAuctionResult Result { get; private set; }
     public Guid DecisionId { get; private set; }
     public event Action Changed;
+    public event Action<Guid> LandingCompleted;
+    private bool IsPending => Auction != null && Result == null;
 
-    public void Begin(PlayerState firstBidder, PropertyDefinitionSO property, Action completed)
+    public void Begin(PlayerState firstBidder, PropertyDefinitionSO property, Guid landing)
     {
         if (game.IsGameOver) return;
-        if (completeLanding != null) throw new InvalidOperationException("An auction is already active.");
-        if (completed == null) throw new ArgumentNullException(nameof(completed));
+        if (IsPending) throw new InvalidOperationException("An auction is already active.");
         if (board.GetOwner(property) != null)
         {
-            completed();
+            LandingCompleted?.Invoke(landing);
             return;
         }
 
         Property = property;
         Result = null;
-        completeLanding = completed;
+        landingId = landing;
         Auction = new PropertyAuctionSession(game.PawnControllers.Select(pawn => pawn.PlayerState), firstBidder);
         foreach (PlayerState player in Auction.Participants) player.OnMoneyChanged += HandleMoneyChanged;
         UpdateDecision();
@@ -51,7 +52,7 @@ internal sealed class LocalAuctionCommandHandler : IGameCommandHandler, IDisposa
     public GameCommandStatus Execute(GameCommandActor actor, GameCommand command)
     {
         if (turns.LogicalPhase != LogicalTurnPhase.ResolvingLanding) return GameCommandStatus.WrongPhase;
-        if (completeLanding == null || command.DecisionId != DecisionId) return GameCommandStatus.InvalidDecision;
+        if (!IsPending || command.DecisionId != DecisionId) return GameCommandStatus.InvalidDecision;
 
         PlayerState bidder = Auction.CurrentBidder;
         if (bidder == null || bidder.PlayerId != actor.SeatId || bidder.IsBankrupt) return GameCommandStatus.WrongActor;
@@ -67,7 +68,7 @@ internal sealed class LocalAuctionCommandHandler : IGameCommandHandler, IDisposa
 
     private void HandleMoneyChanged()
     {
-        if (settling || completeLanding == null || game.IsGameOver) return;
+        if (settling || !IsPending || game.IsGameOver) return;
         PlayerState previousBidder = Auction.CurrentBidder;
         Auction.RefreshEligibility();
         if (Auction.IsComplete || Auction.CurrentBidder != previousBidder) UpdateDecision();
@@ -93,17 +94,33 @@ internal sealed class LocalAuctionCommandHandler : IGameCommandHandler, IDisposa
         finally { settling = false; }
 
         UnsubscribeFromMoney();
-        Action completed = completeLanding;
-        completeLanding = null;
         DecisionId = Guid.Empty;
         Changed?.Invoke();
-        completed();
+        LandingCompleted?.Invoke(landingId);
     }
+
+    public AuctionSnapshot Capture(LocalMatchContentCatalog content) =>
+        Auction?.Capture(landingId, content.IdOf(Property), DecisionId, Result?.WasAwarded ?? false);
+
+    public void Restore(AuctionSnapshot snapshot, LocalMatchContentCatalog content, LocalCommandCatalog roster)
+    {
+        if (snapshot == null) return;
+        landingId = snapshot.LandingId;
+        DecisionId = snapshot.DecisionId;
+        Property = content.Find<PropertyDefinitionSO>(snapshot.SpaceId);
+        Auction = PropertyAuctionSession.Restore(snapshot, roster.FindPlayer);
+        if (snapshot.Settled)
+            Result = new PropertyAuctionResult(Auction.HighestBidder, Auction.HighestBid, snapshot.Awarded);
+        else
+            foreach (PlayerState player in Auction.Participants) player.OnMoneyChanged += HandleMoneyChanged;
+    }
+
+    public void PublishPending() { if (IsPending) Changed?.Invoke(); }
 
     private void HandleGameEnded(PlayerState winner)
     {
         UnsubscribeFromMoney();
-        completeLanding = null;
+        landingId = Guid.Empty;
         DecisionId = Guid.Empty;
         Auction = null;
         Property = null;

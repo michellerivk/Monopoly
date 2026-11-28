@@ -10,6 +10,9 @@ public sealed class TradeOfferSession : ITradeOfferReader
     {
         this.trades = trades ?? throw new ArgumentNullException(nameof(trades));
     }
+
+    internal static TradeOfferSession Restore(ITradeService trades, TradeStage stage, TradeOffer offer) =>
+        new(trades) { Stage = stage, Offer = offer };
     public TradeCheck Propose(TradeOffer offer)
     {
         if (Stage != TradeStage.Draft) return TradeCheck.Denied("This offer is already under review.");

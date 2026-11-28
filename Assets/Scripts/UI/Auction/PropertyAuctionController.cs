@@ -29,7 +29,7 @@ public sealed class PropertyAuctionController : MonoBehaviour
 
     private void OnEnable()
     {
-        boardSpaceResolver.AuctionRequested += authority.Begin;
+        boardSpaceResolver.AuctionPresentationAvailable = true;
         gameSession.GameEnded += HandleGameEnded;
         auctionView.BidRequested += Bid;
         auctionView.WithdrawRequested += Withdraw;
@@ -42,8 +42,8 @@ public sealed class PropertyAuctionController : MonoBehaviour
 
     private void OnDisable()
     {
-        if (boardSpaceResolver != null && authority != null)
-            boardSpaceResolver.AuctionRequested -= authority.Begin;
+        if (boardSpaceResolver != null)
+            boardSpaceResolver.AuctionPresentationAvailable = false;
         if (gameSession != null) gameSession.GameEnded -= HandleGameEnded;
         if (auctionView == null) return;
 

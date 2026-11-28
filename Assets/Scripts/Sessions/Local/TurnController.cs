@@ -195,7 +195,8 @@ public class TurnController : MonoBehaviour
                 break;
             case TurnRollAction.GoDirectlyToJail:
                 PresentPhase(TurnPhase.MovingPawn);
-                boardSpaceResolver.SendToJail(pawn, () => CompleteAtCurrentSpace(pawn));
+                boardSpaceResolver.SendToJail(pawn);
+                CompleteAtCurrentSpace(pawn);
                 break;
             case TurnRollAction.LeaveJailAndAdvance:
                 player.LeaveJail();
@@ -209,32 +210,38 @@ public class TurnController : MonoBehaviour
                 break;
             case TurnRollAction.RequestJailFine:
                 player.RecordJailTurn();
-                RequestJailFine(pawn, roll);
+                RequestJailFine(pawn);
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(action), action, null);
         }
     }
 
-    private void RequestJailFine(PawnController pawn, DiceRoll roll)
+    private void RequestJailFine(PawnController pawn)
     {
         PlayerState player = pawn.PlayerState;
         boardSpaceResolver.Payments.Request(new PaymentRequest(player, null, JailFine, PaymentReason.JailFine),
-            result => Presentation.Run(() =>
-            {
-                if (LogicalPhase == LogicalTurnPhase.GameOver) return;
+            new PaymentContinuation(PaymentContinuationKind.ResumeJailFine, Guid.NewGuid()));
+    }
 
-                JailFineResolved?.Invoke(player, JailFine, result.PaidInFull);
-                if (result.PaidInFull)
-                {
-                    player.LeaveJail();
-                    AdvanceAndResolve(pawn, roll.Total);
-                }
-                else
-                {
-                    CompleteAtCurrentSpace(pawn);
-                }
-            }));
+    internal void ResumeJailFine(PendingDebt debt, PaymentResult result)
+    {
+        if (LogicalPhase == LogicalTurnPhase.GameOver) return;
+        PlayerState player = debt.Payment.Debtor;
+        if (LogicalPhase != LogicalTurnPhase.ResolvingLanding || ActivePlayer != player)
+            throw new InvalidOperationException("The fine no longer belongs to the active jail turn.");
+
+        Presentation.Run(() =>
+        {
+            JailFineResolved?.Invoke(player, debt.Payment.Amount, result.PaidInFull);
+            if (result.PaidInFull)
+            {
+                player.LeaveJail();
+                AdvanceAndResolve(activePawn, turn.CurrentRoll.Total);
+            }
+            else
+                CompleteAtCurrentSpace(activePawn);
+        });
     }
 
     private void AdvanceAndResolve(PawnController pawn, int diceTotal)
@@ -309,6 +316,32 @@ public class TurnController : MonoBehaviour
         {
             Presentation.MarkMatchOver();
             turn.FinishGame();
+        });
+    }
+
+    internal TurnSnapshot Capture(LocalMatchContentCatalog content) =>
+        turn.Capture(CommandWindow, pendingResolvedSpace == null ? null : content.IdOf(pendingResolvedSpace));
+
+    internal void Restore(TurnSnapshot snapshot, PawnController pawn, LocalMatchContentCatalog content)
+    {
+        Presentation.Clear();
+        turn.Restore(snapshot);
+        activePawn = snapshot.Phase == LogicalTurnPhase.GameOver ? null : pawn;
+        pendingResolvedSpace = snapshot.ResolvedSpaceId == null ? null : content.Find<BoardSpaceSO>(snapshot.ResolvedSpaceId);
+        CommandWindow = snapshot.DecisionId;
+        presentedPhaseBeforeDebt = TurnPhase.ResolvingSpace;
+        if (snapshot.Phase == LogicalTurnPhase.GameOver) Presentation.MarkMatchOver();
+
+        PresentPhase(snapshot.Phase switch
+        {
+            LogicalTurnPhase.WaitingForRoll => TurnPhase.WaitingForRoll,
+            LogicalTurnPhase.WaitingForJailChoice => TurnPhase.WaitingForJailChoice,
+            LogicalTurnPhase.ResolvingLanding => TurnPhase.ResolvingSpace,
+            LogicalTurnPhase.ResolvingDebt => TurnPhase.ResolvingDebt,
+            LogicalTurnPhase.Trading => TurnPhase.Trading,
+            LogicalTurnPhase.WaitingForEndTurn => TurnPhase.WaitingForEndTurn,
+            LogicalTurnPhase.GameOver => TurnPhase.GameOver,
+            _ => throw new InvalidOperationException("The saved turn has no playable phase.")
         });
     }
 
