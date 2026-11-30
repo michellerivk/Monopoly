@@ -368,7 +368,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278190080
+    rgba: 4280030996
   m_fontColor: {r: 0.08, g: 0.09, b: 0.11, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -386,7 +386,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 0.27
+  m_fontSize: 0.2
   m_fontSizeBase: 0.27
   m_fontWeight: 700
   m_enableAutoSizing: 1
@@ -604,7 +604,7 @@ MonoBehaviour:
   m_enableAutoSizing: 1
   m_fontSizeMin: 0.075
   m_fontSizeMax: 0.18
-  m_fontStyle: 0
+  m_fontStyle: 1
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
   m_textAlignment: 65535

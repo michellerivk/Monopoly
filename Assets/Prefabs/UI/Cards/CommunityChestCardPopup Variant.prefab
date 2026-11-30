@@ -41,6 +41,14 @@ PrefabInstance:
       value: 0.043396115
       objectReference: {fileID: 0}
     - target: {fileID: 230006, guid: 3df81c4e2f534243bb9a415e4b2927bd, type: 3}
+      propertyPath: m_Type
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 230006, guid: 3df81c4e2f534243bb9a415e4b2927bd, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 3039210842713156157, guid: b2007e22917165e46ba6d9caf4017ec6, type: 3}
+    - target: {fileID: 230006, guid: 3df81c4e2f534243bb9a415e4b2927bd, type: 3}
       propertyPath: m_Color.b
       value: 0.5294118
       objectReference: {fileID: 0}
@@ -51,6 +59,10 @@ PrefabInstance:
     - target: {fileID: 230006, guid: 3df81c4e2f534243bb9a415e4b2927bd, type: 3}
       propertyPath: m_Color.r
       value: 0.09019608
+      objectReference: {fileID: 0}
+    - target: {fileID: 230006, guid: 3df81c4e2f534243bb9a415e4b2927bd, type: 3}
+      propertyPath: m_PixelsPerUnitMultiplier
+      value: 2.25
       objectReference: {fileID: 0}
     - target: {fileID: 240002, guid: 3df81c4e2f534243bb9a415e4b2927bd, type: 3}
       propertyPath: m_fontSize
@@ -139,6 +151,10 @@ PrefabInstance:
     - target: {fileID: 240005, guid: 3df81c4e2f534243bb9a415e4b2927bd, type: 3}
       propertyPath: m_ActiveFontFeatures.Array.size
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 240007, guid: 3df81c4e2f534243bb9a415e4b2927bd, type: 3}
+      propertyPath: m_fontStyle
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 240007, guid: 3df81c4e2f534243bb9a415e4b2927bd, type: 3}
       propertyPath: m_isOrthographic
@@ -246,6 +262,14 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 400001, guid: 3df81c4e2f534243bb9a415e4b2927bd, type: 3}
       propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 400002, guid: 3df81c4e2f534243bb9a415e4b2927bd, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 365
+      objectReference: {fileID: 0}
+    - target: {fileID: 400002, guid: 3df81c4e2f534243bb9a415e4b2927bd, type: 3}
+      propertyPath: m_AnchoredPosition.x
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 400002, guid: 3df81c4e2f534243bb9a415e4b2927bd, type: 3}
