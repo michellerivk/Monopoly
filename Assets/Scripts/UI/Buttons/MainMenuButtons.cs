@@ -8,12 +8,44 @@ public class MainMenuButtons : MonoBehaviour
     [SerializeField] private LocalCheckpointContentSO checkpointContent;
     [SerializeField] private TMP_Text checkpointStatus;
 
+    private PlayerSetupController playerSetup;
     private OnlineLobbyController onlineLobby;
 
     void Awake()
     {
         if (playerSetupScreen != null)
+        {
+            playerSetup = playerSetupScreen.GetComponentInChildren<PlayerSetupController>(true);
             playerSetupScreen.SetActive(false);
+        }
+    }
+
+    private void OnEnable()
+    {
+        if (playerSetup != null)
+        {
+            playerSetup.SetupSubmitted += StartLocalGame;
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (playerSetup != null)
+        {
+            playerSetup.SetupSubmitted -= StartLocalGame;
+        }
+    }
+
+    private void StartLocalGame(PlayerSetupData _)
+    {
+        SceneSwitcher sceneSwitcher = FindAnyObjectByType<SceneSwitcher>();
+        if (sceneSwitcher == null)
+        {
+            Debug.LogError("Could not start a local game because the scene loader is missing.", this);
+            return;
+        }
+
+        sceneSwitcher.LoadGameplay();
     }
 
     public void OpenLocalLobby()

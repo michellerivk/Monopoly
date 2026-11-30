@@ -347,8 +347,8 @@ MonoBehaviour:
   diceController: {fileID: 295100799}
   dicePairView: {fileID: 1198747363}
   boardView: {fileID: 1070257172}
-  boardSpaceResolver: {fileID: 87160992}
   jailCardUserBehaviour: {fileID: 864943116}
+  boardSpaceResolver: {fileID: 87160992}
 --- !u!114 &87160992
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -611,7 +611,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: a2e4c6f8b0d24a38a5187e3d92f6c1b4, type: 2}
+  - {fileID: 2100000, guid: a0d5b5103ff69274f908331ed63d02ca, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -749,6 +749,119 @@ Canvas:
   m_SortingLayerID: 0
   m_SortingOrder: 20
   m_TargetDisplay: 0
+--- !u!1 &189236786
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 189236787}
+  - component: {fileID: 189236790}
+  - component: {fileID: 189236789}
+  - component: {fileID: 189236788}
+  m_Layer: 0
+  m_Name: Plane
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &189236787
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 189236786}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.008726558, y: 0, z: 0, w: 0.999962}
+  m_LocalPosition: {x: 0, y: -0.2, z: 0}
+  m_LocalScale: {x: 8, y: 1, z: 8}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 627184977}
+  m_LocalEulerAnglesHint: {x: 1, y: 0, z: 0}
+--- !u!64 &189236788
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 189236786}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!23 &189236789
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 189236786}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 76c301310b68518449d3cf467562ff50, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &189236790
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 189236786}
+  m_Mesh: {fileID: 10209, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &189406414
 GameObject:
   m_ObjectHideFlags: 0
@@ -1718,13 +1831,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 410087039}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.40821788, y: -0.23456968, z: 0.10938163, w: 0.8754261}
+  m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 3, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 50, y: -30, z: 0}
+  m_LocalEulerAnglesHint: {x: 90, y: 0, z: 0}
 --- !u!114 &410087042
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2502,6 +2615,38 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 03399cc39b0d84d47a885d759e4e51a6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BoardSpaceView
+--- !u!1 &627184976
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 627184977}
+  m_Layer: 0
+  m_Name: Background
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &627184977
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 627184976}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 189236787}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &640292260
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8377,7 +8522,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
   m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
@@ -8400,7 +8545,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.GraphicRaycaster
   m_IgnoreReversedGraphics: 1
   m_BlockingObjects: 0
@@ -8429,7 +8574,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1a69e5bf5192473c819aaa672ba18b89, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JailChoiceController
   turnController: {fileID: 87160991}
   view: {fileID: 790220102}
@@ -8460,7 +8605,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a4c4b75fbfb2475ebdb78bc16815459d, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::JailChoiceView
 --- !u!1 &790230000
 GameObject:
@@ -8537,7 +8682,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
   m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
@@ -8560,7 +8705,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.GraphicRaycaster
   m_IgnoreReversedGraphics: 1
   m_BlockingObjects: 0
@@ -8589,7 +8734,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: efe0a29102e0495da70d88e3fae59eda, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PropertyAuctionController
   boardSpaceResolver: {fileID: 87160992}
   gameSession: {fileID: 87160993}
@@ -8621,8 +8766,59 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 22939fbba0084d7f94296e7193ec4ea3, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PropertyAuctionView
+--- !u!114 &790240010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 87160990}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b325f92c9e0d4f558f06a2843a2835cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameEconomyBootstrap
+  resolver: {fileID: 87160992}
+  session: {fileID: 87160993}
+  turns: {fileID: 87160991}
+  boardView: {fileID: 1070257172}
+  cards: {fileID: 864943116}
+  details: {fileID: 675689677}
+  canvasParent: {fileID: 1052592529}
+  gameplayCanvases:
+  - {fileID: 790200003}
+  - {fileID: 790200004}
+  - {fileID: 790200005}
+  - {fileID: 790220005}
+  - {fileID: 790230005}
+  boardInteraction: {fileID: 675689679}
+--- !u!114 &790250010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 87160990}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6674977f3b6474a892e615f28a3fd26, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TradeBootstrap
+  game: {fileID: 87160993}
+  turns: {fileID: 87160991}
+  resolver: {fileID: 87160992}
+  boardView: {fileID: 1070257172}
+  canvasParent: {fileID: 1052592529}
+  hudCanvas: {fileID: 314393462}
+  gameplayCanvases:
+  - {fileID: 790200003}
+  - {fileID: 790200004}
+  - {fileID: 790200005}
+  - {fileID: 790220005}
+  - {fileID: 790230005}
+  boardInteraction: {fileID: 675689679}
 --- !u!224 &791200001 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6561119748196327251, guid: 4d185da3794817f409625aa8eb0167d9, type: 3}
@@ -13281,6 +13477,10 @@ PrefabInstance:
       propertyPath: m_text
       value: 12
       objectReference: {fileID: 0}
+    - target: {fileID: 6991168382390267651, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
+      propertyPath: pawnAnchor
+      value: 
+      objectReference: {fileID: 0}
     - target: {fileID: 7072480703162431702, guid: 7553cff213ad95c46af08283b415dc11, type: 3}
       propertyPath: m_LocalPosition.x
       value: 1.05
@@ -15236,7 +15436,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 485bfff4bd6a5d246a5d4f4107ca543c, type: 2}
+  - {fileID: 2100000, guid: a0d5b5103ff69274f908331ed63d02ca, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -15703,54 +15903,4 @@ SceneRoots:
   - {fileID: 87160994}
   - {fileID: 1052592529}
   - {fileID: 9000000000000000001}
---- !u!114 &790240010
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 87160990}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b325f92c9e0d4f558f06a2843a2835cd, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::GameEconomyBootstrap
-  resolver: {fileID: 87160992}
-  session: {fileID: 87160993}
-  turns: {fileID: 87160991}
-  boardView: {fileID: 1070257172}
-  cards: {fileID: 864943116}
-  details: {fileID: 675689677}
-  canvasParent: {fileID: 1052592529}
-  gameplayCanvases:
-  - {fileID: 790200003}
-  - {fileID: 790200004}
-  - {fileID: 790200005}
-  - {fileID: 790220005}
-  - {fileID: 790230005}
-  boardInteraction: {fileID: 675689679}
---- !u!114 &790250010
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 87160990}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f6674977f3b6474a892e615f28a3fd26, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::TradeBootstrap
-  game: {fileID: 87160993}
-  turns: {fileID: 87160991}
-  resolver: {fileID: 87160992}
-  boardView: {fileID: 1070257172}
-  canvasParent: {fileID: 1052592529}
-  hudCanvas: {fileID: 314393462}
-  gameplayCanvases:
-  - {fileID: 790200003}
-  - {fileID: 790200004}
-  - {fileID: 790200005}
-  - {fileID: 790220005}
-  - {fileID: 790230005}
-  boardInteraction: {fileID: 675689679}
+  - {fileID: 627184977}

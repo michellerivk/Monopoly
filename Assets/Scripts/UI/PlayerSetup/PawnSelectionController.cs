@@ -98,7 +98,6 @@ public sealed class PawnSelectionController : MonoBehaviour
         }
 
         dialogInstance.Show(
-            playerIndex,
             options,
             model.GetSelectedOptionIndex(playerIndex),
             owners,

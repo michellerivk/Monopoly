@@ -587,234 +587,6 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 240003, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_isOrthographic
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 240003, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
-      objectReference: {fileID: 0}
-    - target: {fileID: 240003, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_ActiveFontFeatures.Array.size
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 240004, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_isOrthographic
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 240004, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4294111963
-      objectReference: {fileID: 0}
-    - target: {fileID: 240004, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
-      objectReference: {fileID: 0}
-    - target: {fileID: 240004, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_ActiveFontFeatures.Array.size
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 240005, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_isOrthographic
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 240005, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4280556567
-      objectReference: {fileID: 0}
-    - target: {fileID: 240005, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
-      objectReference: {fileID: 0}
-    - target: {fileID: 240005, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_ActiveFontFeatures.Array.size
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 240006, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_isOrthographic
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 240006, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4280556567
-      objectReference: {fileID: 0}
-    - target: {fileID: 240006, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
-      objectReference: {fileID: 0}
-    - target: {fileID: 240006, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_ActiveFontFeatures.Array.size
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 240007, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_isOrthographic
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 240007, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4280556567
-      objectReference: {fileID: 0}
-    - target: {fileID: 240007, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
-      objectReference: {fileID: 0}
-    - target: {fileID: 240007, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_ActiveFontFeatures.Array.size
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 240008, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_isOrthographic
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 240008, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4280556567
-      objectReference: {fileID: 0}
-    - target: {fileID: 240008, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
-      objectReference: {fileID: 0}
-    - target: {fileID: 240008, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_ActiveFontFeatures.Array.size
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 240009, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_isOrthographic
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 240009, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4284241743
-      objectReference: {fileID: 0}
-    - target: {fileID: 240009, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
-      objectReference: {fileID: 0}
-    - target: {fileID: 240009, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_ActiveFontFeatures.Array.size
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 240010, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_isOrthographic
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 240010, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4280556567
-      objectReference: {fileID: 0}
-    - target: {fileID: 240010, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
-      objectReference: {fileID: 0}
-    - target: {fileID: 240010, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_ActiveFontFeatures.Array.size
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 240020, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_isOrthographic
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 240020, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4280556567
-      objectReference: {fileID: 0}
-    - target: {fileID: 240020, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
-      objectReference: {fileID: 0}
-    - target: {fileID: 240020, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_ActiveFontFeatures.Array.size
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 240030, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_isOrthographic
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 240030, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4280556567
-      objectReference: {fileID: 0}
-    - target: {fileID: 240030, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
-      objectReference: {fileID: 0}
-    - target: {fileID: 240030, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_ActiveFontFeatures.Array.size
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 240040, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_isOrthographic
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 240040, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4280556567
-      objectReference: {fileID: 0}
-    - target: {fileID: 240040, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
-      objectReference: {fileID: 0}
-    - target: {fileID: 240040, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_ActiveFontFeatures.Array.size
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 240050, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_isOrthographic
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 240050, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4284241743
-      objectReference: {fileID: 0}
-    - target: {fileID: 240050, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
-      objectReference: {fileID: 0}
-    - target: {fileID: 240050, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_ActiveFontFeatures.Array.size
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 240060, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_isOrthographic
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 240060, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
-      objectReference: {fileID: 0}
-    - target: {fileID: 240060, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_ActiveFontFeatures.Array.size
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 250060, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.size
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 250060, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Mode
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 250060, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Target
-      value: 
-      objectReference: {fileID: 1788829473}
-    - target: {fileID: 250060, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_CallState
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 250060, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_MethodName
-      value: LoadGameplay
-      objectReference: {fileID: 0}
-    - target: {fileID: 250060, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_TargetAssemblyTypeName
-      value: SceneSwitcher, Assembly-CSharp
-      objectReference: {fileID: 0}
-    - target: {fileID: 250060, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[1].m_Arguments.m_ObjectArgumentAssemblyTypeName
-      value: UnityEngine.Object, UnityEngine
-      objectReference: {fileID: 0}
     - target: {fileID: 400000, guid: f5000000000000000000000000000001, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -896,172 +668,24 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 400006, guid: f5000000000000000000000000000001, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 400006, guid: f5000000000000000000000000000001, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 400006, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_AnchorMin.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 699814, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_isOrthographic
+      propertyPath: m_AnchorMin.x
       value: 1
       objectReference: {fileID: 0}
-    - target: {fileID: 699814, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 3211683420
-      objectReference: {fileID: 0}
-    - target: {fileID: 699814, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
-      objectReference: {fileID: 0}
-    - target: {fileID: 699814, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_ActiveFontFeatures.Array.size
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 699820, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_isOrthographic
+    - target: {fileID: 400007, guid: f5000000000000000000000000000001, type: 3}
+      propertyPath: m_AnchorMax.x
       value: 1
       objectReference: {fileID: 0}
-    - target: {fileID: 699820, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 3211683420
-      objectReference: {fileID: 0}
-    - target: {fileID: 699820, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
-      objectReference: {fileID: 0}
-    - target: {fileID: 699820, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_ActiveFontFeatures.Array.size
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 699824, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_isOrthographic
+    - target: {fileID: 400007, guid: f5000000000000000000000000000001, type: 3}
+      propertyPath: m_AnchorMax.y
       value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 699824, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 3211683420
-      objectReference: {fileID: 0}
-    - target: {fileID: 699824, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
-      objectReference: {fileID: 0}
-    - target: {fileID: 699824, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_ActiveFontFeatures.Array.size
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 699858, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_isOrthographic
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 699858, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 3211683420
-      objectReference: {fileID: 0}
-    - target: {fileID: 699858, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
-      objectReference: {fileID: 0}
-    - target: {fileID: 699858, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_ActiveFontFeatures.Array.size
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 700808, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_text
-      value: "\u200B"
-      objectReference: {fileID: 0}
-    - target: {fileID: 700808, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_isRichText
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 700808, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_isOrthographic
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 700808, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4280556567
-      objectReference: {fileID: 0}
-    - target: {fileID: 700808, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
-      objectReference: {fileID: 0}
-    - target: {fileID: 700808, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_ActiveFontFeatures.Array.size
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 700820, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_text
-      value: "\u200B"
-      objectReference: {fileID: 0}
-    - target: {fileID: 700820, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_isRichText
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 700820, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_isOrthographic
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 700820, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4280556567
-      objectReference: {fileID: 0}
-    - target: {fileID: 700820, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
-      objectReference: {fileID: 0}
-    - target: {fileID: 700820, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_ActiveFontFeatures.Array.size
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 700830, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_text
-      value: "\u200B"
-      objectReference: {fileID: 0}
-    - target: {fileID: 700830, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_isRichText
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 700830, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_isOrthographic
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 700830, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4280556567
-      objectReference: {fileID: 0}
-    - target: {fileID: 700830, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
-      objectReference: {fileID: 0}
-    - target: {fileID: 700830, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_ActiveFontFeatures.Array.size
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 700906, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_text
-      value: "\u200B"
-      objectReference: {fileID: 0}
-    - target: {fileID: 700906, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_isRichText
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 700906, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_isOrthographic
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 700906, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_fontColor32.rgba
-      value: 4280556567
-      objectReference: {fileID: 0}
-    - target: {fileID: 700906, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_TextStyleHashCode
-      value: -1183493901
-      objectReference: {fileID: 0}
-    - target: {fileID: 700906, guid: f5000000000000000000000000000001, type: 3}
-      propertyPath: m_ActiveFontFeatures.Array.size
-      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1085,22 +709,15 @@ PrefabInstance:
       propertyPath: m_Name
       value: SceneManager
       objectReference: {fileID: 0}
+    - target: {fileID: 7000000000000000045, guid: 6ac490aa453f1af428e8058da854803b, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0.06750488
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 6ac490aa453f1af428e8058da854803b, type: 3}
---- !u!114 &1788829473 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8863990490038555717, guid: 6ac490aa453f1af428e8058da854803b, type: 3}
-  m_PrefabInstance: {fileID: 1788829471}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0e1c8d8164a0fee488ad8180a5388aab, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SceneSwitcher
 --- !u!1001 &880100000000000200
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1360,6 +977,10 @@ PrefabInstance:
     - target: {fileID: 400000, guid: f6000000000000000000000000000001, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4696946608290715621, guid: f6000000000000000000000000000001, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 2.4980469
       objectReference: {fileID: 0}
     - target: {fileID: 8030303140741098333, guid: f6000000000000000000000000000001, type: 3}
       propertyPath: playerSetupScreen
