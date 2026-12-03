@@ -23,6 +23,7 @@ public class LocalGameSession : MonoBehaviour, ILocalMatchView
     public PlayerSetupData SetupData { get; private set; }
     public Guid MatchId { get; private set; }
     internal string RestoreNotice { get; private set; }
+    internal bool AutosaveEnabled { get; private set; }
     public IGameStateReader StateReader => snapshots;
     internal MatchSnapshot RestoreCandidate { get; private set; }
     internal IEnumerable<string> AvailablePawnIds => availablePawnControllers.Select(
@@ -54,8 +55,9 @@ public class LocalGameSession : MonoBehaviour, ILocalMatchView
     private void Awake()
     {
         ValidateReferences();
-        RestoreCandidate = LocalMatchRestoreInput.Take(out string restoreNotice);
+        RestoreCandidate = LocalMatchLaunchInput.Take(out string restoreNotice, out bool enableAutosave);
         RestoreNotice = restoreNotice;
+        AutosaveEnabled = enableAutosave;
         MatchId = RestoreCandidate?.MatchId ?? Guid.NewGuid();
         SetupData = RestoreCandidate != null
             ? new PlayerSetupData(RestoreCandidate.Players.Select(player => new PlayerSetupEntry(player.DisplayName, player.PawnId)))

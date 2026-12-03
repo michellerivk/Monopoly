@@ -11,6 +11,7 @@ public sealed class GameEconomyBootstrap : MonoBehaviour
     [SerializeField] private CardResolutionController cards;
     [SerializeField] private PropertyDetailsController details;
     [SerializeField] private Transform canvasParent;
+    [SerializeField] private LocalSaveStatus saveStatus;
     [SerializeField] private CanvasGroup[] gameplayCanvases;
     [SerializeField] private BoardSpaceInteractionRouter boardInteraction;
     private DebtTurnCoordinator debtTurns;
@@ -19,7 +20,7 @@ public sealed class GameEconomyBootstrap : MonoBehaviour
     private IPropertyFinanceRules financeRules;
     private LocalAuctionCommandHandler auctionCommands;
     private LocalLandingResolution landingResolution;
-    private LocalCheckpointCoordinator checkpoints;
+    private CheckpointAutosave autosave;
 
     internal IGameCommandDispatcher CommandDispatcher { get; private set; }
 
@@ -49,7 +50,12 @@ public sealed class GameEconomyBootstrap : MonoBehaviour
         LocalCommandCatalog catalog = new(definition, session.PawnControllers);
         LocalMatchContentCatalog content = new(definition, cards.ChanceDeck, cards.CommunityChestDeck,
             session.AvailablePawnIds);
-        checkpoints = new LocalCheckpointCoordinator(LocalCheckpointStoreFactory.Create(content));
+        if (session.AutosaveEnabled)
+        {
+            LocalCheckpointCoordinator checkpoints = new(LocalCheckpointStoreFactory.Create(content));
+            autosave = new CheckpointAutosave(session.RestoreCandidate?.Revision ?? 0,
+                () => checkpoints.Save(session.CaptureSnapshot));
+        }
         MatchProgress progress = new();
         cards.Initialize(catalog, content, progress, session.RestoreCandidate);
         MortgageService mortgages = new(board, new PropertyGroupCatalog(definition));
@@ -93,7 +99,22 @@ public sealed class GameEconomyBootstrap : MonoBehaviour
             turns, resolver.Presentation, details,
             new FinanceInputGate(gameplayCanvases, boardInteraction));
         boardMortgages = new BoardMortgagePresenter(boardView, board.Mortgages);
-        LocalCheckpointControls.Create(canvasParent, session.CaptureSnapshot, session.RestoreNotice, checkpoints);
+        if (saveStatus != null) saveStatus.Show(session.RestoreNotice);
+    }
+
+    private void LateUpdate() => SaveProgress();
+
+    private void OnApplicationQuit() => SaveProgress();
+
+    private void OnApplicationPause(bool paused)
+    {
+        if (paused) SaveProgress();
+    }
+
+    private void SaveProgress()
+    {
+        CheckpointSaveResult result = autosave?.SaveIfChanged(CommandDispatcher.Revision);
+        if (result != null && saveStatus != null) saveStatus.Show(result.Succeeded ? string.Empty : result.Message);
     }
 
     private void OnDestroy()

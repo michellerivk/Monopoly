@@ -93,7 +93,7 @@ public sealed class SceneSwitcher : MonoBehaviour
             yield return null;
         }
 
-        if (snapshot != null) LocalMatchRestoreInput.Stage(snapshot, notice);
+        if (sceneName == "Gameplay") LocalMatchLaunchInput.Stage(snapshot, notice, enableAutosave: true);
         operation.allowSceneActivation = true;
     }
 
