@@ -13,4 +13,5 @@ MonoBehaviour:
   m_Name: Space_20-Free_Parking
   m_EditorClassIdentifier: Assembly-CSharp::BoardSpaceSO
   spaceType: 8
-  Index: 20
+  displayName: 
+  tileIcon: {fileID: -4635508619319296009, guid: fb1f3ec8d71082644b4858ff51fb9a82, type: 3}

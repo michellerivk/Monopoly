@@ -13,4 +13,5 @@ MonoBehaviour:
   m_Name: Space_22-Chance
   m_EditorClassIdentifier: Assembly-CSharp::BoardSpaceSO
   spaceType: 5
-  Index: 22
+  displayName: 
+  tileIcon: {fileID: -133461019401410693, guid: b8577131e0e6b8640a7bb783e5883ea6, type: 3}

@@ -13,4 +13,5 @@ MonoBehaviour:
   m_Name: Space_17-Community_Chest
   m_EditorClassIdentifier: Assembly-CSharp::BoardSpaceSO
   spaceType: 6
-  Index: 17
+  displayName: 
+  tileIcon: {fileID: 2536748372536480075, guid: 0e25bad348e702b4e986fd54a4349e7f, type: 3}

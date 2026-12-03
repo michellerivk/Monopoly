@@ -13,4 +13,5 @@ MonoBehaviour:
   m_Name: Space_05-Reading_Railroad
   m_EditorClassIdentifier: Assembly-CSharp::BoardSpaceSO
   spaceType: 2
-  Index: 5
+  displayName: 
+  tileIcon: {fileID: -1667776950913365875, guid: a18e42e3921e07344890ed9f7849c072, type: 3}
