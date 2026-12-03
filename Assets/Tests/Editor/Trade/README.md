@@ -39,7 +39,8 @@ Architecture:
 - `TradeDraft`, `TradePresenter`, and display models keep selection/formatting out of gameplay state.
 - `ITradeView`, its view/factories, and the controller separate rendering from commands. Property
   rows are reused while editing so cash input and scrolling stay stable.
-- `TradeBootstrap` supplies dependencies and creates the HUD button and runtime panel in Gameplay.
+- `TradeBootstrap` binds the Trade Button and Trade Window prefab instances in Gameplay.
+  The property lists populate from the Trade Property Row prefab.
   `TurnController` suspends its original phase, and `IGameplayModalInput` blocks background controls.
 
 Run `Monopoly.Tests.TradeOfferSessionTests`, `TradeDraftTests`, `TradeSettlementTests`, and

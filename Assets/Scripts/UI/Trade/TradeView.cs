@@ -6,33 +6,46 @@ using UnityEngine.UI;
 
 public sealed class TradeView : MonoBehaviour, ITradeView
 {
-    private TMP_Text heading;
-    private TMP_Text partner;
-    private TMP_Text status;
-    private TradeSideView offered;
-    private TradeSideView requested;
+    [SerializeField] private TMP_Text heading;
+    [SerializeField] private TMP_Text partner;
+    [SerializeField] private TMP_Text status;
+    [SerializeField] private TradeSideView offered;
+    [SerializeField] private TradeSideView requested;
+    [SerializeField] private Button previousPartnerButton;
+    [SerializeField] private Button nextPartnerButton;
+    [SerializeField] private Button proposeButton;
+    [SerializeField] private Button acceptButton;
+    [SerializeField] private Button declineButton;
+    [SerializeField] private Button editButton;
+    [SerializeField] private Button closeButton;
+    [SerializeField] private TMP_Text closeLabel;
+    [SerializeField] private string draftCloseText = "CANCEL";
+    [SerializeField] private string resultCloseText = "CONTINUE";
+
     private Button entry;
     private readonly Dictionary<TradeAction, Button> buttons = new();
     public event Action<TradeAction> ActionRequested;
     public event Action<bool, string> CashChanged;
     public event Action<PropertyDefinitionSO, bool, bool> PropertySelected;
 
-    public void Initialize(TMP_Text heading, TMP_Text partner, TMP_Text status,
-        TradeSideView offered, TradeSideView requested, Button entry)
+    internal void Initialize(Button entry)
     {
-        this.heading = heading;
-        this.partner = partner;
-        this.status = status;
-        this.offered = offered;
-        this.requested = requested;
         this.entry = entry;
         entry.onClick.AddListener(Open);
         offered.CashChanged += HandleOfferedCash;
         requested.CashChanged += HandleRequestedCash;
         offered.PropertySelected += HandleOfferedProperty;
         requested.PropertySelected += HandleRequestedProperty;
+        BindButton(TradeAction.PreviousPartner, previousPartnerButton);
+        BindButton(TradeAction.NextPartner, nextPartnerButton);
+        BindButton(TradeAction.Propose, proposeButton);
+        BindButton(TradeAction.Accept, acceptButton);
+        BindButton(TradeAction.Decline, declineButton);
+        BindButton(TradeAction.Edit, editButton);
+        BindButton(TradeAction.Close, closeButton);
     }
-    public void AddButton(TradeAction action, Button button)
+
+    private void BindButton(TradeAction action, Button button)
     {
         buttons.Add(action, button);
         button.onClick.AddListener(() => ActionRequested?.Invoke(action));
@@ -66,8 +79,7 @@ public sealed class TradeView : MonoBehaviour, ITradeView
                 _ => true
             };
         }
-        Button close = buttons[TradeAction.Close];
-        close.GetComponentInChildren<TMP_Text>().text = draft ? "CANCEL" : "CONTINUE";
+        closeLabel.text = draft ? draftCloseText : resultCloseText;
     }
     private void Open()
     {
@@ -77,9 +89,15 @@ public sealed class TradeView : MonoBehaviour, ITradeView
     private void HandleRequestedCash(string text) => CashChanged?.Invoke(false, text);
     private void HandleOfferedProperty(PropertyDefinitionSO property, bool selected) => PropertySelected?.Invoke(property, true, selected);
     private void HandleRequestedProperty(PropertyDefinitionSO property, bool selected) => PropertySelected?.Invoke(property, false, selected);
-    private void OnDestroy()
+    internal void UnbindEntryButton()
     {
         if (entry != null) entry.onClick.RemoveListener(Open);
+        entry = null;
+    }
+
+    private void OnDestroy()
+    {
+        UnbindEntryButton();
         if (offered != null) { offered.CashChanged -= HandleOfferedCash; offered.PropertySelected -= HandleOfferedProperty; }
         if (requested != null) { requested.CashChanged -= HandleRequestedCash; requested.PropertySelected -= HandleRequestedProperty; }
     }

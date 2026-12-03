@@ -4,21 +4,16 @@ using UnityEngine;
 
 public sealed class TradeSideView : MonoBehaviour
 {
-    private TMP_Text playerName;
-    private TMP_Text balance;
-    private TMP_Text cashLabel;
-    private TMP_InputField cashInput;
-    private TradePropertyListView properties;
+    [SerializeField] private TMP_Text playerName;
+    [SerializeField] private TMP_Text balance;
+    [SerializeField] private TMP_InputField cashInput;
+    [SerializeField] private TradePropertyListView properties;
+
     public event Action<string> CashChanged;
     public event Action<PropertyDefinitionSO, bool> PropertySelected;
-    public void Initialize(TMP_Text playerName, TMP_Text balance, TMP_Text cashLabel,
-        TMP_InputField cashInput, TradePropertyListView properties)
+
+    private void Awake()
     {
-        this.playerName = playerName;
-        this.balance = balance;
-        this.cashLabel = cashLabel;
-        this.cashInput = cashInput;
-        this.properties = properties;
         cashInput.onValueChanged.AddListener(HandleCash);
         properties.Changed += HandleProperty;
     }
@@ -26,7 +21,6 @@ public sealed class TradeSideView : MonoBehaviour
     {
         playerName.text = model.PlayerName;
         balance.text = model.BalanceText;
-        cashLabel.text = model.CashLabel;
         cashInput.SetTextWithoutNotify(model.CashText);
         cashInput.interactable = editing;
         properties.Render(model.Properties);

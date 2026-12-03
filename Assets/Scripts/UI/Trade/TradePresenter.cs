@@ -55,7 +55,6 @@ public sealed class TradePresenter
         TradeSideModel side = new()
         {
             PlayerName = owner.DisplayName,
-            CashLabel = "CASH GIVEN",
             CashText = editing ? proposerSide ? draft.OfferedCashText : draft.RequestedCashText :
                 (proposerSide ? offer.OfferedCash : offer.RequestedCash).ToString(CultureInfo.InvariantCulture),
             BalanceText = $"Available cash: ${owner.Money:N0}"

@@ -329,7 +329,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &33204165
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1625,6 +1625,7 @@ RectTransform:
   - {fileID: 790100013}
   - {fileID: 790100025}
   - {fileID: 314399901}
+  - {fileID: 790250101}
   m_Father: {fileID: 675689674}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -9176,9 +9177,8 @@ MonoBehaviour:
   game: {fileID: 87160993}
   turns: {fileID: 87160991}
   resolver: {fileID: 87160992}
-  boardView: {fileID: 1070257172}
-  canvasParent: {fileID: 1052592529}
-  hudCanvas: {fileID: 314393462}
+  entryButton: {fileID: 790250102}
+  view: {fileID: 790250112}
   gameplayCanvases:
   - {fileID: 790200003}
   - {fileID: 790200004}
@@ -9186,6 +9186,68 @@ MonoBehaviour:
   - {fileID: 790220005}
   - {fileID: 790230005}
   boardInteraction: {fileID: 675689679}
+--- !u!1001 &790250100
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 314393462}
+    m_Modifications: []
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 530473dde4104bb5be49dcfbaac0fe56, type: 3}
+--- !u!224 &790250101 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 100001, guid: 530473dde4104bb5be49dcfbaac0fe56, type: 3}
+  m_PrefabInstance: {fileID: 790250100}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &790250102 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 100004, guid: 530473dde4104bb5be49dcfbaac0fe56, type: 3}
+  m_PrefabInstance: {fileID: 790250100}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!1001 &790250110
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1052592529}
+    m_Modifications:
+    - target: {fileID: 100000, guid: 7acd20bf3dd0430b9ef5ccff0aeace61, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7acd20bf3dd0430b9ef5ccff0aeace61, type: 3}
+--- !u!224 &790250111 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 100001, guid: 7acd20bf3dd0430b9ef5ccff0aeace61, type: 3}
+  m_PrefabInstance: {fileID: 790250110}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &790250112 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 100005, guid: 7acd20bf3dd0430b9ef5ccff0aeace61, type: 3}
+  m_PrefabInstance: {fileID: 790250110}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b3263a2733824abd8c45ffc2403daa51, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TradeView
 --- !u!224 &791200001 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6561119748196327251, guid: 4d185da3794817f409625aa8eb0167d9, type: 3}
@@ -10431,6 +10493,7 @@ Transform:
   - {fileID: 1863708602}
   - {fileID: 790220001}
   - {fileID: 790230001}
+  - {fileID: 790250111}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1064594328
