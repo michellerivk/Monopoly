@@ -48,7 +48,8 @@ internal sealed class OnlineLobbyController : IDisposable
 
     private void Join() => _ = session.JoinAsync(view.EnteredInvite);
 
-    private void Refresh() => view.Render(session.State, session.Message, session.Invite, session.PeerCount);
+    private void Refresh() =>
+        view.Render(session.State, session.Message, session.Invite, session.PeerCount, session.RegionDisplayName);
 
     public void Dispose()
     {

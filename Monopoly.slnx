@@ -29,13 +29,13 @@
   <Project Path="Monopoly.Application.csproj" />
   <Project Path="Unity.PlasticSCM.Editor.Assistant.csproj" />
   <Project Path="Unity.AI.Navigation.Editor.csproj" />
+  <Project Path="Monopoly.Fusion.csproj" />
   <Project Path="Unity.ProBuilder.KdTree.csproj" />
   <Project Path="Unity.ProBuilder.AddOns.Editor.csproj" />
   <Project Path="com.IvanMurzak.Unity.MCP.Editor.Rql.AssetStore.csproj" />
   <Project Path="Unity.AI.Navigation.csproj" />
   <Project Path="Unity.VisualScripting.SettingsProvider.Editor.csproj" />
   <Project Path="Unity.ProBuilder.AssetIdRemapUtility.csproj" />
-  <Project Path="Monopoly.Fusion.csproj" />
   <Project Path="com.IvanMurzak.Unity.MCP.DependencyResolver.csproj" />
   <Project Path="Monopoly.Domain.csproj" />
   <Project Path="Unity.Settings.Editor.csproj" />

@@ -11,37 +11,58 @@ using UnityEngine;
 public sealed class NetworkGameSession : MonoBehaviour
 {
     private const int RoomCapacity = 2;
+    private const int MaxRoomCodeAttempts = 5;
 
     private NetworkRunner runner;
     private FusionRunnerCallbacks callbacks;
     private CancellationTokenSource pendingStart;
     private NetworkRunner.CloudConnectionLostMode? previousRecoveryMode;
+    private string selectedRegionCode;
     private string disconnectMessage;
     private bool peersChanged;
     private bool destroyed;
 
     public static bool IsAvailable => Application.isEditor || Debug.isDebugBuild;
     public NetworkConnectionState State { get; private set; }
-    public string Message { get; private set; } = "Host a private room or paste an invite to join.";
+    public string Message { get; private set; } = "Host a private room or enter a room code to join.";
     public string Invite { get; private set; }
+    public PhotonRegion? SelectedRegion => PhotonRegionCatalog.FromCode(selectedRegionCode);
+    public string RegionDisplayName => SelectedRegion is PhotonRegion region
+        ? PhotonRegionCatalog.DisplayName(region)
+        : selectedRegionCode;
     public int PeerCount => State == NetworkConnectionState.Connected && runner != null
         ? runner.CommittedPlayers.Count()
         : 0;
 
     public event Action Changed;
 
-    public Task HostAsync() => StartAsync(GameMode.Host, Guid.NewGuid().ToString("N"), null);
+    private void Awake()
+    {
+        if (PhotonAppSettings.TryGetGlobal(out PhotonAppSettings settings))
+            selectedRegionCode = settings.AppSettings?.FixedRegion?.Trim();
+    }
 
-    public Task JoinAsync(string invite)
+    public bool TrySelectRegion(PhotonRegion region)
+    {
+        if (!CanStart || !PhotonRegionCatalog.TryGetCode(region, out string code)) return false;
+
+        selectedRegionCode = code;
+        Changed?.Invoke();
+        return true;
+    }
+
+    public Task HostAsync() => StartAsync(GameMode.Host, null);
+
+    public Task JoinAsync(string roomCode)
     {
         if (!CanStart) return Task.CompletedTask;
-        if (!TryParseInvite(invite, out string region, out string room))
+        if (!RoomCode.TryNormalize(roomCode, out string room))
         {
-            SetState(NetworkConnectionState.Failed, "Paste a valid room invite in the form region:code.");
+            SetState(NetworkConnectionState.Failed, "Enter a six-character room code using letters or digits.");
             return Task.CompletedTask;
         }
 
-        return StartAsync(GameMode.Client, room, region);
+        return StartAsync(GameMode.Client, room);
     }
 
     public Task LeaveAsync() => State == NetworkConnectionState.Connected
@@ -50,7 +71,7 @@ public sealed class NetworkGameSession : MonoBehaviour
 
     private bool CanStart => !destroyed && State is NetworkConnectionState.Idle or NetworkConnectionState.Failed;
 
-    private async Task StartAsync(GameMode mode, string room, string region)
+    private async Task StartAsync(GameMode mode, string room)
     {
         if (!CanStart) return;
         if (!IsAvailable)
@@ -76,64 +97,55 @@ public sealed class NetworkGameSession : MonoBehaviour
         {
             SetState(NetworkConnectionState.Connecting, hosting ? "Creating room..." : "Joining room...");
             FusionAppSettings settings = photonSettings.AppSettings.GetCopy();
-            if (region != null) settings.FixedRegion = region;
+            settings.FixedRegion = selectedRegionCode;
 
-            runnerObject = new GameObject("Online Network Runner");
-            attempt = runnerObject.AddComponent<NetworkRunner>();
-            runner = attempt;
-            // Photon can publish a replacement room during automatic recovery.
-            previousRecoveryMode = NetworkRunner.CloudConnectionLostCurrentMode;
-            NetworkRunner.CloudConnectionLostCurrentMode = NetworkRunner.CloudConnectionLostMode.Disabled;
-            callbacks = new FusionRunnerCallbacks(this);
-            attempt.AddCallbacks(callbacks);
-
-            StartGameResult result = await attempt.StartGame(new StartGameArgs
+            for (int attemptNumber = 1; ; attemptNumber++)
             {
-                GameMode = mode,
-                SessionName = room,
-                PlayerCount = hosting ? RoomCapacity : null,
-                IsOpen = hosting ? true : null,
-                IsVisible = hosting ? false : null,
-                EnableClientSessionCreation = false,
-                CustomPhotonAppSettings = settings,
-                SceneManager = runnerObject.AddComponent<NetworkSceneManagerDefault>(),
-                StartGameCancellationToken = cancellation.Token
-            });
+                cancellation.Token.ThrowIfCancellationRequested();
+                string code = hosting ? RoomCode.Generate() : room;
+                runnerObject = new GameObject("Online Network Runner");
+                attempt = CreateRunner(runnerObject);
+                StartGameResult result = await attempt.StartGame(new StartGameArgs
+                {
+                    GameMode = mode,
+                    SessionName = code,
+                    PlayerCount = hosting ? RoomCapacity : null,
+                    IsOpen = hosting ? true : null,
+                    IsVisible = hosting ? false : null,
+                    EnableClientSessionCreation = false,
+                    CustomPhotonAppSettings = settings,
+                    SceneManager = runnerObject.AddComponent<NetworkSceneManagerDefault>(),
+                    StartGameCancellationToken = cancellation.Token
+                });
 
-            if (destroyed)
-            {
-                await StopAsync(attempt, NetworkConnectionState.Idle, null);
+                if (destroyed)
+                {
+                    await StopAsync(attempt, NetworkConnectionState.Idle, null);
+                    return;
+                }
+
+                if (hosting && !result.Ok && result.ShutdownReason == ShutdownReason.GameIdAlreadyExists &&
+                    attemptNumber < MaxRoomCodeAttempts)
+                {
+                    await ShutdownRunnerAsync(attempt);
+                    attempt = null;
+                    runnerObject = null;
+                    continue;
+                }
+
+                await CompleteStartAsync(attempt, result, code, hosting);
                 return;
             }
-
-            if (!result.Ok || !attempt.IsRunning)
-            {
-                string message = result.Ok ? "The connection closed during startup." : DescribeFailure(result.ShutdownReason);
-                await StopAsync(attempt, NetworkConnectionState.Failed, message);
-                return;
-            }
-
-            string connectedRegion = attempt.SessionInfo.Region;
-            if (!IsValidRegion(connectedRegion))
-            {
-                await StopAsync(attempt, NetworkConnectionState.Failed, "Photon did not provide a usable room region.");
-                return;
-            }
-
-            Invite = $"{connectedRegion}:{room}";
-            SetState(NetworkConnectionState.Connected, hosting
-                ? "Room ready. Copy the invite to share it."
-                : "Joined the room.");
         }
         catch (OperationCanceledException) when (destroyed)
         {
-            await StopAsync(attempt, NetworkConnectionState.Idle, null);
+            if (attempt is not null) await StopAsync(attempt, NetworkConnectionState.Idle, null);
         }
         catch (Exception error)
         {
             Debug.LogException(error);
-            if (attempt != null)
-                await StopAsync(attempt, NetworkConnectionState.Failed, "Could not start the connection.");
+            if (runner is not null)
+                await StopAsync(runner, NetworkConnectionState.Failed, "Could not start the connection.");
             else
             {
                 Destroy(runnerObject);
@@ -146,6 +158,38 @@ public sealed class NetworkGameSession : MonoBehaviour
         }
     }
 
+    private NetworkRunner CreateRunner(GameObject runnerObject)
+    {
+        runner = runnerObject.AddComponent<NetworkRunner>();
+        // Photon can publish a replacement room during automatic recovery.
+        previousRecoveryMode = NetworkRunner.CloudConnectionLostCurrentMode;
+        NetworkRunner.CloudConnectionLostCurrentMode = NetworkRunner.CloudConnectionLostMode.Disabled;
+        callbacks = new FusionRunnerCallbacks(this);
+        runner.AddCallbacks(callbacks);
+        return runner;
+    }
+
+    private async Task CompleteStartAsync(NetworkRunner attempt, StartGameResult result, string code, bool hosting)
+    {
+        if (!result.Ok || !attempt.IsRunning)
+        {
+            string message = result.Ok ? "The connection closed during startup." : DescribeFailure(result.ShutdownReason);
+            await StopAsync(attempt, NetworkConnectionState.Failed, message);
+            return;
+        }
+
+        string connectedRegion = attempt.SessionInfo.Region;
+        if (string.IsNullOrWhiteSpace(connectedRegion))
+        {
+            await StopAsync(attempt, NetworkConnectionState.Failed, "Photon did not provide a usable room region.");
+            return;
+        }
+
+        selectedRegionCode = connectedRegion.Trim();
+        Invite = code;
+        SetState(NetworkConnectionState.Connected, hosting ? "Room ready. Share the code and region." : "Joined the room.");
+    }
+
     private async Task StopAsync(NetworkRunner attempt, NetworkConnectionState next, string message)
     {
         if (!ReferenceEquals(runner, attempt) || State == NetworkConnectionState.Leaving) return;
@@ -153,8 +197,7 @@ public sealed class NetworkGameSession : MonoBehaviour
         SetState(NetworkConnectionState.Leaving, "Leaving room...");
         try
         {
-            DetachCallbacks(attempt);
-            if (attempt != null && !attempt.IsShutdown) await attempt.Shutdown(destroyGameObject: false);
+            await ShutdownRunnerAsync(attempt);
         }
         catch (Exception error)
         {
@@ -164,8 +207,20 @@ public sealed class NetworkGameSession : MonoBehaviour
         }
         finally
         {
-            ReleaseRunner(attempt);
             SetState(next, message);
+        }
+    }
+
+    private async Task ShutdownRunnerAsync(NetworkRunner attempt)
+    {
+        try
+        {
+            DetachCallbacks(attempt);
+            if (attempt != null && !attempt.IsShutdown) await attempt.Shutdown(destroyGameObject: false);
+        }
+        finally
+        {
+            ReleaseRunner(attempt);
         }
     }
 
@@ -238,25 +293,10 @@ public sealed class NetworkGameSession : MonoBehaviour
         if (!destroyed) Changed?.Invoke();
     }
 
-    private static bool TryParseInvite(string invite, out string region, out string room)
-    {
-        region = null;
-        room = null;
-        string[] parts = invite?.Trim().Split(':');
-        if (parts?.Length != 2 || !IsValidRegion(parts[0]) ||
-            !Guid.TryParseExact(parts[1], "N", out Guid id) || id == Guid.Empty) return false;
-
-        region = parts[0].ToLowerInvariant();
-        room = id.ToString("N");
-        return true;
-    }
-
-    private static bool IsValidRegion(string region) => region?.Length is >= 1 and <= 12 &&
-        region.All(character => character is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9' or '-');
-
     private static string DescribeFailure(ShutdownReason reason) => reason switch
     {
-        ShutdownReason.GameNotFound => "Room not found. Check the invite and ask the host to keep the room open.",
+        ShutdownReason.GameIdAlreadyExists => "Could not reserve a room code. Try hosting again.",
+        ShutdownReason.GameNotFound => "Room not found. Check the room code and the host's region.",
         ShutdownReason.GameIsFull => "The room is full.",
         ShutdownReason.GameClosed => "The room has closed.",
         ShutdownReason.InvalidRegion => "The room region is unavailable.",

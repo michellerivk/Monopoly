@@ -31,13 +31,13 @@ internal sealed class OnlineLobbyView
 
     public void SetVisible(bool visible) => panel.SetActive(visible);
 
-    public void Render(NetworkConnectionState state, string message, string roomInvite, int peerCount)
+    public void Render(NetworkConnectionState state, string message, string roomInvite, int peerCount, string regionName)
     {
         bool connected = state == NetworkConnectionState.Connected;
         bool busy = state is NetworkConnectionState.Connecting or NetworkConnectionState.Leaving;
 
         status.text = message;
-        peers.text = connected ? $"Connected peers: {peerCount}" : string.Empty;
+        peers.text = connected ? $"{regionName}  ·  Connected peers: {peerCount}" : regionName;
         HostButton.interactable = !connected && !busy;
         JoinButton.interactable = !connected && !busy;
         LeaveButton.interactable = !busy;

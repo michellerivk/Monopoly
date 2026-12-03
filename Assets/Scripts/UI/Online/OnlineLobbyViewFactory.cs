@@ -39,7 +39,7 @@ internal static class OnlineLobbyViewFactory
         GameplayUIFactory.SetRect(viewportRect, Vector2.zero, Vector2.one, Center, Vector2.zero, new Vector2(-20f, -4f));
 
         TMP_Text placeholder = GameplayUIFactory.CreateText("Invite Placeholder", viewport.transform,
-            "Paste a room invite", 20, new Color(0.36f, 0.4f, 0.47f), TextAlignmentOptions.MidlineLeft);
+            "Enter a room code", 20, new Color(0.36f, 0.4f, 0.47f), TextAlignmentOptions.MidlineLeft);
         TMP_Text value = GameplayUIFactory.CreateText("Invite Value", viewport.transform,
             string.Empty, 20, new Color(0.05f, 0.07f, 0.1f), TextAlignmentOptions.MidlineLeft);
         Stretch(placeholder.rectTransform);

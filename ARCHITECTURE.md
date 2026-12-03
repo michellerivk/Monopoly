@@ -809,9 +809,9 @@ sequenceDiagram
 
 #### Behavior
 
-1. **Play Online** is available in the Editor and development builds. Its panel displays the room invite, connection status and peer count.
-2. **Host** starts a fresh runner in `GameMode.Host` and creates a hidden room with a capacity of two including the host. The invitation pairs the connected Photon region with the generated room name in the form `region:code`. [Photon matchmaking](https://doc.photonengine.com/fusion/v2/manual/connection-and-matchmaking/matchmaking)
-3. **Join** validates the invite locally and starts a fresh runner in `GameMode.Client` with room creation disabled. It applies the invite region to a copy of the Photon settings. The panel shows validation, room availability, configuration and connection errors.
+1. **Play Online** is available in the Editor and development builds. Its panel displays the room code, region, connection status and peer count.
+2. **Host** starts a fresh runner in `GameMode.Host` and creates a hidden room with a capacity of two including the host. The invite is a random six-character room name drawn from A–Z and 0–9. Hosting tries another code if Photon reports that the name is already in use. [Photon matchmaking](https://doc.photonengine.com/fusion/v2/manual/connection-and-matchmaking/matchmaking)
+3. **Join** validates the code locally and starts a fresh runner in `GameMode.Client` with room creation disabled. Both peers need the same region. The session starts with the configured Photon region or Automatic, then remembers the region reported after connecting. A future dropdown can use `PhotonRegionCatalog.Choices`, `SelectedRegion` and `TrySelectRegion`. [Photon regions](https://doc.photonengine.com/fusion/v2/manual/connection-and-matchmaking/regions)
 4. **Leave Room** stops and releases the runner. The panel allows one startup or shutdown at a time. The session releases the runner after failed startup or disconnect so a retry can start a new runner. It temporarily disables Fusion's automatic cloud recovery so a disconnect cannot publish a replacement development room. [Photon NetworkRunner](https://doc.photonengine.com/fusion/v2/manual/network-runner) · [Photon connection loss handling](https://doc.photonengine.com/fusion/v2/manual/connection-and-matchmaking/lost-connection-handling)
 5. The lobby stays in MainMenu. A future milestone introduces the handoff to Gameplay and client presentation.
 
