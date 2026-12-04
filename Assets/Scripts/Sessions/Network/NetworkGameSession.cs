@@ -11,7 +11,7 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public sealed class NetworkGameSession : MonoBehaviour
 {
-    public const int RoomCapacity = 2;
+    public const int RoomCapacity = 9;
     public const int MaximumPlayerNameLength = RoomPlayerNames.MaximumLength;
     private const int MaxRoomCodeAttempts = 5;
 

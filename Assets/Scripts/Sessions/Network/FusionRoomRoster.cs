@@ -49,9 +49,12 @@ internal sealed class FusionRoomRoster
         if (guests.Count == 0) return true;
 
         byte[] data = RoomPlayerNames.EncodeRoster(names);
-        ReliableKey key = ReliableKey.FromInts(MessageId, ++revision, 0, 0);
+        revision++;
         foreach (PlayerRef guest in guests)
+        {
+            ReliableKey key = ReliableKey.FromInts(MessageId, revision, guest.PlayerId, 0);
             runner.SendReliableDataToPlayer(guest, key, data);
+        }
 
         return true;
     }

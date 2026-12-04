@@ -17,7 +17,7 @@ public sealed class OnlineLobbyView : MonoBehaviour
     [SerializeField] private TMP_Text status;
     [SerializeField] private TMP_Text roomInfo;
     [SerializeField] private TMP_InputField roomCode;
-    [SerializeField] private TMP_Text[] rosterLabels;
+    [SerializeField] private OnlineLobbyPlayerRow[] rosterRows;
     [SerializeField] private Button submitButton;
     [SerializeField] private TMP_Text submitLabel;
     [SerializeField] private Button closeButton;
@@ -56,8 +56,8 @@ public sealed class OnlineLobbyView : MonoBehaviour
         {
             roomInfo.text = $"Room code · {regionName}";
             if (roomCode.text != code) roomCode.SetTextWithoutNotify(code);
-            for (int index = 0; index < rosterLabels.Length; index++)
-                rosterLabels[index].text = index < players.Count ? players[index] : "Waiting for player…";
+            for (int index = 0; index < rosterRows.Length; index++)
+                rosterRows[index].Render(index < players.Count ? players[index] : null);
         }
 
         status.text = string.IsNullOrEmpty(message) && !hosting ? "Use the region shown in the host’s room." : message;
