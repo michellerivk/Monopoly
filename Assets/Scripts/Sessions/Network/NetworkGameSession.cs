@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -10,14 +11,19 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public sealed class NetworkGameSession : MonoBehaviour
 {
-    private const int RoomCapacity = 2;
+    public const int RoomCapacity = 2;
+    public const int MaximumPlayerNameLength = RoomPlayerNames.MaximumLength;
     private const int MaxRoomCodeAttempts = 5;
+
+    [SerializeField] private NetworkProjectConfigAsset networkProjectConfig;
 
     private NetworkRunner runner;
     private FusionRunnerCallbacks callbacks;
+    private FusionRoomRoster roster;
     private CancellationTokenSource pendingStart;
     private NetworkRunner.CloudConnectionLostMode? previousRecoveryMode;
     private string selectedRegionCode;
+    private string connectedRegionCode;
     private string disconnectMessage;
     private bool peersChanged;
     private bool destroyed;
@@ -27,20 +33,15 @@ public sealed class NetworkGameSession : MonoBehaviour
     public string Message { get; private set; } = "Host a private room or enter a room code to join.";
     public string Invite { get; private set; }
     public PhotonRegion? SelectedRegion => PhotonRegionCatalog.FromCode(selectedRegionCode);
-    public string RegionDisplayName => SelectedRegion is PhotonRegion region
+    public string RegionDisplayName => PhotonRegionCatalog.FromCode(connectedRegionCode ?? selectedRegionCode) is PhotonRegion region
         ? PhotonRegionCatalog.DisplayName(region)
-        : selectedRegionCode;
+        : connectedRegionCode;
+    public IReadOnlyList<string> PlayerNames => roster?.PlayerNames ?? Array.Empty<string>();
     public int PeerCount => State == NetworkConnectionState.Connected && runner != null
         ? runner.CommittedPlayers.Count()
         : 0;
 
     public event Action Changed;
-
-    private void Awake()
-    {
-        if (PhotonAppSettings.TryGetGlobal(out PhotonAppSettings settings))
-            selectedRegionCode = settings.AppSettings?.FixedRegion?.Trim();
-    }
 
     public bool TrySelectRegion(PhotonRegion region)
     {
@@ -51,9 +52,13 @@ public sealed class NetworkGameSession : MonoBehaviour
         return true;
     }
 
-    public Task HostAsync() => StartAsync(GameMode.Host, null);
+    public Task HostAsync() => HostAsync(null);
 
-    public Task JoinAsync(string roomCode)
+    public Task HostAsync(string playerName) => StartAsync(GameMode.Host, null, playerName);
+
+    public Task JoinAsync(string roomCode) => JoinAsync(roomCode, null);
+
+    public Task JoinAsync(string roomCode, string playerName)
     {
         if (!CanStart) return Task.CompletedTask;
         if (!RoomCode.TryNormalize(roomCode, out string room))
@@ -62,7 +67,7 @@ public sealed class NetworkGameSession : MonoBehaviour
             return Task.CompletedTask;
         }
 
-        return StartAsync(GameMode.Client, room);
+        return StartAsync(GameMode.Client, room, playerName);
     }
 
     public Task LeaveAsync() => State == NetworkConnectionState.Connected
@@ -71,7 +76,7 @@ public sealed class NetworkGameSession : MonoBehaviour
 
     private bool CanStart => !destroyed && State is NetworkConnectionState.Idle or NetworkConnectionState.Failed;
 
-    private async Task StartAsync(GameMode mode, string room)
+    private async Task StartAsync(GameMode mode, string room, string playerName)
     {
         if (!CanStart) return;
         if (!IsAvailable)
@@ -87,8 +92,17 @@ public sealed class NetworkGameSession : MonoBehaviour
             return;
         }
 
+        NetworkProjectConfigAsset configAsset = networkProjectConfig;
+        if (configAsset == null) NetworkProjectConfigAsset.TryGetGlobal(out configAsset);
+        if (configAsset == null || configAsset.Config == null)
+        {
+            SetState(NetworkConnectionState.Failed, "Fusion project settings could not be loaded in this Unity session.");
+            return;
+        }
+
         Invite = null;
         bool hosting = mode == GameMode.Host;
+        byte[] connectionToken = hosting ? null : RoomPlayerNames.EncodeToken(playerName);
         using CancellationTokenSource cancellation = new();
         pendingStart = cancellation;
         GameObject runnerObject = null;
@@ -97,7 +111,8 @@ public sealed class NetworkGameSession : MonoBehaviour
         {
             SetState(NetworkConnectionState.Connecting, hosting ? "Creating room..." : "Joining room...");
             FusionAppSettings settings = photonSettings.AppSettings.GetCopy();
-            settings.FixedRegion = selectedRegionCode;
+            // Fusion lowercases FixedRegion during startup. An empty string enables automatic selection.
+            settings.FixedRegion = selectedRegionCode ?? string.Empty;
 
             for (int attemptNumber = 1; ; attemptNumber++)
             {
@@ -105,14 +120,17 @@ public sealed class NetworkGameSession : MonoBehaviour
                 string code = hosting ? RoomCode.Generate() : room;
                 runnerObject = new GameObject("Online Network Runner");
                 attempt = CreateRunner(runnerObject);
+                roster = new FusionRoomRoster(attempt, playerName, RoomCapacity);
                 StartGameResult result = await attempt.StartGame(new StartGameArgs
                 {
                     GameMode = mode,
+                    Config = configAsset.Config,
                     SessionName = code,
                     PlayerCount = hosting ? RoomCapacity : null,
                     IsOpen = hosting ? true : null,
                     IsVisible = hosting ? false : null,
                     EnableClientSessionCreation = false,
+                    ConnectionToken = connectionToken,
                     CustomPhotonAppSettings = settings,
                     SceneManager = runnerObject.AddComponent<NetworkSceneManagerDefault>(),
                     StartGameCancellationToken = cancellation.Token
@@ -185,8 +203,9 @@ public sealed class NetworkGameSession : MonoBehaviour
             return;
         }
 
-        selectedRegionCode = connectedRegion.Trim();
+        connectedRegionCode = connectedRegion.Trim();
         Invite = code;
+        if (hosting) roster.RefreshHost();
         SetState(NetworkConnectionState.Connected, hosting ? "Room ready. Share the code and region." : "Joined the room.");
     }
 
@@ -229,6 +248,12 @@ public sealed class NetworkGameSession : MonoBehaviour
         if (ReferenceEquals(runner, source)) peersChanged = true;
     }
 
+    internal void ReceiveRoster(NetworkRunner source, ReliableKey key, ReadOnlySpan<byte> data)
+    {
+        if (ReferenceEquals(runner, source) && !source.IsServer && roster != null && roster.Receive(key, data))
+            peersChanged = true;
+    }
+
     internal void RunnerDisconnected(NetworkRunner source, NetDisconnectReason reason)
     {
         if (!destroyed && ReferenceEquals(runner, source) && State == NetworkConnectionState.Connected)
@@ -253,7 +278,10 @@ public sealed class NetworkGameSession : MonoBehaviour
             return;
         }
 
-        if (!peersChanged) return;
+        // Fusion can invoke a player callback before CommittedPlayers reflects the change.
+        bool rosterChanged = runner.IsServer && roster.RefreshHost();
+        if (!peersChanged && !rosterChanged) return;
+
         peersChanged = false;
         Changed?.Invoke();
     }
@@ -274,7 +302,9 @@ public sealed class NetworkGameSession : MonoBehaviour
     private void ReleaseRunner(NetworkRunner attempt)
     {
         runner = null;
+        roster = null;
         Invite = null;
+        connectedRegionCode = null;
         disconnectMessage = null;
         peersChanged = false;
         if (previousRecoveryMode.HasValue)

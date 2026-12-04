@@ -1,55 +1,71 @@
 using System;
-using UnityEngine;
 
 internal sealed class OnlineLobbyController : IDisposable
 {
     private readonly OnlineLobbyView view;
     private readonly NetworkGameSession session;
+    private readonly Action<bool> setModalOpen;
+    private bool hosting;
+    private bool closing;
     private bool disposed;
 
-    private OnlineLobbyController(OnlineLobbyView view, NetworkGameSession session)
+    public OnlineLobbyController(OnlineLobbyView view, Action<bool> setModalOpen)
     {
         this.view = view;
-        this.session = session;
-        view.HostButton.onClick.AddListener(Host);
-        view.JoinButton.onClick.AddListener(Join);
-        view.LeaveButton.onClick.AddListener(Close);
+        session = view.Session;
+        this.setModalOpen = setModalOpen;
+        view.SubmitButton.onClick.AddListener(Submit);
+        view.CloseButton.onClick.AddListener(Close);
         session.Changed += Refresh;
     }
 
-    public static OnlineLobbyController Create(Transform parent)
-    {
-        OnlineLobbyView view = OnlineLobbyViewFactory.Create(parent);
-        return new OnlineLobbyController(view, view.Panel.AddComponent<NetworkGameSession>());
-    }
-
-    public void Open()
+    public void Open(bool hostGame)
     {
         if (disposed) return;
 
-        view.SetVisible(true);
-        Refresh();
+        hosting = hostGame;
+        setModalOpen(true);
+        view.Open(hosting);
     }
 
-    public async void Close()
+    private void Submit()
     {
-        if (disposed || session.State is NetworkConnectionState.Connecting or NetworkConnectionState.Leaving) return;
+        if (disposed || closing) return;
 
         if (session.State == NetworkConnectionState.Connected)
         {
-            await session.LeaveAsync();
-            if (disposed || session.State == NetworkConnectionState.Failed) return;
+            Close();
+            return;
         }
 
-        view.SetVisible(false);
+        if (!session.TrySelectRegion(view.SelectedRegion)) return;
+
+        _ = hosting ? session.HostAsync(view.PlayerName) : session.JoinAsync(view.EnteredCode, view.PlayerName);
     }
 
-    private void Host() => _ = session.HostAsync();
+    private async void Close()
+    {
+        if (disposed || closing || session.State is NetworkConnectionState.Connecting or NetworkConnectionState.Leaving)
+            return;
 
-    private void Join() => _ = session.JoinAsync(view.EnteredInvite);
+        closing = true;
+        try
+        {
+            if (session.State == NetworkConnectionState.Connected)
+                await session.LeaveAsync();
+
+            if (disposed) return;
+            view.gameObject.SetActive(false);
+            setModalOpen(false);
+        }
+        finally
+        {
+            closing = false;
+        }
+    }
 
     private void Refresh() =>
-        view.Render(session.State, session.Message, session.Invite, session.PeerCount, session.RegionDisplayName);
+        view.Render(hosting, session.State, session.Message, session.Invite, session.RegionDisplayName, session.PlayerNames);
 
     public void Dispose()
     {
@@ -57,8 +73,9 @@ internal sealed class OnlineLobbyController : IDisposable
 
         disposed = true;
         session.Changed -= Refresh;
-        view.HostButton.onClick.RemoveListener(Host);
-        view.JoinButton.onClick.RemoveListener(Join);
-        view.LeaveButton.onClick.RemoveListener(Close);
+        if (view == null) return;
+
+        view.SubmitButton.onClick.RemoveListener(Submit);
+        view.CloseButton.onClick.RemoveListener(Close);
     }
 }

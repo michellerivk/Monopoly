@@ -7,6 +7,8 @@ public class MainMenuButtons : MonoBehaviour
     [SerializeField] private GameObject playerSetupScreen;
     [SerializeField] private LocalCheckpointContentSO checkpointContent;
     [SerializeField] private TMP_Text checkpointStatus;
+    [SerializeField] private MainMenuCardNavigation cards;
+    [SerializeField] private OnlineLobbyView onlineRoomSetup;
 
     private PlayerSetupController playerSetup;
     private OnlineLobbyController onlineLobby;
@@ -50,8 +52,10 @@ public class MainMenuButtons : MonoBehaviour
 
     public void OpenLocalLobby()
     {
-        if (playerSetupScreen != null)
-            playerSetupScreen.SetActive(true);
+        if (playerSetupScreen == null) return;
+
+        playerSetupScreen.transform.SetAsLastSibling();
+        playerSetupScreen.SetActive(true);
     }
     public void CloseLocalLobby()
     {
@@ -98,19 +102,24 @@ public class MainMenuButtons : MonoBehaviour
 
     public void OpenOnlineLobby()
     {
-        if (!NetworkGameSession.IsAvailable)
-        {
-            ShowCheckpointStatus("Online rooms are available in development builds.");
-            return;
-        }
-
         CloseLocalLobby();
         ShowCheckpointStatus(string.Empty);
-        onlineLobby ??= OnlineLobbyController.Create(transform);
-        onlineLobby.Open();
+        cards.ShowOnline();
     }
 
-    public void CloseOnlineLobby() => onlineLobby?.Close();
+    public void CloseOnlineLobby() => cards.ShowMenu();
+
+    public void OpenHostGame() => OpenRoomForm(hosting: true);
+
+    public void OpenJoinGame() => OpenRoomForm(hosting: false);
+
+    private void OpenRoomForm(bool hosting)
+    {
+        if (!cards.CanOpenRoom || onlineRoomSetup == null) return;
+
+        onlineLobby ??= new OnlineLobbyController(onlineRoomSetup, cards.SetModalOpen);
+        onlineLobby.Open(hosting);
+    }
 
     private void OnDestroy() => onlineLobby?.Dispose();
 

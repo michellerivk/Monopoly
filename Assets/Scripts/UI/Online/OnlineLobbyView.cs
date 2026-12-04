@@ -1,50 +1,74 @@
+using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-internal sealed class OnlineLobbyView
+[DisallowMultipleComponent]
+public sealed class OnlineLobbyView : MonoBehaviour
 {
-    private readonly GameObject panel;
-    private readonly TMP_InputField invite;
-    private readonly TMP_Text status;
-    private readonly TMP_Text peers;
-    private readonly TMP_Text leaveLabel;
+    [SerializeField] private NetworkGameSession session;
+    [SerializeField] private GameObject roomForm;
+    [SerializeField] private GameObject connectedRoom;
+    [SerializeField] private TMP_InputField nameInput;
+    [SerializeField] private TMP_InputField codeInput;
+    [SerializeField] private OnlineRegionPicker region;
+    [SerializeField] private TMP_Text heading;
+    [SerializeField] private TMP_Text status;
+    [SerializeField] private TMP_Text roomInfo;
+    [SerializeField] private TMP_InputField roomCode;
+    [SerializeField] private TMP_Text[] rosterLabels;
+    [SerializeField] private Button submitButton;
+    [SerializeField] private TMP_Text submitLabel;
+    [SerializeField] private Button closeButton;
 
-    public OnlineLobbyView(GameObject panel, TMP_InputField invite, TMP_Text status, TMP_Text peers,
-        Button hostButton, Button joinButton, Button leaveButton, TMP_Text leaveLabel)
+    private bool inRoom;
+
+    internal NetworkGameSession Session => session;
+    internal string PlayerName => nameInput.text;
+    internal string EnteredCode => codeInput.text;
+    internal PhotonRegion SelectedRegion => region.SelectedRegion;
+    internal Button SubmitButton => submitButton;
+    internal Button CloseButton => closeButton;
+
+    internal void Open(bool hosting)
     {
-        this.panel = panel;
-        this.invite = invite;
-        this.status = status;
-        this.peers = peers;
-        this.leaveLabel = leaveLabel;
-        HostButton = hostButton;
-        JoinButton = joinButton;
-        LeaveButton = leaveButton;
+        inRoom = false;
+        codeInput.SetTextWithoutNotify(string.Empty);
+        region.ResetSelection();
+        gameObject.SetActive(true);
+        Render(hosting, NetworkConnectionState.Idle, string.Empty, null, null, Array.Empty<string>());
     }
 
-    public GameObject Panel => panel;
-    public string EnteredInvite => invite.text;
-    public Button HostButton { get; }
-    public Button JoinButton { get; }
-    public Button LeaveButton { get; }
-
-    public void SetVisible(bool visible) => panel.SetActive(visible);
-
-    public void Render(NetworkConnectionState state, string message, string roomInvite, int peerCount, string regionName)
+    internal void Render(bool hosting, NetworkConnectionState state, string message, string code, string regionName,
+        IReadOnlyList<string> players)
     {
         bool connected = state == NetworkConnectionState.Connected;
         bool busy = state is NetworkConnectionState.Connecting or NetworkConnectionState.Leaving;
+        inRoom = connected || (inRoom && state == NetworkConnectionState.Leaving);
 
-        status.text = message;
-        peers.text = connected ? $"{regionName}  ·  Connected peers: {peerCount}" : regionName;
-        HostButton.interactable = !connected && !busy;
-        JoinButton.interactable = !connected && !busy;
-        LeaveButton.interactable = !busy;
-        leaveLabel.text = connected ? "LEAVE ROOM" : "BACK";
+        roomForm.SetActive(!inRoom);
+        codeInput.gameObject.SetActive(!hosting);
+        connectedRoom.SetActive(inRoom);
+        heading.text = inRoom ? "ONLINE ROOM" : hosting ? "HOST GAME" : "JOIN GAME";
 
-        invite.interactable = !busy;
-        invite.readOnly = connected;
-        if (connected && invite.text != roomInvite) invite.SetTextWithoutNotify(roomInvite);
+        if (connected)
+        {
+            roomInfo.text = $"Room code · {regionName}";
+            if (roomCode.text != code) roomCode.SetTextWithoutNotify(code);
+            for (int index = 0; index < rosterLabels.Length; index++)
+                rosterLabels[index].text = index < players.Count ? players[index] : "Waiting for player…";
+        }
+
+        status.text = string.IsNullOrEmpty(message) && !hosting ? "Use the region shown in the host’s room." : message;
+        submitLabel.text = inRoom ? "LEAVE ROOM" : hosting ? "CREATE ROOM" : "JOIN ROOM";
+        if (!NetworkGameSession.IsAvailable)
+            status.text = "Online rooms are available in development builds.";
+
+        submitButton.interactable = !busy && (connected || NetworkGameSession.IsAvailable);
+        closeButton.interactable = !busy;
+        region.SetInteractable(!busy);
+        nameInput.interactable = !busy;
+        codeInput.interactable = !busy;
     }
 }
