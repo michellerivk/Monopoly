@@ -118,13 +118,13 @@ TextureImporter:
       name: PlayerJoined_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 2172
-        height: 724
+        x: 116
+        y: 220
+        width: 1940
+        height: 286
       alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 372, y: 0, z: 324, w: 0}
       customData: 
       outline: []
       physicsShape: []
@@ -140,7 +140,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: 4dfc1f83853d37c47b30bfd1e82fe464
     internalID: 0
     vertices: []
     indices: 

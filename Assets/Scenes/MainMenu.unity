@@ -1501,6 +1501,14 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 100002, guid: d310bcf1c0a6492ab6e3c87864648839, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 50000002, guid: d310bcf1c0a6492ab6e3c87864648839, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 50000016, guid: d310bcf1c0a6492ab6e3c87864648839, type: 3}
       propertyPath: m_text
       value: "\u200B"
@@ -1514,6 +1522,14 @@ PrefabInstance:
       value: "\u200B"
       objectReference: {fileID: 0}
     - target: {fileID: 50000029, guid: d310bcf1c0a6492ab6e3c87864648839, type: 3}
+      propertyPath: m_isRichText
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 50000228, guid: d310bcf1c0a6492ab6e3c87864648839, type: 3}
+      propertyPath: m_text
+      value: "\u200B"
+      objectReference: {fileID: 0}
+    - target: {fileID: 50000228, guid: d310bcf1c0a6492ab6e3c87864648839, type: 3}
       propertyPath: m_isRichText
       value: 0
       objectReference: {fileID: 0}
