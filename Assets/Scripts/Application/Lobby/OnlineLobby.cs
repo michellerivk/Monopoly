@@ -135,8 +135,9 @@ public sealed class OnlineLobby
             // The newest connection of a player wins.
             if (isKnown && peers.Any(other => other.Id == connected)) Remove(connected, SessionFailure.ConnectionLost);
 
-            // A new connection starts without the match on screen, so everyone meets in the lobby again.
-            if (isKnown && roster.State.Phase != LobbyPhase.Open) roster.Drop(peer.Key);
+            // A new connection starts without the match on screen.
+            if (isKnown && roster.State.Phase == LobbyPhase.Playing) roster.MarkAway(peer.Key);
+            else if (isKnown && roster.State.Phase != LobbyPhase.Open) roster.Drop(peer.Key);
 
             LobbyResult result = roster.Join(peer.Key);
             if (result is LobbyResult.Accepted or LobbyResult.Unchanged)
@@ -157,7 +158,13 @@ public sealed class OnlineLobby
     private void MissPlayer(string key, LobbyPhase phase, double now)
     {
         connections.Remove(key);
-        // Leaving an open lobby frees the seat at once. During a match it is kept for a while.
+        if (phase == LobbyPhase.Playing)
+        {
+            roster.MarkAway(key);
+            return;
+        }
+
+        // Leaving an open lobby frees the seat at once. While a match starts it is kept for a while.
         if (!away.ContainsKey(key))
         {
             if (phase == LobbyPhase.Open)

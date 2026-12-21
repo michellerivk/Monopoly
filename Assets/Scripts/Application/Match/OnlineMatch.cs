@@ -24,6 +24,9 @@ public sealed class OnlineMatch : IMatchLink
     public bool IsHost => lobby.IsHost;
     // Fixed when the match begins, because the lobby can change while the match is being closed.
     public int LocalSeat { get; private set; } = -1;
+    public bool IsAway(int seat) => seat >= 0 && lobby.State != null && seat < lobby.State.Seats.Count &&
+        lobby.State.Seats[seat].Presence != PlayerPresence.Connected;
+
     public bool IsShown => shownRevision != NothingShown;
 
     public void Tick(IMatchScene scene)
@@ -44,6 +47,10 @@ public sealed class OnlineMatch : IMatchLink
     {
         if (IsHost) lobby.SendToGuests(MatchMessages.Encode(lobby.State.MatchId, state));
     }
+
+    // For a player who returns to a running match.
+    public void ShareWith(string player, SharedMatchState state) =>
+        lobby.SendToGuest(player, MatchMessages.Encode(lobby.State.MatchId, state));
 
     public void Send(GameCommand move, Action<GameCommandResult> completed)
     {

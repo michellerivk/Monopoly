@@ -11,6 +11,7 @@ using UnityEngine;
 public sealed class NetworkGameSession : MonoBehaviour
 {
     private const int MaxRoomCodeAttempts = 5;
+    private const double GoodbyeSeconds = 1;
 
     [SerializeField] private NetworkProjectConfigAsset networkProjectConfig;
 
@@ -22,6 +23,7 @@ public sealed class NetworkGameSession : MonoBehaviour
     private FusionAppSettings settings;
     private NetworkProjectConfig config;
     private MatchStart matchStart;
+    private AbsentPlayers absentPlayers;
     private byte[] secret;
     private string localKey;
     private string localName;
@@ -80,9 +82,39 @@ public sealed class NetworkGameSession : MonoBehaviour
         return Task.CompletedTask;
     }
 
-    public Task LeaveAsync() => State == NetworkConnectionState.Connected
-        ? StopAsync(SessionFailure.None)
-        : Task.CompletedTask;
+    // Goes back to a running match, also after the game was closed.
+    public Task RejoinAsync(SavedSeat seat)
+    {
+        if (!CanStart || seat == null) return Task.CompletedTask;
+
+        secret = seat.Secret;
+        selectedRegionCode = seat.Region;
+        LastRoomCode = seat.RoomCode;
+        return JoinAsync(seat.RoomCode, null);
+    }
+
+    public SavedSeat DescribeSeat() => State == NetworkConnectionState.Connected
+        ? new SavedSeat(Invite, connectedRegionCode, secret, DateTime.UtcNow)
+        : null;
+
+    public async Task LeaveAsync()
+    {
+        if (State != NetworkConnectionState.Connected) return;
+
+        await SayGoodbyeAsync();
+        if (State == NetworkConnectionState.Connected) await StopAsync(SessionFailure.None);
+    }
+
+    // Tells the host that this is no lost connection, so the others do not wait for nothing.
+    private async Task SayGoodbyeAsync()
+    {
+        if (Lobby?.IsHost != false || Lobby.State?.Phase != LobbyPhase.Playing) return;
+
+        Lobby.Submit(LobbyRequest.LeaveMatch());
+        double until = Now + GoodbyeSeconds;
+        while (!destroyed && Now < until && Lobby?.LocalSeat?.Presence == PlayerPresence.Connected)
+            await Awaitable.NextFrameAsync();
+    }
 
     // Leaves the room if needed and removes this session. Opening online play again loads a fresh one.
     public async Task CloseAsync()
@@ -261,6 +293,7 @@ public sealed class NetworkGameSession : MonoBehaviour
         Lobby.Changed += NotifyChanged;
         Match = new OnlineMatch(lobby);
         matchStart = new MatchStart(lobby, Match, timeouts.StartStep);
+        absentPlayers = new AbsentPlayers(lobby, timeouts.Absence);
         connectionLoss = SessionFailure.None;
         deadline = Now + timeouts.FirstState;
     }
@@ -271,6 +304,7 @@ public sealed class NetworkGameSession : MonoBehaviour
         Lobby = null;
         Match = null;
         matchStart = null;
+        absentPlayers = null;
     }
 
     private async Task StopAsync(SessionFailure failure)
@@ -361,6 +395,7 @@ public sealed class NetworkGameSession : MonoBehaviour
         Lobby.Tick(Now);
         Match.Tick(MatchScene);
         matchStart.Tick(Now, MatchScene);
+        absentPlayers.Tick(Now, MatchScene);
         if (Lobby.Failure != SessionFailure.None) _ = StopAsync(Lobby.Failure);
         else if (Lobby.State == null && Now > deadline) _ = StopAsync(SessionFailure.TimedOut);
     }

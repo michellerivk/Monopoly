@@ -1,6 +1,6 @@
 # Monopoly architecture
 
-**Status, 21 December 2026.** Local Hotseat is complete. The online lobby handles pawns, names, Ready, Kick, Start and a change of host. Gameplay is not networked. Milestones 2 to 5 are done. Milestone 6, from the lobby into the match, is built and passes all tests, but has not been tried with two connected players. Milestone 7, playing online, is built and passes all 329 tests and a real connection check. The Milestone 8 design awaits approval. Each later milestone needs its own approval before implementation.
+**Status, 21 December 2026.** Local Hotseat is complete. The online lobby handles pawns, names, Ready, Kick, Start and a change of host. Gameplay is not networked. Milestones 2 to 5 are done. Milestone 6, from the lobby into the match, is built and passes all tests, but has not been tried with two connected players. Milestone 7, playing online, is built and passes all 329 tests and a real connection check. Milestone 8, coming back to a match, is done: all 337 tests and the extended connection check passed. The Milestone 9 design awaits approval. Each later milestone needs its own approval before implementation.
 
 | Label | Meaning |
 | --- | --- |
@@ -317,7 +317,7 @@ A later camera reads events and the pawn lookup. It is local to each client and 
 | 5 | Shared state and presentation foundation, Hotseat only: **done, all 297 tests passed** | Rules run without UI panels, snapshots apply repeatedly and Hotseat behaves the same |
 | 6 | Lobby to Gameplay | All peers show the same match and enter Playing after everyone confirms |
 | 7 | Online commands and UI: **done, all 329 tests and the real connection check passed** | A full match can be finished online, with duplicate and out-of-order messages tested |
-| 8 | Reconnection and automatic actions | A player can close the game, reopen it and reclaim their seat |
+| 8 | Reconnection and automatic actions: **done, 337 tests and the connection check passed** | A player can close the game, reopen it and reclaim their seat |
 | 9 | Host migration in a match | Play continues after the host leaves during each kind of decision |
 | 10 | 9-player layout, polish and release tests | A long 9-player match works in a release build |
 
@@ -474,15 +474,40 @@ Auction and trade results close after 4 seconds online. Panels ask `LocalGameSes
 
 The lobby only carries match messages and never reads them. An accepted move is answered to its sender too, and the answer waits until the state it belongs to is on screen.
 
-### Milestone 8 design: coming back to a match
+### Milestone 8 record: coming back to a match
 
-**Awaiting approval.** Losing a guest no longer ends the match.
+**Done.** On 21 December 2026 the extended connection check passed. In the full run 336 of 337 tests passed. The remaining one had run in an outdated version and passed after a corrected import. Coming back by hand, after really closing the game, has not been recorded. Losing a guest no longer ends the match.
 
 1. **The match goes on.** A seat remembers whether its player is connected. The phase stays Playing, and everyone sees who is away.
 2. **Coming back.** The room code, region and secret are kept in a small local file while a match runs. The menu offers Rejoin, even after the game was closed. The returning player goes through the same confirmed steps as at the start, but alone, and receives the current state.
 3. **Automatic actions**, as listed in section 7, are ordinary moves that the host makes for the empty seat. They start after 30 s, or at once for a player who left on purpose. Connected players never have a timer.
 4. **The host can end the match**, which brings everyone back to the lobby.
 5. Losing the host still returns everyone to the lobby until Milestone 9.
+
+| Part | Where |
+| --- | --- |
+| Who is connected, away or left on purpose | `PlayerPresence` in each `LobbySeat` |
+| Moves for the empty seat | [`AbsentPlayers`](Assets/Scripts/Application/Match/AbsentPlayers.cs) decides when, [`SimpleMoves`](Assets/Scripts/Application/Match/SimpleMoves.cs) decides what |
+| The way back after closing the game | [`SavedSeat`](Assets/Scripts/Application/Sessions/SavedSeat.cs), kept in a small file for at most 6 hours |
+| Coming back | `MatchStart`, with the same steps as at the start |
+
+Details worth knowing:
+
+- The 30 seconds count from the lost connection, not from each decision. After that the host makes one move every 1.5 seconds, so one absent player does not slow every turn down.
+- A guest who leaves on purpose says goodbye first. Closing the window says nothing, so that counts as a lost connection.
+- The first state after coming back is always shown at once. Later ones are played.
+- Only guests get a way back until Milestone 9. The lobby protocol is version 4.
+
+### Milestone 9 design: the match survives its host
+
+**Awaiting approval.** Losing the host no longer ends the match.
+
+1. **The new host continues from its own board.** Every guest already holds the complete match and the full rules. Fusion chooses the new host, whose copy becomes the one that counts, with a new epoch.
+2. **Seats stay as they are,** because a seat number is the player's identity in the match. The former host is treated like any other missing player: automatic moves, a saved seat and a way back as a guest.
+3. **The others reconnect without leaving the board.** They confirm with the same steps as a returning player and receive the new host's state. If their copy was one move ahead, that move is undone and a notice says so.
+4. **The link of a running match can be replaced,** so the same Gameplay scene works for a guest who becomes the host.
+5. A host who leaves on purpose says goodbye first, so the others are not kept waiting for a crash to be noticed.
+6. If no new host is found within 60 s, the match ends with a message.
 
 ## 13. Tests
 
@@ -508,9 +533,11 @@ Tests live in [`Assets/Tests/Editor`](Assets/Tests/Editor). They include rule te
 
 **Editor crash, fixed.** Two earlier runs crashed Unity in URP's GPU Resident Drawer while entering Play Mode. The drawer is now off in `PC_RPAsset`, and the full run then entered Play Mode 63 times without a crash. Keep it off unless a later Unity version fixes it.
 
-**Real connection check.** `RealConnectionTests` connects two players through Photon inside one Unity: connect, start a match, play 24 moves, leave, return to the same seat, start again and lose the host. After every move both players must hold the same state. The host uses the real Gameplay scene, the guest reads the real messages. It is marked Explicit, so Run All leaves it out.
+**Real connection check.** `RealConnectionTests` connects two players through Photon inside one Unity: connect, start a match, play 24 moves, leave, let the host play alone, come back with only the saved seat, play on, end the match, start again and lose the host. After every move both players must hold the same state. The host uses the real Gameplay scene, the guest reads the real messages. It is marked Explicit, so Run All leaves it out.
 
 **First run, 21 December 2026: passed in 21 seconds.** Both players connected after 4.4 s. 24 moves, 12 by each player, took 236 ms each on average, and the largest state was 6.8 KB. The guest got the seat back after leaving and took over the room 1.2 s after the host left. It does not cover how the second screen looks, separate computers, slow networks or more than two players.
+
+**Second run, with leaving and coming back: passed in 24 seconds.** The host played for the missing guest, who was back in the running match after 2.3 s with only the saved seat. The host ended the match for both, and the guest took over the room 1.3 s after the host left.
 
 | Area | Planned coverage |
 | --- | --- |
@@ -526,7 +553,7 @@ Tests live in [`Assets/Tests/Editor`](Assets/Tests/Editor). They include rule te
 | Assumption | When |
 | --- | --- |
 | A room started without a network scene can later load Gameplay for everyone | Milestone 2 |
-| Unity's virtual players can store separate reconnect files | Milestone 8 |
+| Two editors on one computer keep separate saved seats | Milestone 8, two-player check |
 | Real snapshot sizes match the estimate. Measured with 2 players: at most 6.9 KB as JSON over a 19-command match, and it no longer grows with the match. A long match with 9 players is still open. | Milestone 6 |
 | Migration also works on real networks and after a second host loss | Milestones 9 and 10 |
 | Photon supports Unity 6000.6 for release builds | Before Milestone 10 |

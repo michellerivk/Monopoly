@@ -66,7 +66,7 @@ public sealed class LobbyRoster
         return Reopen();
     }
 
-    // A player who loses the connection during a match keeps the seat, but has to get ready again.
+    // A player who loses the connection while a match starts keeps the seat, but has to get ready again.
     public LobbyResult Drop(string key)
     {
         int index = IndexOf(key);
@@ -76,11 +76,27 @@ public sealed class LobbyRoster
         return Reopen();
     }
 
+    // A running match goes on without a player. The seat stays theirs until it ends.
+    public LobbyResult MarkAway(string key, PlayerPresence presence = PlayerPresence.Away)
+    {
+        int index = IndexOf(key);
+        if (index < 0) return LobbyResult.UnknownPlayer;
+        if (phase != LobbyPhase.Playing) return LobbyResult.Unchanged;
+
+        LobbySeat seat = seats[index];
+        // Closing the connection follows leaving on purpose and must not hide it.
+        if (seat.Presence == PlayerPresence.Left) presence = PlayerPresence.Left;
+        return seat.Presence == presence && seat.Step == StartStep.None
+            ? LobbyResult.Unchanged
+            : Replace(index, seat.WithStep(StartStep.None).WithPresence(presence));
+    }
+
     public LobbyResult Apply(string key, LobbyRequest request)
     {
         int index = IndexOf(key);
         if (index < 0) return LobbyResult.UnknownPlayer;
         if (request.Kind == LobbyRequestKind.ConfirmStart) return Confirm(index, request.MatchId, request.Step);
+        if (request.Kind == LobbyRequestKind.LeaveMatch) return MarkAway(key, PlayerPresence.Left);
         if (phase != LobbyPhase.Open) return LobbyResult.AlreadyStarting;
 
         return request.Kind switch
@@ -120,13 +136,18 @@ public sealed class LobbyRoster
         StartStep furthest = phase switch
         {
             LobbyPhase.Confirming => StartStep.PlayersKnown,
-            LobbyPhase.Loading => StartStep.MatchShown,
+            // A player who returns to a running match goes through the same steps alone.
+            LobbyPhase.Loading or LobbyPhase.Playing => StartStep.MatchShown,
             _ => StartStep.None
         };
         if (match != matchId || step <= seats[index].Step || step > furthest) return LobbyResult.Unchanged;
 
         seats[index] = seats[index].WithStep(step);
-        if (seats.All(seat => seat.Step >= furthest)) phase++;
+        if (phase == LobbyPhase.Playing)
+        {
+            if (step == StartStep.MatchShown) seats[index] = seats[index].WithPresence(PlayerPresence.Connected);
+        }
+        else if (seats.All(seat => seat.Step >= furthest)) phase++;
         return Commit();
     }
 
@@ -135,7 +156,8 @@ public sealed class LobbyRoster
     {
         phase = LobbyPhase.Open;
         matchId = Guid.Empty;
-        for (int index = 0; index < seats.Count; index++) seats[index] = seats[index].WithStep(StartStep.None);
+        for (int index = 0; index < seats.Count; index++) 
+            seats[index] = seats[index].WithStep(StartStep.None).WithPresence(PlayerPresence.Connected);
         return Commit();
     }
 

@@ -1,6 +1,7 @@
 using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class MainMenuButtons : MonoBehaviour
 {
@@ -9,6 +10,7 @@ public class MainMenuButtons : MonoBehaviour
     [SerializeField] private TMP_Text checkpointStatus;
     [SerializeField] private MainMenuCardNavigation cards;
     [SerializeField] private OnlineLobbyView onlineRoomSetup;
+    [SerializeField] private Button rejoinButton;
 
     private PlayerSetupController playerSetup;
     private OnlineLobbyController onlineLobby;
@@ -20,6 +22,8 @@ public class MainMenuButtons : MonoBehaviour
             playerSetup = playerSetupScreen.GetComponentInChildren<PlayerSetupController>(true);
             playerSetupScreen.SetActive(false);
         }
+        if (rejoinButton != null) rejoinButton.onClick.AddListener(RejoinMatch);
+        OfferTheWayBack();
     }
 
     // After an online match the room is still there: either open, or with a failure to show.
@@ -113,6 +117,7 @@ public class MainMenuButtons : MonoBehaviour
         CloseLocalLobby();
         ShowCheckpointStatus(string.Empty);
         cards.ShowOnline();
+        OfferTheWayBack();
     }
 
     public void CloseOnlineLobby() => cards.ShowMenu();
@@ -126,10 +131,30 @@ public class MainMenuButtons : MonoBehaviour
         if (cards.CanOpenRoom && onlineRoomSetup != null) ShowRoomForm(hosting, null, PhotonRegion.Automatic);
     }
 
-    private void ShowRoomForm(bool hosting, string code, PhotonRegion region)
+    private void ShowRoomForm(bool hosting, string code, PhotonRegion region, SavedSeat seat = null)
     {
-        onlineLobby ??= new OnlineLobbyController(onlineRoomSetup, cards.SetModalOpen);
-        onlineLobby.Open(hosting, code, region);
+        onlineLobby ??= new OnlineLobbyController(onlineRoomSetup, SetRoomOpen);
+        onlineLobby.Open(hosting, code, region, seat);
+    }
+
+    private void SetRoomOpen(bool open)
+    {
+        cards.SetModalOpen(open);
+        if (!open) OfferTheWayBack();
+    }
+
+    // The button only exists while there is a match to come back to.
+    private void OfferTheWayBack()
+    {
+        if (rejoinButton != null) rejoinButton.gameObject.SetActive(SavedSeatFile.Load() != null);
+    }
+
+    private void RejoinMatch()
+    {
+        SavedSeat seat = SavedSeatFile.Load();
+        if (seat != null && cards.CanOpenRoom && onlineRoomSetup != null)
+            ShowRoomForm(false, seat.RoomCode, PhotonRegionCatalog.FromCode(seat.Region) ?? PhotonRegion.Automatic, seat);
+        else OfferTheWayBack();
     }
 
     private void OnDestroy() => onlineLobby?.Dispose();

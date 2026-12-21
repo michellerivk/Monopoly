@@ -21,6 +21,7 @@ public sealed class LobbyRequest
     public static LobbyRequest Rename(string name) => new(LobbyRequestKind.Rename, name, false);
     public static LobbyRequest ChoosePawn(string pawnId) => new(LobbyRequestKind.ChoosePawn, pawnId, false);
     public static LobbyRequest SetReady(bool isReady) => new(LobbyRequestKind.SetReady, null, isReady);
+    public static LobbyRequest LeaveMatch() => new(LobbyRequestKind.LeaveMatch, null, false);
     public static LobbyRequest Confirm(Guid matchId, StartStep step) =>
         new(LobbyRequestKind.ConfirmStart, null, false, matchId, step);
 }

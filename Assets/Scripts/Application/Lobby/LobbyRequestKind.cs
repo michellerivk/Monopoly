@@ -3,5 +3,6 @@ public enum LobbyRequestKind
     Rename,
     ChoosePawn,
     SetReady,
-    ConfirmStart
+    ConfirmStart,
+    LeaveMatch
 }

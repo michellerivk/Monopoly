@@ -20,3 +20,6 @@ MonoBehaviour:
   hostChange: 60
   joiningLobby: 10
   startingStep: 15
+  beforePlayingForSomeone: 30
+  betweenAutomaticMoves: 1.5
+  unpaidDebt: 180

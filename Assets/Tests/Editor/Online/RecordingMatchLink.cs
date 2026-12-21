@@ -11,6 +11,9 @@ namespace Monopoly.Tests
         public bool IsHost { get; set; }
         public int LocalSeat { get; set; }
         public IReadOnlyList<GameCommand> Sent => sent;
+        public int? AwaySeat { get; set; }
+
+        public bool IsAway(int seat) => seat == AwaySeat;
 
         public void Send(GameCommand move, Action<GameCommandResult> completed) => sent.Add(move);
     }

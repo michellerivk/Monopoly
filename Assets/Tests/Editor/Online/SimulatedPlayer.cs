@@ -6,6 +6,7 @@ namespace Monopoly.Tests
     internal sealed class SimulatedPlayer
     {
         private readonly MatchStart start;
+        private readonly AbsentPlayers absentPlayers;
 
         public SimulatedPlayer(OnlineLobby lobby, SimulatedTransport transport, double stepSeconds)
         {
@@ -14,6 +15,7 @@ namespace Monopoly.Tests
             Match = new OnlineMatch(lobby);
             Scene = new SimulatedMatchScene(Match);
             start = new MatchStart(lobby, Match, stepSeconds);
+            absentPlayers = new AbsentPlayers(lobby, new AbsenceTimes(30, 1.5, 180));
         }
 
         public OnlineLobby Lobby { get; }
@@ -29,6 +31,7 @@ namespace Monopoly.Tests
             if (OpensScenes) Scene.Opened = Phase is LobbyPhase.Loading or LobbyPhase.Playing ? Lobby.State.MatchId : Guid.Empty;
             Match.Tick(Scene);
             start.Tick(now, Scene);
+            absentPlayers.Tick(now, Scene);
         }
     }
 }

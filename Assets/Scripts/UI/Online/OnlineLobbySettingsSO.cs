@@ -20,8 +20,17 @@ public sealed class OnlineLobbySettingsSO : ScriptableObject
     [Tooltip("For everyone to finish one step of starting a match.")]
     [SerializeField, Min(1f)] private float startingStep = 15f;
 
+    [Header("Seconds during a match")]
+    [Tooltip("Until the host plays for someone who lost the connection.")]
+    [SerializeField, Min(1f)] private float beforePlayingForSomeone = 30f;
+    [Tooltip("Between the moves the host makes for someone who is away.")]
+    [SerializeField, Min(0.1f)] private float betweenAutomaticMoves = 1.5f;
+    [Tooltip("Until the match ends because someone who is away cannot pay a debt without selling.")]
+    [SerializeField, Min(1f)] private float unpaidDebt = 180f;
+
     public PawnCatalogSO Pawns => pawns;
 
     public LobbyRules CreateRules() => new(minimumPlayers, maximumPlayers, pawns.PawnIds);
-    public SessionTimeouts CreateTimeouts() => new(newHostOffer, playersReturning, hostChange, joiningLobby, startingStep);
+    public SessionTimeouts CreateTimeouts() => new(newHostOffer, playersReturning, hostChange, joiningLobby, startingStep,
+        new AbsenceTimes(beforePlayingForSomeone, betweenAutomaticMoves, unpaidDebt));
 }

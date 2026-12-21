@@ -30,6 +30,7 @@ public static class LobbyMessages
             writer.Write(seat.IsReady);
             writer.Write(seat.IsHost);
             writer.Write((byte)seat.Step);
+            writer.Write((byte)seat.Presence);
         }
     });
 
@@ -57,6 +58,7 @@ public static class LobbyMessages
                 LobbyRequestKind.ChoosePawn => LobbyRequest.ChoosePawn(value),
                 LobbyRequestKind.SetReady => LobbyRequest.SetReady(isReady),
                 LobbyRequestKind.ConfirmStart => LobbyRequest.Confirm(matchId, step),
+                LobbyRequestKind.LeaveMatch => LobbyRequest.LeaveMatch(),
                 _ => null
             };
         }, out request);
@@ -71,7 +73,8 @@ public static class LobbyMessages
             var seats = new LobbySeat[reader.ReadByte()];
             for (int index = 0; index < seats.Length; index++)
                 seats[index] = new LobbySeat(reader.ReadString(), reader.ReadString(), reader.ReadString(),
-                    reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadDefined<StartStep>());
+                    reader.ReadBoolean(), reader.ReadBoolean(), reader.ReadDefined<StartStep>(),
+                    reader.ReadDefined<PlayerPresence>());
             return new LobbyState(epoch, revision, phase, matchId, seats);
         }, out state);
 

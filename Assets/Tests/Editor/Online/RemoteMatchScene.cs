@@ -27,6 +27,8 @@ namespace Monopoly.Tests
 
         public SharedMatchState Capture() => throw new NotSupportedException("This player never hosts a match.");
 
+        public GameCommand ChooseMoveFor(int seat) => null;
+
         public GameCommandResult Execute(int seat, GameCommand move) =>
             throw new NotSupportedException("This player never decides a move.");
     }

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 
@@ -36,19 +37,41 @@ public sealed class MatchActivityLabel : MonoBehaviour
 
     private string Describe()
     {
+        PlayerState awaited = FindAwaitedPlayer(out string activity);
+        if (IsAway(awaited)) return $"{awaited.DisplayName} is away. The game plays for them.";
+        return activity != null && !game.IsLocal(awaited) ? activity : DescribeAbsences();
+    }
+
+    // Who has to act next, and what they are doing if that needs a word.
+    private PlayerState FindAwaitedPlayer(out string activity)
+    {
+        activity = null;
+        PlayerState current = game.CurrentPlayer;
         switch (turns.Phase)
         {
-            case TurnPhase.WaitingForJailChoice when !game.IsLocal(game.CurrentPlayer):
-                return $"{game.CurrentPlayer.DisplayName} is choosing how to leave jail";
-            case TurnPhase.ResolvingSpace when resolver.TryReadPurchase(out PlayerState buyer, out PropertyDefinitionSO property, out _)
-                    && !game.IsLocal(buyer):
-                return $"{buyer.DisplayName} is deciding about {property.DisplayName}";
-            case TurnPhase.ResolvingDebt when resolver.Payments.CurrentDebt is PendingDebt debt && !game.IsLocal(debt.Payment.Debtor):
-                return $"{debt.Payment.Debtor.DisplayName} has to pay ${debt.Payment.Amount:N0}";
-            case TurnPhase.Trading when trades.Trade.Current?.Stage == TradeStage.Draft && !game.IsLocal(trades.Trade.Proposer):
-                return $"{trades.Trade.Proposer.DisplayName} is preparing a trade";
+            case TurnPhase.WaitingForJailChoice:
+                activity = $"{current.DisplayName} is choosing how to leave jail";
+                return current;
+            case TurnPhase.ResolvingSpace when resolver.TryReadPurchase(out PlayerState buyer, out PropertyDefinitionSO property, out _):
+                activity = $"{buyer.DisplayName} is deciding about {property.DisplayName}";
+                return buyer;
+            case TurnPhase.ResolvingDebt when resolver.Payments.CurrentDebt is PendingDebt debt:
+                activity = $"{debt.Payment.Debtor.DisplayName} has to pay ${debt.Payment.Amount:N0}";
+                return debt.Payment.Debtor;
+            case TurnPhase.Trading when trades.Trade.Current?.Stage == TradeStage.Draft:
+                activity = $"{trades.Trade.Proposer.DisplayName} is preparing a trade";
+                return trades.Trade.Proposer;
             default:
-                return null;
+                return current;
         }
     }
+
+    private string DescribeAbsences()
+    {
+        string[] names = game.PawnControllers.Select(pawn => pawn.PlayerState)
+            .Where(player => !player.IsBankrupt && IsAway(player)).Select(player => player.DisplayName).ToArray();
+        return names.Length == 0 ? null : $"Away: {string.Join(", ", names)}";
+    }
+
+    private bool IsAway(PlayerState player) => player != null && game.Link.IsAway(player.PlayerId);
 }

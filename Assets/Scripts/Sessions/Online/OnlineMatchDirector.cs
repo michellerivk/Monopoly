@@ -11,20 +11,39 @@ public sealed class OnlineMatchDirector : MonoBehaviour, IMatchScene
     private Guid opened;
     private LocalGameSession game;
     private OnlineMatchPanel panel;
+    private JsonSavedSeatStore savedSeat;
+    private bool isSeatSaved;
     private bool leaving;
 
     private void Awake()
     {
         if (session == null) throw new InvalidOperationException($"{name} has no online session assigned.");
         session.MatchScene = this;
+        savedSeat = SavedSeatFile.Open();
     }
 
     private void Update()
     {
         if (leaving) return;
 
+        RememberTheSeat();
         FollowTheRoom();
         if (opened != Guid.Empty && panel == null) OpenPanel();
+    }
+
+    // The way back is only worth keeping while a match runs and has no winner yet.
+    // A host has none: until Milestone 9 the match ends when the host leaves.
+    private void RememberTheSeat()
+    {
+        if (session.State != NetworkConnectionState.Connected || session.Lobby?.State == null) return;
+
+        bool isPlaying = session.Lobby.State.Phase == LobbyPhase.Playing && !session.Lobby.IsHost &&
+            (game == null || !game.IsGameOver);
+        if (isPlaying == isSeatSaved) return;
+
+        isSeatSaved = isPlaying;
+        if (isPlaying) savedSeat.TrySave(session.DescribeSeat());
+        else savedSeat.Clear();
     }
 
     private void FollowTheRoom()
@@ -70,7 +89,7 @@ public sealed class OnlineMatchDirector : MonoBehaviour, IMatchScene
         if (!IsReady(opened)) return;
 
         panel = FindAnyObjectByType<OnlineMatchPanel>(FindObjectsInactive.Include);
-        if (panel != null) panel.Open(session, Leave);
+        if (panel != null) panel.Open(session, Leave, session.Lobby.CancelStart);
         FindAnyObjectByType<GameFinishedController>(FindObjectsInactive.Include)
             ?.UseOnlineExits(session.Lobby.IsHost ? session.Lobby.CancelStart : null, Leave);
     }
@@ -113,6 +132,11 @@ public sealed class OnlineMatchDirector : MonoBehaviour, IMatchScene
 
     public GameCommandResult Execute(int seat, GameCommand move) => game.Execute(seat, move);
 
+    public GameCommand ChooseMoveFor(int seat) =>
+        game.StateReader.Read(new GameCommandActor(seat)).DecisionId == null
+            ? null
+            : SimpleMoves.Choose(game.CaptureSnapshot(), seat, game.PawnControllers[seat].CurrentSpaceIndex);
+
     public bool TryShow(SharedMatchState state)
     {
         if (!JsonMatchStateCodec.TryRead(state.Content, out MatchSnapshot snapshot, out MatchUpdate update))
@@ -123,7 +147,8 @@ public sealed class OnlineMatchDirector : MonoBehaviour, IMatchScene
 
         try
         {
-            game.ApplySnapshot(snapshot, update);
+            // Someone who comes back has no earlier state on screen that a move could continue.
+            game.ApplySnapshot(snapshot, session.Match.IsShown ? update : null);
             return true;
         }
         catch (InvalidOperationException error)

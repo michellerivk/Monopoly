@@ -13,15 +13,17 @@ public sealed class OnlineMatchPanel : MonoBehaviour
     [SerializeField] private TMP_Text status;
     [SerializeField] private Button leaveButton;
     [SerializeField] private Button leaveMatchButton;
+    [SerializeField] private ConfirmButton endMatchButton;
 
     private NetworkGameSession session;
 
-    internal void Open(NetworkGameSession room, Action leave)
+    internal void Open(NetworkGameSession room, Action leave, Action endMatch)
     {
         session = room;
         session.Changed += Refresh;
         leaveButton.onClick.AddListener(() => leave());
         leaveMatchButton.onClick.AddListener(() => leave());
+        endMatchButton.Confirmed += endMatch;
         gameObject.SetActive(true);
         Refresh();
     }
@@ -33,9 +35,11 @@ public sealed class OnlineMatchPanel : MonoBehaviour
 
     private void Refresh()
     {
-        OnlineMatchPanelModel model = OnlineMatchPresenter.Present(session.State, session.Lobby?.State);
+        OnlineMatchPanelModel model = OnlineMatchPresenter.Present(session.State, session.Lobby?.State,
+            session.Lobby?.LocalSeat);
         waiting.SetActive(model.IsWaiting);
         leaveMatchButton.gameObject.SetActive(!model.IsWaiting);
+        endMatchButton.gameObject.SetActive(model.CanEndMatch);
         heading.text = model.Heading;
         players.text = model.Players;
         status.text = model.Status;

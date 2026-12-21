@@ -17,6 +17,10 @@ namespace Monopoly.Tests
         public int TimesShown { get; private set; }
         public bool RefusesStates { get; set; }
         public GameCommandKind? RefusedMove { get; set; }
+
+        // The seat the match waits for, and what a simple move would be there.
+        public int? AwaitedSeat { get; set; }
+        public GameCommandKind SimpleMove { get; set; } = GameCommandKind.RollDice;
         public IReadOnlyList<(int Seat, GameCommandKind Kind)> Moves => moves
             .Select((_, index) => index).Where(index => index % 2 == 0)
             .Select(index => ((int)moves[index], (GameCommandKind)moves[index + 1])).ToArray();
@@ -35,6 +39,10 @@ namespace Monopoly.Tests
             match.Share(Capture());
             return new GameCommandResult(GameCommandStatus.Accepted, revision + 1);
         }
+
+        public GameCommand ChooseMoveFor(int seat) => seat != AwaitedSeat
+            ? null
+            : new GameCommand(SimpleMove, Guid.NewGuid(), moves.Count / 2, Guid.NewGuid());
 
         public bool TryShow(SharedMatchState state)
         {

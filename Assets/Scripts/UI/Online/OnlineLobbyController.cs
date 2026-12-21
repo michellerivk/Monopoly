@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using UnityEngine;
 
 internal sealed class OnlineLobbyController : IDisposable
@@ -29,7 +30,8 @@ internal sealed class OnlineLobbyController : IDisposable
         ? session.Lobby
         : null;
 
-    public async void Open(bool hostGame, string code = null, PhotonRegion region = PhotonRegion.Automatic)
+    public async void Open(bool hostGame, string code = null, PhotonRegion region = PhotonRegion.Automatic,
+        SavedSeat seat = null)
     {
         if (disposed || opening || closing) return;
 
@@ -50,6 +52,7 @@ internal sealed class OnlineLobbyController : IDisposable
 
             room.Configure(view.Settings.CreateRules(), view.Settings.CreateTimeouts());
             Attach(room);
+            if (seat != null) _ = RejoinAsync(seat);
         }
         catch (Exception error)
         {
@@ -61,6 +64,15 @@ internal sealed class OnlineLobbyController : IDisposable
         }
 
         if (!disposed) Refresh();
+    }
+
+    private async Task RejoinAsync(SavedSeat seat)
+    {
+        NetworkGameSession room = session;
+        await room.RejoinAsync(seat);
+        // The room is gone or does not want this player, so there is no way back any more.
+        if (room.Failure is SessionFailure.RoomNotFound or SessionFailure.RoomClosed or SessionFailure.Kicked)
+            SavedSeatFile.Open().Clear();
     }
 
     private void UsePrimary()

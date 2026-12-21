@@ -9,7 +9,7 @@ namespace Monopoly.Tests
         private static readonly LobbyState State = new(2, 17, LobbyPhase.Loading, Guid.NewGuid(), new[]
         {
             new LobbySeat("key-1", "Dana", "red", false, true),
-            new LobbySeat("key-2", "דנה 🎲", "blue", true, false, StartStep.SceneReady)
+            new LobbySeat("key-2", "דנה 🎲", "blue", true, false, StartStep.SceneReady, PlayerPresence.Left)
         });
 
         [Test]
@@ -78,6 +78,6 @@ namespace Monopoly.Tests
         }
 
         private static string Describe(LobbySeat seat) =>
-            $"{seat.Key}|{seat.Name}|{seat.PawnId}|{seat.IsReady}|{seat.IsHost}|{seat.Step}";
+            $"{seat.Key}|{seat.Name}|{seat.PawnId}|{seat.IsReady}|{seat.IsHost}|{seat.Step}|{seat.Presence}";
     }
 }

@@ -71,11 +71,73 @@ namespace Monopoly.Tests
         }
 
         [UnityTest]
+        public IEnumerator EveryoneSeesWhoIsAway()
+        {
+            Guid match = Guid.NewGuid();
+            var link = new RecordingMatchLink { IsHost = true };
+            MatchLaunchInput.Stage(MatchLaunch.Online(match, Players, link));
+            yield return GameplayFlowScene.Load(3);
+            PlayerState active = Game.CurrentPlayer, other = Player((active.PlayerId + 1) % 3);
+
+            link.AwaySeat = active.PlayerId;
+            yield return WaitFor(() => ActivityText() == $"{active.DisplayName} is away. The game plays for them.");
+            link.AwaySeat = other.PlayerId;
+            yield return WaitFor(() => ActivityText() == $"Away: {other.DisplayName}");
+            link.AwaySeat = null;
+            yield return WaitFor(() => ActivityText() == null);
+        }
+
+        // Three players who are all away: the rules must accept every simple move, whatever happens.
+        [UnityTest]
+        public IEnumerator SimpleMovesKeepARealMatchGoing()
+        {
+            yield return Load(3);
+            TradeFlowTestDriver.Choose(TradeAction.Open);
+            TradeFlowTestDriver.Cash(true).text = "75";
+            TradeFlowTestDriver.Choose(TradeAction.Propose);
+            MakeSimpleMove(GameCommandKind.DeclineTrade);
+            TradeFlowTestDriver.Choose(TradeAction.Close);
+            TradeFlowTestDriver.Choose(TradeAction.Open);
+            MakeSimpleMove(GameCommandKind.CancelTrade);
+
+            var kinds = new System.Collections.Generic.HashSet<GameCommandKind>();
+            for (int move = 0; move < 240 && !Game.IsGameOver; move++)
+            {
+                kinds.Add(MakeSimpleMove());
+                if (move % 40 == 0) yield return null;
+            }
+            Assert.That(kinds, Is.SupersetOf(new[]
+            {
+                GameCommandKind.RollDice, GameCommandKind.EndTurn, GameCommandKind.DeclinePurchase,
+                GameCommandKind.WithdrawAuction, GameCommandKind.AcknowledgeCard
+            }));
+        }
+
+        [UnityTest]
         public IEnumerator ALocalGameNeverShowsTheOnlinePanel()
         {
             yield return Load(2);
             Assert.That(Object.FindAnyObjectByType<OnlineMatchPanel>(FindObjectsInactive.Include), Is.Not.Null);
             Assert.That(Object.FindAnyObjectByType<OnlineMatchPanel>(), Is.Null);
+        }
+
+        private static GameCommandKind MakeSimpleMove(GameCommandKind? expected = null)
+        {
+            MatchSnapshot match = Game.CaptureSnapshot();
+            (int seat, GameCommand move) = Enumerable.Range(0, match.Players.Count)
+                .Select(player => (player, SimpleMoves.Choose(match, player, Player(player).CurrentSpaceIndex)))
+                .Single(choice => choice.Item2 != null);
+            if (expected != null) Assert.That(move.Kind, Is.EqualTo(expected));
+            GameCommandResult result = LocalCommandFlowTests.DispatcherFor(Game).Dispatch(new GameCommandActor(seat), move);
+            Assert.That(result.IsAccepted, Is.True, $"{move.Kind} by seat {seat} in {match.Turn.Phase}: {result.Status}");
+            return move.Kind;
+        }
+
+        private static string ActivityText()
+        {
+            using UnityEditor.SerializedObject label = new(Object.FindAnyObjectByType<MatchActivityLabel>());
+            var box = (GameObject)label.FindProperty("box").objectReferenceValue;
+            return box.activeSelf ? ((TMPro.TMP_Text)label.FindProperty("label").objectReferenceValue).text : null;
         }
 
         private static void Show(byte[] content)

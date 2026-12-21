@@ -5,4 +5,5 @@ internal sealed class OnlineMatchPanelModel
     public string Players { get; set; }
     public string Status { get; set; }
     public bool CanLeave { get; set; }
+    public bool CanEndMatch { get; set; }
 }

@@ -114,8 +114,7 @@ namespace Monopoly.Tests
         [TestCase(StartStep.None)]
         [TestCase(StartStep.PlayersKnown)]
         [TestCase(StartStep.SceneReady)]
-        [TestCase(StartStep.MatchShown)]
-        public void LosingAPlayerAtAnyPointReturnsEveryoneAndKeepsTheSeat(StartStep reached)
+        public void LosingAPlayerWhileStartingReturnsEveryoneAndKeepsTheSeat(StartStep reached)
         {
             if (reached == StartStep.PlayersKnown) noa.OpensScenes = false;
             if (reached == StartStep.SceneReady) noa.Scene.RefusesStates = true;
@@ -139,20 +138,6 @@ namespace Monopoly.Tests
             host.Lobby.Start();
             Run(host, alex, noa);
             Assert.That(noa.Phase, Is.EqualTo(LobbyPhase.Playing));
-        }
-
-        [Test]
-        public void AQuickReconnectAlsoReturnsEveryoneToTheLobby()
-        {
-            host.Lobby.Start();
-            Run(host, alex, noa);
-
-            // The host has not noticed yet that the old connection is gone.
-            noa = Join("b", "Noa");
-            Run(host, alex, noa);
-            foreach (SimulatedPlayer player in new[] { host, alex, noa })
-                Assert.That(player.Phase, Is.EqualTo(LobbyPhase.Open));
-            Assert.That(host.Lobby.State.Seats.Count, Is.EqualTo(3));
         }
 
         [Test]
