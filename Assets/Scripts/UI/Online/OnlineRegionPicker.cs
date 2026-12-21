@@ -11,7 +11,7 @@ public sealed class OnlineRegionPicker : MonoBehaviour
 
     public PhotonRegion SelectedRegion { get; private set; }
 
-    internal void ResetSelection() => SelectRegion((int)PhotonRegion.Automatic);
+    internal void Select(PhotonRegion region) => SelectRegion((int)region);
 
     internal void SetInteractable(bool interactable)
     {

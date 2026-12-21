@@ -49,10 +49,10 @@ public sealed class OnlineLobbyView : MonoBehaviour
         }
     }
 
-    internal void Open()
+    internal void Open(string code, PhotonRegion lastRegion)
     {
-        codeInput.SetTextWithoutNotify(string.Empty);
-        region.ResetSelection();
+        codeInput.SetTextWithoutNotify(code ?? string.Empty);
+        region.Select(lastRegion);
         gameObject.SetActive(true);
     }
 

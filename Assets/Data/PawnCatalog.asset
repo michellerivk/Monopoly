@@ -29,3 +29,23 @@ MonoBehaviour:
     displayName: Blue
     previewColor: {r: 0.08, g: 0.3, b: 0.85, a: 1}
     previewSprite: {fileID: -1357485694506921847, guid: bddbbf8273640ad45bda3ad1a8abde5a, type: 3}
+  - pawnId: cyan
+    displayName: Cyan
+    previewColor: {r: 0.13, g: 0.78, b: 0.85, a: 1}
+    previewSprite: {fileID: -1357485694506921847, guid: bddbbf8273640ad45bda3ad1a8abde5a, type: 3}
+  - pawnId: pink
+    displayName: Pink
+    previewColor: {r: 1, g: 0.36, b: 0.66, a: 1}
+    previewSprite: {fileID: -1357485694506921847, guid: bddbbf8273640ad45bda3ad1a8abde5a, type: 3}
+  - pawnId: purple
+    displayName: Purple
+    previewColor: {r: 0.56, g: 0.27, b: 0.68, a: 1}
+    previewSprite: {fileID: -1357485694506921847, guid: bddbbf8273640ad45bda3ad1a8abde5a, type: 3}
+  - pawnId: black
+    displayName: Black
+    previewColor: {r: 0.13, g: 0.14, b: 0.17, a: 1}
+    previewSprite: {fileID: -1357485694506921847, guid: bddbbf8273640ad45bda3ad1a8abde5a, type: 3}
+  - pawnId: white
+    displayName: White
+    previewColor: {r: 0.95, g: 0.96, b: 0.97, a: 1}
+    previewSprite: {fileID: -1357485694506921847, guid: bddbbf8273640ad45bda3ad1a8abde5a, type: 3}

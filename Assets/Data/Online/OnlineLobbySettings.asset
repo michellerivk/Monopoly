@@ -16,6 +16,7 @@ MonoBehaviour:
   minimumPlayers: 2
   maximumPlayers: 9
   newHostOffer: 5
-  playersReturning: 10
+  playersReturning: 15
   hostChange: 60
   joiningLobby: 10
+  startingStep: 15

@@ -1,6 +1,6 @@
 # Monopoly architecture
 
-**Status, 21 December 2026.** Local Hotseat is complete. The online lobby handles pawns, names, Ready, Kick, Start and a change of host. Gameplay is not networked. Milestones 2 to 5 are done. The Milestone 6 design, from the lobby into the match, awaits approval. Each later milestone needs its own approval before implementation.
+**Status, 21 December 2026.** Local Hotseat is complete. The online lobby handles pawns, names, Ready, Kick, Start and a change of host. Gameplay is not networked. Milestones 2 to 5 are done. Milestone 6, from the lobby into the match, is built and passes all tests, but has not been tried with two connected players. The Milestone 7 design awaits approval. Each later milestone needs its own approval before implementation.
 
 | Label | Meaning |
 | --- | --- |
@@ -64,8 +64,7 @@ Limits are configuration values, not constants spread through the code.
 | 1 | Dice and jail actions, purchase, opening a trade and cancelling a trade need an immediate command result. | Milestone 7 |
 | 2 | The HUD shows the player whose turn it is, not the local player. | Milestone 7 |
 | 3 | Each board space has one pawn position, so pawns overlap. | Milestone 10 |
-| 4 | Ten pawn color prefabs exist, but Gameplay and pawn selection use four. | Milestones 4 and 6 |
-| 5 | Some screens still create UI at runtime: finance, notices, property details, the pawn dialog and list rows. | Fixed when multiplayer touches them. The rest is separate cleanup. |
+| 4 | Some screens still create UI at runtime: finance, notices, property details, the pawn dialog and list rows. | Fixed when multiplayer touches them. The rest is separate cleanup. |
 
 ## 3. Target architecture
 
@@ -173,7 +172,7 @@ Rules:
 - Every joining player gets a free pawn automatically. A selected pawn is unavailable to others. Leaving frees it immediately.
 - The host processes lobby requests one at a time, which makes pawn allocation atomic.
 - Duplicate names are allowed. Screens show the pawn color next to the name.
-- The room holds up to nine players, limited by the pawns in `PawnCatalog`. It lists four until Milestone 6.
+- The room holds up to nine players, limited by the pawns in `PawnCatalog`, which lists nine.
 - Changing name or pawn clears that player's Ready. Players can also cancel Ready.
 - The host does not need to be Ready. Only the host can Start, and only with enough players and every guest Ready.
 - The host can kick a guest. Without accounts this is a soft block, because a kicked player can return with a new credential.
@@ -212,12 +211,16 @@ Leaving is allowed from every connected state and always ends in Offline. States
 
 ### Match startup
 
-1. The host freezes the roster and sends the start information. Clients reply `MatchStartAck`.
-2. The host loads Gameplay through Fusion. Clients follow and reply `SceneReady`.
-3. The host sends the first snapshot. Clients apply it and reply `MatchStateApplied`.
-4. The session enters Playing only after every participant confirms.
+`LobbyPhase` goes from Open to Confirming, Loading and Playing. Each seat carries a `StartStep`, so everyone sees how far the others are.
 
-Each step waits for its confirmation, because Fusion does not document an order between separate reliable transfers and scene changes.
+1. **Confirming.** The host freezes the roster and gives the match an ID. Everyone confirms the list of players.
+2. **Loading.** Everyone opens Gameplay on their own computer and reports that it is ready.
+3. The host then sends its match state. Every guest shows it and confirms.
+4. **Playing** begins only after the last confirmation.
+
+`LobbyRoster` moves the phases, `MatchStart` reports the steps and watches the clock, and `OnlineMatchDirector` changes the scenes. Each step has its own time limit. Late, repeated or foreign confirmations change nothing.
+
+Fusion does not load scenes. Every step is confirmed anyway, the normal loading screen appears, and a later host change does not reload the board.
 
 If a player disconnects during startup, the start is cancelled immediately, everyone returns to the lobby, and the seat is held for 15 seconds. A 3-second reconnect window was rejected: Fusion is configured to need 10 seconds just to detect a lost connection.
 
@@ -231,10 +234,9 @@ If a player disconnects during startup, the start is cancelled immediately, ever
 | --- | --- |
 | Online players | 2–9 |
 | Local players | 2–4 |
-| Startup confirmation timeout | 15 s |
+| Time for each step of starting a match | 15 s |
 | Wait for a new host after an unexpected disconnect | 5 s |
-| Wait for players to return after a lobby migration | 10 s |
-| Seat held after a cancelled start | 15 s |
+| Seat held for a missing player | 15 s |
 | Automatic action for a disconnected player | 30 s |
 | Extra time for an unpayable debt | 180 s |
 | Host migration limit | 60 s |
@@ -336,8 +338,6 @@ Before each milestone, present the current implementation, what must keep workin
 - `NetworkConnectionState.Failed` was replaced by Idle plus a `SessionFailure`.
 - Hotseat loads neither scene.
 
-**Temporary.** `OnlineRoomDebugControls` moves a connected room to Gameplay with F9 (host) and leaves with F10. Keyboard shortcuts are used because the project has only the new Input System enabled, so on-screen debug buttons would not receive clicks. Each player still sees a separate local match there. Remove it in Milestone 6.
-
 ### Milestone 3 record: host migration proof of concept
 
 **Complete, 21 December 2026.** Host migration works with Fusion 2.1.4 using reliable messages and each client's own copy of the state. The test code lived in `Assets/MigrationTest` and `Tools`, apart from the game. It was deleted when Milestone 4 started and remains in Git history.
@@ -418,7 +418,6 @@ Limits of the test: all peers run on one computer, so real network conditions ar
 - `PawnCatalog.asset` is shared by local setup, online setup and Continue. `OnlineLobbySettings.asset` holds player limits and waiting times.
 - The pawn dialog is authored in both setup screens and no longer created at runtime.
 - The row artwork was split into `PlayerRow.png` and `ReadyTick.png`, so the tick appears only for ready players. The original file is unchanged.
-- Start locks the lobby until Milestone 6 can load the match. F9 and F10 remain until then.
 
 ### Milestone 5 record: shared state and presentation
 
@@ -438,15 +437,35 @@ Limits of the test: all peers run on one computer, so real network conditions ar
 
 **For Milestone 7.** An auction or trade result waits for a click before later animations play. Online, a spectator who never clicks would fall behind on screen, although their state stays correct. Spectators need results that close on their own.
 
-### Milestone 6 design: from the lobby into the match
+### Milestone 6 record: from the lobby into the match
 
-**Awaiting approval.** Everyone in the lobby ends up looking at the same match. Online moves follow in Milestone 7, so all controls stay locked.
+**Built. All 315 tests passed on 21 December 2026.** The two-player check over a real connection is still open. Everyone in the lobby ends up looking at the same match. Online moves follow in Milestone 7, so all controls stay locked.
 
-1. **Nine pawns.** Five more pawn prefabs are placed in Gameplay and added to `PawnCatalog`. The pawn dialog gets nine authored options. Local games keep their limit of four players, with nine colors to choose from.
+1. **Nine pawns.** Cyan, pink, purple, black and white are placed in Gameplay and added to `PawnCatalog`. Orange stays out because it is too close to yellow. The pawn dialog gets nine authored options. Local games keep their limit of four players, with nine colors to choose from.
 2. **One launch description for Gameplay.** It says who plays, which match this is, whether to save, and whether this computer runs the match or waits for a state. A guest creates the same players but never picks the first player or starts a turn.
 3. **Startup in confirmed steps**, as described in section 6. The logic is plain C# and is tested with simulated players. The session carries the match state as bytes and does not know its format.
 4. **One way back.** Until Milestones 8 and 9, losing any player during startup or a match returns everyone to the lobby. Losing the host uses the existing lobby migration.
 5. **An authored panel in Gameplay** shows who is still loading and offers Leave. It replaces the F9 and F10 debug keys.
+
+| Differs from the design | Reason |
+| --- | --- |
+| Each computer loads Gameplay itself, not through Fusion | See section 6. |
+| One waiting time for missing players, 15 s, instead of 10 s after a host change and 15 s after a cancelled start | They mean the same thing. |
+| Coming back to the same room keeps a player's identity until the game is closed | Otherwise a held seat could not be claimed again. It also makes Kick last longer. |
+| A quick reconnect during a match also returns everyone to the lobby | The new connection has no match on screen. Milestone 8 replaces this. |
+
+The lobby protocol is now version 2, so everyone needs the same build.
+
+### Milestone 7 design: playing online
+
+**Awaiting approval.** A full match can be played online, from the first roll to the winner.
+
+1. **Moves go to the host.** `IGameCommandBinding.Submit` reports its result through a callback. Locally that happens at once. Online the move travels to the host, which finds the seat from the connection and uses the same dispatcher as a local game. Each player has one move on its way at a time.
+2. **One message per accepted move** carries the revision, the match state and the events. Everyone passes it to `ApplySnapshot`, which already plays the next revision and jumps over gaps. Older and repeated messages are ignored. A refused move is answered only to its sender.
+3. **Only your own seat can act.** Bindings exist only for the local player. Buttons and panels are enabled by the binding, not only by the turn phase.
+4. **Everyone watches.** Purchases, cards, auctions and sent trade offers are visible to all, with locked controls for spectators. Results close by themselves, so nobody holds up their own screen.
+5. **The HUD shows you**, plus whose turn it is.
+6. **The end of a match** offers a way back to the lobby for everyone.
 
 ## 13. Tests
 
@@ -465,6 +484,8 @@ Tests live in [`Assets/Tests/Editor`](Assets/Tests/Editor). They include rule te
 **First Milestone 5 run, steps 1 and 2:** 294 tests, 293 passed, 1 failed. A test helper did not wait for the scene to reload, so the test still saw the old scene. The helper now waits, and that test passed when it was run again on its own.
 
 **Full Milestone 5 run:** 297 tests, 297 passed, in 4 minutes 38 seconds. It includes the replay of a whole match into a second game. The Test Runner keeps green ticks from earlier runs after a code change, so check the total in the saved `TestResults.xml`.
+
+**Milestone 6 run:** 315 tests, 315 passed, in 4 minutes 44 seconds. 106 of them also run without Unity.
 
 **Editor crash, fixed.** Two earlier runs crashed Unity in URP's GPU Resident Drawer while entering Play Mode. The drawer is now off in `PC_RPAsset`, and the full run then entered Play Mode 63 times without a crash. Keep it off unless a later Unity version fixes it.
 
@@ -485,6 +506,7 @@ Tests live in [`Assets/Tests/Editor`](Assets/Tests/Editor). They include rule te
 | Unity's virtual players can store separate reconnect files | Milestone 8 |
 | Real snapshot sizes match the estimate. Measured with 2 players: at most 6.9 KB as JSON over a 19-command match, and it no longer grows with the match. A long match with 9 players is still open. | Milestone 6 |
 | Migration also works on real networks and after a second host loss | Milestones 9 and 10 |
+| Starting a match and returning to the lobby works between two connected players | Milestone 7 at the latest |
 | Photon supports Unity 6000.6 for release builds | Before Milestone 10 |
 
 ## 15. Risks

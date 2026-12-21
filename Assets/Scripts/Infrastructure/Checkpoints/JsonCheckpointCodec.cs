@@ -10,6 +10,12 @@ public static class JsonCheckpointCodec
     public static void Write(Stream stream, MatchSnapshot snapshot)
     {
         using var writer = new Utf8JsonWriter(stream);
+        Write(writer, snapshot);
+        writer.Flush();
+    }
+
+    internal static void Write(Utf8JsonWriter writer, MatchSnapshot snapshot)
+    {
         writer.WriteStartObject();
         writer.WriteNumber("formatVersion", FormatVersion);
         writer.WriteStartObject("snapshot");
@@ -27,7 +33,6 @@ public static class JsonCheckpointCodec
         CheckpointReceiptsJson.Write(writer, snapshot.Receipts);
         writer.WriteEndObject();
         writer.WriteEndObject();
-        writer.Flush();
     }
 
     private static IEnumerable<CommandReceiptSnapshot> ReadReceipts(JsonElement snapshot, int schema)
@@ -42,7 +47,18 @@ public static class JsonCheckpointCodec
         try
         {
             using JsonDocument document = JsonDocument.Parse(stream);
-            JsonElement envelope = document.RootElement;
+            return Read(document.RootElement);
+        }
+        catch (JsonException)
+        {
+            return new CheckpointLoadResult(CheckpointStatus.Invalid, "The checkpoint is malformed.");
+        }
+    }
+
+    internal static CheckpointLoadResult Read(JsonElement envelope)
+    {
+        try
+        {
             if (envelope.GetProperty("formatVersion").GetInt32() != FormatVersion)
                 return new CheckpointLoadResult(CheckpointStatus.Incompatible, "Unsupported checkpoint format.");
 

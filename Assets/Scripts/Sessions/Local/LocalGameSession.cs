@@ -7,6 +7,9 @@ using UnityEngine.Serialization;
 [DefaultExecutionOrder(-100)]
 public class LocalGameSession : MonoBehaviour, ILocalMatchView
 {
+    // Used when Gameplay is opened directly, without a player setup.
+    private const int DefaultPlayerCount = 4;
+
     [FormerlySerializedAs("pawnControllers")]
     [SerializeField] private PawnController[] availablePawnControllers;
     [SerializeField] private TurnController turnController;
@@ -24,12 +27,15 @@ public class LocalGameSession : MonoBehaviour, ILocalMatchView
     public Guid MatchId { get; private set; }
     internal string RestoreNotice { get; private set; }
     internal bool AutosaveEnabled { get; private set; }
+    internal bool IsOnline { get; private set; }
+    internal bool HasStarted { get; private set; }
     public IGameStateReader StateReader => snapshots;
     internal MatchSnapshot RestoreCandidate { get; private set; }
     internal IEnumerable<string> AvailablePawnIds => availablePawnControllers.Select(
         pawn => pawn.GetComponent<PlayerRuntime>().PawnId);
     private LocalMatchSnapshotAdapter snapshots;
     private MatchStateUpdater stateUpdater;
+    private bool waitsForState;
 
     public event Action<PlayerState> GameEnded;
     public event Action<PlayerState> TurnStarted;
@@ -68,12 +74,17 @@ public class LocalGameSession : MonoBehaviour, ILocalMatchView
     private void Awake()
     {
         ValidateReferences();
-        RestoreCandidate = LocalMatchLaunchInput.Take(out string restoreNotice, out bool enableAutosave);
-        RestoreNotice = restoreNotice;
-        AutosaveEnabled = enableAutosave;
-        MatchId = RestoreCandidate?.MatchId ?? Guid.NewGuid();
+        MatchLaunch launch = MatchLaunchInput.Take();
+        RestoreCandidate = launch.Snapshot;
+        RestoreNotice = launch.Notice;
+        AutosaveEnabled = launch.Autosave;
+        IsOnline = launch.IsOnline;
+        waitsForState = launch.WaitsForState;
+        MatchId = launch.MatchId;
         SetupData = RestoreCandidate != null
             ? new PlayerSetupData(RestoreCandidate.Players.Select(player => new PlayerSetupEntry(player.DisplayName, player.PawnId)))
+            : launch.Players != null
+            ? launch.Players
             : PlayerSetupDataStore.HasSetup
             ? PlayerSetupDataStore.Current
             : BuildDefaultSetupData();
@@ -173,9 +184,9 @@ public class LocalGameSession : MonoBehaviour, ILocalMatchView
 
     private PlayerSetupData BuildDefaultSetupData()
     {
-        var defaultPlayers = new List<PlayerSetupEntry>(availablePawnControllers.Length);
+        var defaultPlayers = new List<PlayerSetupEntry>(DefaultPlayerCount);
 
-        foreach (PawnController pawnController in availablePawnControllers)
+        foreach (PawnController pawnController in availablePawnControllers.Take(DefaultPlayerCount))
         {
             if (pawnController == null)
             {
@@ -208,6 +219,9 @@ public class LocalGameSession : MonoBehaviour, ILocalMatchView
 
     private void Start()
     {
+        HasStarted = true;
+        if (waitsForState) return;
+
         if (RestoreCandidate == null)
         {
             BeginNextTurn();

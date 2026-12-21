@@ -10,7 +10,8 @@ public sealed class LobbyRoster
     private readonly HashSet<string> kicked = new(StringComparer.Ordinal);
     private readonly int epoch;
     private int revision;
-    private bool isStarting;
+    private LobbyPhase phase;
+    private Guid matchId;
 
     public LobbyRoster(LobbyRules rules, string hostKey, string hostName)
     {
@@ -39,7 +40,7 @@ public sealed class LobbyRoster
         new(rules, last, newHostKey);
 
     public LobbyResult CanStart =>
-        isStarting ? LobbyResult.AlreadyStarting :
+        phase != LobbyPhase.Open ? LobbyResult.AlreadyStarting :
         seats.Count < rules.MinimumPlayers ? LobbyResult.NotEnoughPlayers :
         seats.Any(seat => !seat.IsHost && !seat.IsReady) ? LobbyResult.PlayersNotReady : LobbyResult.Accepted;
 
@@ -48,7 +49,7 @@ public sealed class LobbyRoster
         if (string.IsNullOrEmpty(key)) return LobbyResult.UnknownPlayer;
         if (kicked.Contains(key)) return LobbyResult.Kicked;
         if (IndexOf(key) >= 0) return LobbyResult.Unchanged;
-        if (isStarting) return LobbyResult.AlreadyStarting;
+        if (phase != LobbyPhase.Open) return LobbyResult.AlreadyStarting;
         if (seats.Count >= rules.Capacity) return LobbyResult.LobbyFull;
 
         string pawn = rules.PawnIds.First(id => seats.All(seat => seat.PawnId != id));
@@ -62,15 +63,25 @@ public sealed class LobbyRoster
         if (index < 0) return LobbyResult.UnknownPlayer;
 
         seats.RemoveAt(index);
-        isStarting = false;
-        return Commit();
+        return Reopen();
+    }
+
+    // A player who loses the connection during a match keeps the seat, but has to get ready again.
+    public LobbyResult Drop(string key)
+    {
+        int index = IndexOf(key);
+        if (index < 0) return LobbyResult.UnknownPlayer;
+
+        seats[index] = seats[index].WithReady(false);
+        return Reopen();
     }
 
     public LobbyResult Apply(string key, LobbyRequest request)
     {
         int index = IndexOf(key);
         if (index < 0) return LobbyResult.UnknownPlayer;
-        if (isStarting) return LobbyResult.AlreadyStarting;
+        if (request.Kind == LobbyRequestKind.ConfirmStart) return Confirm(index, request.MatchId, request.Step);
+        if (phase != LobbyPhase.Open) return LobbyResult.AlreadyStarting;
 
         return request.Kind switch
         {
@@ -96,15 +107,35 @@ public sealed class LobbyRoster
         LobbyResult result = CanStart;
         if (result != LobbyResult.Accepted) return result;
 
-        isStarting = true;
+        phase = LobbyPhase.Confirming;
+        matchId = Guid.NewGuid();
         return Commit();
     }
 
-    public LobbyResult CancelStart()
-    {
-        if (!isStarting) return LobbyResult.Unchanged;
+    public LobbyResult CancelStart() => phase == LobbyPhase.Open ? LobbyResult.Unchanged : Reopen();
 
-        isStarting = false;
+    // Late, repeated and foreign confirmations change nothing. The last player to confirm moves everyone on.
+    private LobbyResult Confirm(int index, Guid match, StartStep step)
+    {
+        StartStep furthest = phase switch
+        {
+            LobbyPhase.Confirming => StartStep.PlayersKnown,
+            LobbyPhase.Loading => StartStep.MatchShown,
+            _ => StartStep.None
+        };
+        if (match != matchId || step <= seats[index].Step || step > furthest) return LobbyResult.Unchanged;
+
+        seats[index] = seats[index].WithStep(step);
+        if (seats.All(seat => seat.Step >= furthest)) phase++;
+        return Commit();
+    }
+
+    // Everyone returns to the lobby together.
+    private LobbyResult Reopen()
+    {
+        phase = LobbyPhase.Open;
+        matchId = Guid.Empty;
+        for (int index = 0; index < seats.Count; index++) seats[index] = seats[index].WithStep(StartStep.None);
         return Commit();
     }
 
@@ -136,7 +167,7 @@ public sealed class LobbyRoster
 
     private LobbyResult Commit()
     {
-        State = new LobbyState(epoch, ++revision, isStarting, seats);
+        State = new LobbyState(epoch, ++revision, phase, matchId, seats);
         return LobbyResult.Accepted;
     }
 

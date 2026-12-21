@@ -29,14 +29,14 @@ internal sealed class OnlineLobbyController : IDisposable
         ? session.Lobby
         : null;
 
-    public async void Open(bool hostGame)
+    public async void Open(bool hostGame, string code = null, PhotonRegion region = PhotonRegion.Automatic)
     {
         if (disposed || opening || closing) return;
 
         hosting = hostGame;
         opening = true;
         setModalOpen(true);
-        view.Open();
+        view.Open(code, region);
         Refresh();
         try
         {
@@ -81,8 +81,8 @@ internal sealed class OnlineLobbyController : IDisposable
     private static void UseLobbyPrimary(OnlineLobby lobby)
     {
         if (!lobby.IsHost) lobby.Submit(LobbyRequest.SetReady(lobby.LocalSeat?.IsReady != true));
-        else if (lobby.State.IsStarting) lobby.CancelStart();
-        else lobby.Start();
+        else if (lobby.State.Phase == LobbyPhase.Open) lobby.Start();
+        else lobby.CancelStart();
     }
 
     private void ChoosePawn()

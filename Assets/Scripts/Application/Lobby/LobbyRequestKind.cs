@@ -2,5 +2,6 @@ public enum LobbyRequestKind
 {
     Rename,
     ChoosePawn,
-    SetReady
+    SetReady,
+    ConfirmStart
 }

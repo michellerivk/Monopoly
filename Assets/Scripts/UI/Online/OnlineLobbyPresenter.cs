@@ -60,7 +60,8 @@ internal sealed class OnlineLobbyPresenter
         OnlineLobby lobby = session.Lobby;
         LobbyState state = lobby.State;
         LobbySeat local = lobby.LocalSeat;
-        bool canEdit = !migrating && !state.IsStarting && local != null;
+        bool isOpen = state.Phase == LobbyPhase.Open;
+        bool canEdit = !migrating && isOpen && local != null;
         return new OnlineLobbyModel
         {
             InRoom = true,
@@ -68,10 +69,10 @@ internal sealed class OnlineLobbyPresenter
             CanEditName = canEdit,
             Heading = "ONLINE ROOM",
             Status = migrating ? "The host left. Finding a new host..." : RoomStatus(lobby, state, local),
-            PrimaryText = lobby.IsHost ? state.IsStarting ? "CANCEL START" : "START GAME"
+            PrimaryText = lobby.IsHost ? isOpen ? "START GAME" : "CANCEL START"
                 : local?.IsReady == true ? "CANCEL READY" : "READY",
             CanUsePrimary = !migrating && (lobby.IsHost
-                ? state.IsStarting || lobby.CanStart == LobbyResult.Accepted
+                ? !isOpen || lobby.CanStart == LobbyResult.Accepted
                 : canEdit),
             Code = session.Invite,
             RegionName = session.RegionDisplayName,
@@ -92,7 +93,7 @@ internal sealed class OnlineLobbyPresenter
 
     private static string RoomStatus(OnlineLobby lobby, LobbyState state, LobbySeat local)
     {
-        if (state.IsStarting) return "Everyone is ready. Starting...";
+        if (state.Phase != LobbyPhase.Open) return "Everyone is ready. Starting...";
         if (lobby.LastResult == LobbyResult.PawnUnavailable) return "That pawn was just taken. Choose another one.";
         if (lobby.LastResult == LobbyResult.InvalidName) return "Enter a name with at least one letter.";
         if (!lobby.IsHost)

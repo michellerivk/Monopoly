@@ -1,0 +1,130 @@
+using System;
+using System.Collections.Generic;
+
+// Shares one match between everyone in the room. Guests ask for moves, the host decides and shares the new state.
+public sealed class OnlineMatch : IMatchLink
+{
+    private const long NothingShown = -1;
+
+    private readonly OnlineLobby lobby;
+    private readonly Queue<(string Player, GameCommand Move)> requests = new();
+    private readonly Queue<SharedMatchState> states = new();
+    private Guid matchId;
+    private long shownRevision = NothingShown;
+    private Guid sentMove;
+    private Action<GameCommandResult> completeMove;
+    private MoveAnswer answer;
+
+    public OnlineMatch(OnlineLobby lobby)
+    {
+        this.lobby = lobby ?? throw new ArgumentNullException(nameof(lobby));
+        lobby.MatchMessageReceived += Receive;
+    }
+
+    public bool IsHost => lobby.IsHost;
+    public int LocalSeat => SeatOf(lobby.LocalSeat?.Key);
+    public bool IsShown => shownRevision != NothingShown;
+
+    public void Tick(IMatchScene scene)
+    {
+        FollowTheLobby();
+        if (matchId == Guid.Empty || scene?.IsReady(matchId) != true) return;
+
+        if (IsHost) DecideMoves(scene);
+        else
+        {
+            ShowStates(scene);
+            CompleteMove();
+        }
+    }
+
+    // Everyone receives the whole state, so a missed message is repaired by the next one.
+    public void Share(SharedMatchState state)
+    {
+        if (IsHost) lobby.SendToGuests(MatchMessages.Encode(lobby.State.MatchId, state));
+    }
+
+    public void Send(GameCommand move, Action<GameCommandResult> completed)
+    {
+        // One move at a time. The next one needs the state that follows from this one.
+        if (IsHost || !IsShown || sentMove != Guid.Empty)
+        {
+            completed?.Invoke(new GameCommandResult(GameCommandStatus.Busy, shownRevision));
+            return;
+        }
+
+        sentMove = move.CommandId;
+        completeMove = completed;
+        answer = null;
+        lobby.SendToHost(MatchMessages.Encode(matchId, move));
+    }
+
+    private void FollowTheLobby()
+    {
+        Guid current = lobby.State?.MatchId ?? Guid.Empty;
+        if (current == matchId) return;
+
+        matchId = current;
+        shownRevision = NothingShown;
+        requests.Clear();
+        states.Clear();
+        sentMove = Guid.Empty;
+        completeMove = null;
+        answer = null;
+    }
+
+    private void Receive(string player, byte[] data)
+    {
+        if (IsHost)
+        {
+            if (MatchMessages.TryDecode(data, out Guid match, out GameCommand move) && match == lobby.State.MatchId)
+                requests.Enqueue((player, move));
+        }
+        else if (MatchMessages.TryDecode(data, out Guid match, out SharedMatchState state))
+        {
+            if (match == matchId) states.Enqueue(state);
+        }
+        else if (MatchMessages.TryDecode(data, out MoveAnswer received) && received.CommandId == sentMove) answer = received;
+    }
+
+    // The seat comes from the connection, never from the message.
+    private void DecideMoves(IMatchScene scene)
+    {
+        while (requests.TryDequeue(out var request))
+        {
+            int seat = SeatOf(request.Player);
+            if (seat < 0) continue;
+
+            GameCommandResult result = scene.Execute(seat, request.Move);
+            lobby.SendToGuest(request.Player, MatchMessages.Encode(new MoveAnswer(request.Move.CommandId, result)));
+        }
+    }
+
+    // Repeated and late states are skipped. The scene plays the next one and jumps over a gap.
+    private void ShowStates(IMatchScene scene)
+    {
+        while (states.TryDequeue(out SharedMatchState state))
+            if (state.Revision > shownRevision && scene.TryShow(state)) shownRevision = state.Revision;
+    }
+
+    // The answer can arrive before the state it belongs to.
+    private void CompleteMove()
+    {
+        if (answer == null || (answer.Result.IsAccepted && answer.Result.Revision > shownRevision)) return;
+
+        GameCommandResult result = answer.Result;
+        Action<GameCommandResult> completed = completeMove;
+        sentMove = Guid.Empty;
+        completeMove = null;
+        answer = null;
+        completed?.Invoke(result);
+    }
+
+    private int SeatOf(string player)
+    {
+        LobbyState state = lobby.State;
+        for (int seat = 0; state != null && player != null && seat < state.Seats.Count; seat++)
+            if (state.Seats[seat].Key == player) return seat;
+        return -1;
+    }
+}

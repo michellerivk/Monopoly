@@ -6,13 +6,15 @@ using UnityEngine.SceneManagement;
 
 public sealed class SceneSwitcher : MonoBehaviour
 {
+    private const string GameplayScene = "Gameplay";
+
     [Header("Loading screen")]
     [SerializeField] private GameObject loadingScreen;
     [SerializeField] private RectTransform progressFill;
     [SerializeField] private TMP_Text progressLabel;
     [SerializeField, Min(0f)] private float minimumDisplaySeconds = 0.5f;
 
-    private bool isLoading;
+    internal bool IsLoading { get; private set; }
 
     private void Awake()
     {
@@ -33,15 +35,20 @@ public sealed class SceneSwitcher : MonoBehaviour
 
     public void LoadGameplay()
     {
-        LoadScene("Gameplay");
+        LoadScene(GameplayScene);
     }
 
     internal void LoadCheckpoint(MatchSnapshot snapshot, string notice, Action<string> reportFailure)
     {
         if (snapshot == null) throw new ArgumentNullException(nameof(snapshot));
-        if (isLoading) return;
+        if (IsLoading) return;
 
-        StartCoroutine(LoadSceneRoutine("Gameplay", snapshot, notice, reportFailure));
+        StartCoroutine(LoadSceneRoutine(GameplayScene, MatchLaunch.Local(snapshot, notice, autosave: true), reportFailure));
+    }
+
+    internal void LoadMatch(MatchLaunch launch)
+    {
+        if (!IsLoading) StartCoroutine(LoadSceneRoutine(GameplayScene, launch));
     }
 
     public void LoadScene(string sceneName)
@@ -51,7 +58,7 @@ public sealed class SceneSwitcher : MonoBehaviour
             throw new ArgumentException("A scene name is required.", nameof(sceneName));
         }
 
-        if (isLoading)
+        if (IsLoading)
         {
             return;
         }
@@ -59,10 +66,10 @@ public sealed class SceneSwitcher : MonoBehaviour
         StartCoroutine(LoadSceneRoutine(sceneName));
     }
 
-    private IEnumerator LoadSceneRoutine(string sceneName, MatchSnapshot snapshot = null,
-        string notice = null, Action<string> reportFailure = null)
+    private IEnumerator LoadSceneRoutine(string sceneName, MatchLaunch launch = null,
+        Action<string> reportFailure = null)
     {
-        isLoading = true;
+        IsLoading = true;
         loadingScreen.SetActive(true);
         SetProgress(0f);
 
@@ -74,7 +81,7 @@ public sealed class SceneSwitcher : MonoBehaviour
         if (operation == null)
         {
             loadingScreen.SetActive(false);
-            isLoading = false;
+            IsLoading = false;
             reportFailure?.Invoke("The gameplay scene could not be opened.");
             yield break;
         }
@@ -93,7 +100,7 @@ public sealed class SceneSwitcher : MonoBehaviour
             yield return null;
         }
 
-        if (sceneName == "Gameplay") LocalMatchLaunchInput.Stage(snapshot, notice, enableAutosave: true);
+        if (sceneName == GameplayScene) MatchLaunchInput.Stage(launch ?? MatchLaunch.Local(autosave: true));
         operation.allowSceneActivation = true;
     }
 

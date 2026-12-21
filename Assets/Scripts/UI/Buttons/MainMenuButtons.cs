@@ -22,6 +22,16 @@ public class MainMenuButtons : MonoBehaviour
         }
     }
 
+    // After an online match the room is still there: either open, or with a failure to show.
+    private void Start()
+    {
+        NetworkGameSession room = FindAnyObjectByType<NetworkGameSession>();
+        if (room == null || cards == null || onlineRoomSetup == null) return;
+
+        cards.ShowOnline();
+        ShowRoomForm(false, room.LastRoomCode, room.LastRegion);
+    }
+
     private void OnEnable()
     {
         if (playerSetup != null)
@@ -113,10 +123,13 @@ public class MainMenuButtons : MonoBehaviour
 
     private void OpenRoomForm(bool hosting)
     {
-        if (!cards.CanOpenRoom || onlineRoomSetup == null) return;
+        if (cards.CanOpenRoom && onlineRoomSetup != null) ShowRoomForm(hosting, null, PhotonRegion.Automatic);
+    }
 
+    private void ShowRoomForm(bool hosting, string code, PhotonRegion region)
+    {
         onlineLobby ??= new OnlineLobbyController(onlineRoomSetup, cards.SetModalOpen);
-        onlineLobby.Open(hosting);
+        onlineLobby.Open(hosting, code, region);
     }
 
     private void OnDestroy() => onlineLobby?.Dispose();

@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using NUnit.Framework;
 
@@ -16,7 +17,7 @@ namespace Monopoly.Tests
         {
             now = 0;
             room = new SimulatedRoom();
-            host = OnlineLobby.Host(room.Host, Rules, "host", "Dana");
+            host = OnlineLobby.Host(room.Host, Rules, "host", "Dana", 10);
         }
 
         // Two rounds carry a request to the host and its effect back to every guest.
@@ -104,7 +105,21 @@ namespace Monopoly.Tests
         }
 
         [Test]
-        public void LeavingFreesTheSeatAndCancelsAStart()
+        public void LeavingAnOpenLobbyFreesTheSeatAtOnce()
+        {
+            OnlineLobby alex = Join("a", "Alex", out SimulatedTransport connection), noa = Join("b", "Noa", out _);
+            Run(host, alex, noa);
+            noa.Submit(LobbyRequest.SetReady(true));
+            Run(host, alex, noa);
+
+            room.Disconnect(connection);
+            Run(host, noa);
+            Assert.That(noa.State.Find("a"), Is.Null);
+            Assert.That(noa.State.Find("b").IsReady, Is.True);
+        }
+
+        [Test]
+        public void LeavingDuringAStartCancelsItAndKeepsTheSeatForAWhile()
         {
             OnlineLobby alex = Join("a", "Alex", out SimulatedTransport connection), noa = Join("b", "Noa", out _);
             Run(host, alex, noa);
@@ -118,8 +133,24 @@ namespace Monopoly.Tests
             room.Disconnect(connection);
             Run(host, noa);
             Assert.That(noa.State.IsStarting, Is.False);
-            Assert.That(noa.State.Find("a"), Is.Null);
+            Assert.That(noa.State.Find("a").IsReady, Is.False);
             Assert.That(noa.State.Find("b").IsReady, Is.True);
+            Assert.That(host.CanStart, Is.EqualTo(LobbyResult.PlayersNotReady));
+
+            alex = Join("a", "Alex", out connection);
+            Run(host, alex, noa);
+            Assert.That(alex.LocalSeat.Name, Is.EqualTo("Alex"));
+            Assert.That(host.State.Seats.Count, Is.EqualTo(3));
+
+            alex.Submit(LobbyRequest.SetReady(true));
+            Run(host, alex, noa);
+            host.Start();
+            Run(host, alex, noa);
+            room.Disconnect(connection);
+            Run(host, noa);
+            now += 10;
+            Run(host, noa);
+            Assert.That(noa.State.Find("a"), Is.Null, "A player who never returns loses the seat.");
         }
 
         [Test]
@@ -130,7 +161,7 @@ namespace Monopoly.Tests
             LobbyState current = alex.State;
 
             connection.Enqueue(new RoomMessage(RoomPeer.Host, LobbyMessages.Encode(
-                new LobbyState(current.Epoch, current.Revision - 1, true, current.Seats))));
+                new LobbyState(current.Epoch, current.Revision - 1, LobbyPhase.Confirming, Guid.NewGuid(), current.Seats))));
             connection.Enqueue(new RoomMessage(RoomPeer.Host, LobbyMessages.Encode(current)));
             alex.Tick(now);
             Assert.That(alex.State, Is.SameAs(current));

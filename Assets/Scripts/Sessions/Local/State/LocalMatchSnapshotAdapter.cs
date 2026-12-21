@@ -63,7 +63,7 @@ internal sealed class LocalMatchSnapshotAdapter : IGameStateReader
         string error = validator.Validate(snapshot);
         if (error != null) return error;
 
-        LocalMatchLaunchInput.Stage(snapshot, enableAutosave: game.AutosaveEnabled);
+        MatchLaunchInput.Stage(MatchLaunch.Local(snapshot, autosave: game.AutosaveEnabled));
         return null;
     }
 

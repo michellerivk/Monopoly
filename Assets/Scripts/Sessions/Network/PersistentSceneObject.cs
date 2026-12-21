@@ -8,8 +8,6 @@ using Object = UnityEngine.Object;
 internal static class PersistentSceneObject
 {
     // Keeps an authored root alive across scene changes, then removes the scene it came from.
-    // Fusion identifies a scene it loads by its position in the scene list, so the caller must
-    // await this before Fusion is allowed to load anything.
     public static async Task<T> LoadAsync<T>(string sceneName, CancellationToken cancellation = default)
         where T : Component
     {

@@ -11,7 +11,6 @@ using UnityEngine;
 public sealed class NetworkGameSession : MonoBehaviour
 {
     private const int MaxRoomCodeAttempts = 5;
-    private const string GameplayScene = "Gameplay";
 
     [SerializeField] private NetworkProjectConfigAsset networkProjectConfig;
 
@@ -22,6 +21,7 @@ public sealed class NetworkGameSession : MonoBehaviour
     private CancellationTokenSource pendingStart;
     private FusionAppSettings settings;
     private NetworkProjectConfig config;
+    private MatchStart matchStart;
     private byte[] secret;
     private string localKey;
     private string localName;
@@ -37,6 +37,11 @@ public sealed class NetworkGameSession : MonoBehaviour
     public SessionFailure Failure { get; private set; }
     public OnlineLobby Lobby { get; private set; }
     public string Invite { get; private set; }
+    // The room this computer was in last, so its player can find the way back.
+    public string LastRoomCode { get; private set; }
+    public PhotonRegion LastRegion { get; private set; }
+
+    public IMatchScene MatchScene { private get; set; }
     public string RegionDisplayName => PhotonRegionCatalog.FromCode(connectedRegionCode ?? selectedRegionCode) is PhotonRegion region
         ? PhotonRegionCatalog.DisplayName(region)
         : connectedRegionCode;
@@ -85,10 +90,6 @@ public sealed class NetworkGameSession : MonoBehaviour
         if (this != null) Destroy(gameObject);
     }
 
-    // Only the host can move the room. Fusion then loads the same scene for every client.
-    public bool TryLoadGameplay() =>
-        State == NetworkConnectionState.Connected && attempt.TryLoadSceneForEveryone(GameplayScene);
-
     private async Task StartAsync(GameMode mode, string room, string playerName)
     {
         if (!CanStart) return;
@@ -100,14 +101,15 @@ public sealed class NetworkGameSession : MonoBehaviour
             return;
         }
 
-        secret = ConnectionSecret.Create();
+        // Coming back to the same room keeps the identity, and with it the seat.
+        if (room == null || room != LastRoomCode) secret = ConnectionSecret.Create();
         localKey = ConnectionSecret.Hash(secret);
         localName = playerName;
         SetState(NetworkConnectionState.Connecting);
         failure = await RunAsync(cancellation => ConnectAsync(mode, room, cancellation), SessionFailure.ConnectionFailed);
         if (failure == SessionFailure.None)
             OpenLobby(attempt.Runner.IsServer
-                ? OnlineLobby.Host(transport, rules, localKey, localName)
+                ? OnlineLobby.Host(transport, rules, localKey, localName, timeouts.LobbyReturn)
                 : OnlineLobby.Join(transport, localKey, localName));
         await FinishStartAsync(failure);
     }
@@ -136,7 +138,7 @@ public sealed class NetworkGameSession : MonoBehaviour
 
         if (failure == SessionFailure.None)
             OpenLobby(last != null ? OnlineLobby.Resume(transport, rules, localKey, last, timeouts.LobbyReturn)
-                : attempt.Runner.IsServer ? OnlineLobby.Host(transport, rules, localKey, localName)
+                : attempt.Runner.IsServer ? OnlineLobby.Host(transport, rules, localKey, localName, timeouts.LobbyReturn)
                 : OnlineLobby.Join(transport, localKey, localName));
         await FinishStartAsync(failure);
     }
@@ -232,7 +234,8 @@ public sealed class NetworkGameSession : MonoBehaviour
             if (string.IsNullOrWhiteSpace(region)) return SessionFailure.RegionUnavailable;
 
             connectedRegionCode = region.Trim();
-            Invite = code;
+            LastRegion = PhotonRegionCatalog.FromCode(connectedRegionCode) ?? PhotonRegion.Automatic;
+            Invite = LastRoomCode = code;
             return SessionFailure.None;
         }
     }
@@ -255,6 +258,7 @@ public sealed class NetworkGameSession : MonoBehaviour
         CloseLobby();
         Lobby = lobby;
         Lobby.Changed += NotifyChanged;
+        matchStart = new MatchStart(lobby, timeouts.StartStep);
         connectionLoss = SessionFailure.None;
         deadline = Now + timeouts.FirstState;
     }
@@ -263,6 +267,7 @@ public sealed class NetworkGameSession : MonoBehaviour
     {
         if (Lobby != null) Lobby.Changed -= NotifyChanged;
         Lobby = null;
+        matchStart = null;
     }
 
     private async Task StopAsync(SessionFailure failure)
@@ -351,6 +356,7 @@ public sealed class NetworkGameSession : MonoBehaviour
         if (State != NetworkConnectionState.Connected) return;
 
         Lobby.Tick(Now);
+        matchStart.Tick(Now, MatchScene);
         if (Lobby.Failure != SessionFailure.None) _ = StopAsync(Lobby.Failure);
         else if (Lobby.State == null && Now > deadline) _ = StopAsync(SessionFailure.TimedOut);
     }

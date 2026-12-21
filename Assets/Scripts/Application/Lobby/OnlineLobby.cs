@@ -8,17 +8,17 @@ public sealed class OnlineLobby
     private readonly IRoomTransport transport;
     private readonly LobbyRoster roster;
     private readonly Dictionary<string, int> connections = new(StringComparer.Ordinal);
-    private readonly HashSet<string> returning = new(StringComparer.Ordinal);
+    // Players who are away and may come back, with the time their seat is given up. The next tick sets the time.
+    private readonly Dictionary<string, double?> away = new(StringComparer.Ordinal);
     // Peers told to leave stay listed until their connection has closed.
     private readonly HashSet<int> removed = new();
     private readonly string localKey;
     private readonly double returnSeconds;
-    private double? returnDeadline;
     private string wantedName;
     private LobbyState published;
 
     private OnlineLobby(IRoomTransport transport, string localKey, LobbyRoster roster, LobbyState state,
-        double returnSeconds = 0)
+        double returnSeconds)
     {
         this.transport = transport ?? throw new ArgumentNullException(nameof(transport));
         this.localKey = localKey;
@@ -32,29 +32,34 @@ public sealed class OnlineLobby
     public SessionFailure Failure { get; private set; }
     public bool IsHost => roster != null;
     public LobbySeat LocalSeat => State?.Find(localKey);
-    public LobbyResult CanStart => roster?.CanStart ?? LobbyResult.HostOnly;
+    public LobbyResult CanStart => !IsHost ? LobbyResult.HostOnly
+        : away.Count > 0 ? LobbyResult.PlayersNotReady : roster.CanStart;
 
     public event Action Changed;
+    // Carries messages about the match, with the key of the sender on the host. The lobby does not read them.
+    public event Action<string, byte[]> MatchMessageReceived;
 
-    public static OnlineLobby Host(IRoomTransport transport, LobbyRules rules, string localKey, string name)
+    public static OnlineLobby Host(IRoomTransport transport, LobbyRules rules, string localKey, string name,
+        double returnSeconds)
     {
         var roster = new LobbyRoster(rules, localKey, name);
-        return new OnlineLobby(transport, localKey, roster, roster.State);
+        return new OnlineLobby(transport, localKey, roster, roster.State, returnSeconds);
     }
 
     public static OnlineLobby Join(IRoomTransport transport, string localKey, string name) =>
-        new OnlineLobby(transport, localKey, null, null) { wantedName = PlayerName.Normalize(name, null) };
+        new OnlineLobby(transport, localKey, null, null, 0) { wantedName = PlayerName.Normalize(name, null) };
 
     // Continues after the host was lost. The new host gives everyone else some time to come back.
     public static OnlineLobby Resume(IRoomTransport transport, LobbyRules rules, string localKey, LobbyState last,
         double returnSeconds)
     {
         if (!transport.IsHost)
-            return new OnlineLobby(transport, localKey, null, last) { wantedName = last.Find(localKey)?.Name };
+            return new OnlineLobby(transport, localKey, null, last, 0) { wantedName = last.Find(localKey)?.Name };
 
         LobbyRoster roster = LobbyRoster.Resume(rules, last, localKey);
         var lobby = new OnlineLobby(transport, localKey, roster, roster.State, returnSeconds);
-        lobby.returning.UnionWith(roster.State.Seats.Select(seat => seat.Key).Where(key => key != localKey));
+        foreach (LobbySeat seat in roster.State.Seats)
+            if (seat.Key != localKey) lobby.away.Add(seat.Key, null);
         return lobby;
     }
 
@@ -69,6 +74,7 @@ public sealed class OnlineLobby
         if (!IsHost) return;
 
         LobbyResult result = roster.Kick(key);
+        if (result == LobbyResult.Accepted) away.Remove(key);
         if (result == LobbyResult.Accepted && connections.TryGetValue(key, out int peer))
         {
             connections.Remove(key);
@@ -80,12 +86,31 @@ public sealed class OnlineLobby
 
     public void Start()
     {
-        if (IsHost) Report(roster.Start());
+        if (!IsHost) return;
+
+        LobbyResult result = CanStart;
+        Report(result == LobbyResult.Accepted ? roster.Start() : result);
     }
 
     public void CancelStart()
     {
         if (IsHost) Report(roster.CancelStart());
+    }
+
+    public void SendToHost(byte[] data)
+    {
+        if (!IsHost) transport.Send(RoomPeer.Host, data);
+    }
+
+    public void SendToGuest(string key, byte[] data)
+    {
+        if (IsHost && connections.TryGetValue(key, out int peer)) transport.Send(peer, data);
+    }
+
+    public void SendToGuests(byte[] data)
+    {
+        if (!IsHost) return;
+        foreach (int peer in connections.Values) transport.Send(peer, data);
     }
 
     public void Tick(double now)
@@ -101,7 +126,6 @@ public sealed class OnlineLobby
 
     private void SeatPeers(double now)
     {
-        returnDeadline ??= now + returnSeconds;
         removed.IntersectWith(transport.Peers.Select(peer => peer.Id));
         RoomPeer[] peers = transport.Peers.Where(peer => !removed.Contains(peer.Id)).ToArray();
         foreach (RoomPeer peer in peers)
@@ -111,24 +135,46 @@ public sealed class OnlineLobby
             // The newest connection of a player wins.
             if (isKnown && peers.Any(other => other.Id == connected)) Remove(connected, SessionFailure.ConnectionLost);
 
+            // A new connection starts without the match on screen, so everyone meets in the lobby again.
+            if (isKnown && roster.State.Phase != LobbyPhase.Open) roster.Drop(peer.Key);
+
             LobbyResult result = roster.Join(peer.Key);
             if (result is LobbyResult.Accepted or LobbyResult.Unchanged)
             {
                 connections[peer.Key] = peer.Id;
-                returning.Remove(peer.Key);
+                away.Remove(peer.Key);
                 // A returning player already has a seat, so their arrival alone does not change the lobby.
                 transport.Send(peer.Id, LobbyMessages.Encode(roster.State));
             }
             else Remove(peer.Id, ReasonFor(result));
         }
 
-        if (now >= returnDeadline) returning.Clear();
-        foreach (LobbySeat seat in roster.State.Seats)
+        LobbyState before = roster.State;
+        foreach (LobbySeat seat in before.Seats)
+            if (!seat.IsHost && peers.All(peer => peer.Key != seat.Key)) MissPlayer(seat.Key, before.Phase, now);
+    }
+
+    private void MissPlayer(string key, LobbyPhase phase, double now)
+    {
+        connections.Remove(key);
+        // Leaving an open lobby frees the seat at once. During a match it is kept for a while.
+        if (!away.ContainsKey(key))
         {
-            if (seat.IsHost || returning.Contains(seat.Key) || peers.Any(peer => peer.Key == seat.Key)) continue;
-            connections.Remove(seat.Key);
-            roster.Leave(seat.Key);
+            if (phase == LobbyPhase.Open)
+            {
+                roster.Leave(key);
+                return;
+            }
+
+            roster.Drop(key);
+            away.Add(key, null);
         }
+
+        away[key] ??= now + returnSeconds;
+        if (now < away[key]) return;
+
+        away.Remove(key);
+        roster.Leave(key);
     }
 
     private void ReceiveRequests()
@@ -142,6 +188,7 @@ public sealed class OnlineLobby
                 Remove(message.Sender, SessionFailure.IncompatibleVersion);
             else if (LobbyMessages.TryDecode(message.Data, out LobbyRequest request))
                 transport.Send(message.Sender, LobbyMessages.Encode(roster.Apply(key, request)));
+            else MatchMessageReceived?.Invoke(key, message.Data);
         }
     }
 
@@ -171,7 +218,11 @@ public sealed class OnlineLobby
             }
             else if (LobbyMessages.TryDecode(message.Data, out LobbyResult result))
                 LastResult = result;
-            else continue;
+            else
+            {
+                MatchMessageReceived?.Invoke(null, message.Data);
+                continue;
+            }
 
             changed = true;
         }

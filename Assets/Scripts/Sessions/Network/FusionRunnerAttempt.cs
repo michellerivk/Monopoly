@@ -2,7 +2,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using Fusion;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 // Fusion runners are single use, so each connection attempt owns one authored runner from load to shutdown.
 internal sealed class FusionRunnerAttempt
@@ -36,14 +35,6 @@ internal sealed class FusionRunnerAttempt
     {
         arguments.SceneManager = authored.SceneManager;
         return Runner.StartGame(arguments);
-    }
-
-    public bool TryLoadSceneForEveryone(string sceneName)
-    {
-        if (closed || !Runner.IsRunning || !Runner.IsSceneAuthority || Runner.IsSceneManagerBusy) return false;
-
-        Runner.LoadScene(sceneName, LoadSceneMode.Single);
-        return true;
     }
 
     public async Task CloseAsync(ShutdownReason reason = ShutdownReason.Ok)
