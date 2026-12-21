@@ -1,6 +1,6 @@
 # Monopoly architecture
 
-**Status, 21 December 2026.** Local Hotseat is complete. The online lobby handles pawns, names, Ready, Kick, Start and a change of host. Gameplay is not networked. Milestones 2 and 3 are done. Milestone 4, the full lobby, is implemented and waiting for a check with real players. Each later milestone needs its own approval before implementation.
+**Status, 21 December 2026.** Local Hotseat is complete. The online lobby handles pawns, names, Ready, Kick, Start and a change of host. Gameplay is not networked. Milestones 2 to 4 are done. Milestone 5, the shared state and presentation foundation, is next. Each later milestone needs its own approval before implementation.
 
 | Label | Meaning |
 | --- | --- |
@@ -314,7 +314,7 @@ A later camera reads events and the pawn lookup. It is local to each client and 
 | 1 | Connection and basic lobby | **Done** |
 | 2 | Session lifecycle: **implemented, two-player check not recorded** | A room survives scene changes, can be left and reopened, and Hotseat never starts Photon |
 | 3 | Host migration proof of concept: **accepted, migration works** | Section 8's questions have recorded answers |
-| 4 | Full lobby, including lobby migration: **implemented, check with real players pending** | Lobby rules pass unit tests and peers agree on the lobby |
+| 4 | Full lobby, including lobby migration: **done, confirmed by the user** | Lobby rules pass unit tests and peers agree on the lobby |
 | 5 | Shared state and presentation foundation, Hotseat only | Rules run without UI panels, snapshots apply repeatedly and Hotseat behaves the same |
 | 6 | Lobby to Gameplay | All peers show the same match and enter Playing after everyone confirms |
 | 7 | Online commands and UI | A full match can be finished online, with duplicate and out-of-order messages tested |
@@ -407,7 +407,7 @@ Limits of the test: all peers run on one computer, so real network conditions ar
 
 ### Milestone 4 record: full lobby
 
-**Implemented on 21 December 2026.** It compiles, and simulated players pass every lobby rule, including a change of host. No check with real Photon connections is recorded yet.
+**Implemented on 21 December 2026.** It compiles, and simulated players pass every lobby rule, including a change of host. The user tried it on the same day and reported that everything works.
 
 - The host runs `LobbyRoster` and publishes the whole lobby after every change. Guests send requests and get a result back.
 - Each player creates a random 32-byte secret per room and sends it in Fusion's connection token. Lobby messages contain only its hash.
