@@ -42,6 +42,7 @@ public sealed class CardResolutionController : MonoBehaviour, IJailCardUser, IBa
     private void OnEnable()
     {
         Authority.Changed += QueueProjection;
+        boardSpaceResolver.Presentation.Notifications.EventPublished += HandleEvent;
         resolutionView.ContinueRequested += HandleContinueRequested;
         CardPresentationRequested += resolutionView.Show;
         CardDismissalRequested += resolutionView.Hide;
@@ -51,6 +52,7 @@ public sealed class CardResolutionController : MonoBehaviour, IJailCardUser, IBa
     private void OnDisable()
     {
         if (Authority != null) Authority.Changed -= QueueProjection;
+        if (boardSpaceResolver != null) boardSpaceResolver.Presentation.Notifications.EventPublished -= HandleEvent;
         if (resolutionView != null)
         {
             resolutionView.ContinueRequested -= HandleContinueRequested;
@@ -67,6 +69,11 @@ public sealed class CardResolutionController : MonoBehaviour, IJailCardUser, IBa
     {
         CardProgress pending = Authority.Pending;
         boardSpaceResolver.Presentation.Show(() => Project(pending));
+    }
+
+    private void HandleEvent(MatchEvent matchEvent)
+    {
+        if (matchEvent is CardAcknowledgedEvent) boardSpaceResolver.Presentation.Show(() => Project(null));
     }
 
     private void Project(CardProgress pending)

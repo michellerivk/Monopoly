@@ -61,6 +61,8 @@ public sealed class RequiredPaymentService : IRequiredPaymentService, IRequiredP
         transientObserver = observer;
     }
 
+    internal void AnnounceRestored() => Notifications.Notify(DebtChanged);
+
     public bool TryPayDebt()
     {
         if (!CanPay) return false;

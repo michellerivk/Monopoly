@@ -11,7 +11,9 @@ internal sealed class LocalTurnPresentation : IGameplayPresentationQueue
     private bool draining;
 
     public bool IsMatchOver { get; private set; }
-    public LocalMatchNotifications Notifications { get; } = new();
+    public LocalMatchNotifications Notifications { get; }
+
+    public LocalTurnPresentation() => Notifications = new LocalMatchNotifications(Run);
 
     // Start playback only after the calling operation has queued its related updates.
     public void Run(Action produceCues)
@@ -73,6 +75,13 @@ internal sealed class LocalTurnPresentation : IGameplayPresentationQueue
         cues.Clear();
         activeHold = null;
         DisposePlayback();
+    }
+
+    // Forgets everything about the match that was on screen.
+    public void Restart()
+    {
+        Clear();
+        IsMatchOver = false;
     }
 
     private void AdvancePlayback()

@@ -7,15 +7,17 @@ public sealed class DebtTurnCoordinator : IDisposable
     private readonly LocalGameSession session;
     private readonly Action cancelTradeForDebt;
     private readonly MatchProgress progress;
+    private readonly IMatchEventRecorder events;
 
     public DebtTurnCoordinator(RequiredPaymentService payments, TurnController turns, LocalGameSession session,
-        Action cancelTradeForDebt, MatchProgress progress)
+        Action cancelTradeForDebt, MatchProgress progress, IMatchEventRecorder events)
     {
         this.payments = payments;
         this.turns = turns;
         this.session = session;
         this.cancelTradeForDebt = cancelTradeForDebt;
         this.progress = progress;
+        this.events = events;
         payments.DebtChangedForRules += HandleDebtChanged;
         payments.BankruptcySettledForRules += HandleBankruptcy;
         turns.LogicalPhaseChangedForRules += HandlePhaseChanged;
@@ -23,7 +25,7 @@ public sealed class DebtTurnCoordinator : IDisposable
 
     private void HandleDebtChanged()
     {
-        if (payments.CurrentDebt != null) turns.Presentation.Run(() =>
+        if (payments.CurrentDebt != null) events.Together(() =>
         {
             turns.SuspendForDebt();
             cancelTradeForDebt();
@@ -33,18 +35,16 @@ public sealed class DebtTurnCoordinator : IDisposable
 
     private void HandleBankruptcy(BankruptcyResult result)
     {
-        PawnController pawn = session.GetPawnForPlayer(result.Debt.Debtor);
-        turns.Presentation.Run(() =>
+        int debtor = result.Debt.Debtor.PlayerId;
+        events.Together(() =>
         {
-            turns.Presentation.Show(() =>
-            {
-                if (pawn != null) pawn.gameObject.SetActive(false);
-            });
+            events.Record(new PlayerEliminatedEvent(debtor));
             if (!session.IsGameOver)
             {
                 progress.BankruptcyPending = true;
                 TryAdvance();
             }
+            events.Record(new BankruptcySettledEvent(debtor, result.Debt.Creditor?.PlayerId));
         });
     }
 

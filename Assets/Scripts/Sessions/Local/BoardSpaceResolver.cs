@@ -5,21 +5,8 @@ public class BoardSpaceResolver : MonoBehaviour
 {
     public event Action<BoardSpaceSO> HandleBoardSpaceResolved;
     internal event Action<BoardSpaceSO> LandingCompletedForRules;
-    public event Action<PlayerState, int, bool> TaxResolved;
-    public event Action<PlayerState> SentToJail;
     public event Action<PlayerState, PropertyDefinitionSO, Guid> PurchaseOffered;
-
-    public event Action<PlayerState, PropertyDefinitionSO> PropertyPurchased
-    {
-        add => PropertyRules.PropertyPurchased += value;
-        remove => PropertyRules.PropertyPurchased -= value;
-    }
-
-    public event Action<PlayerState, PlayerState, PropertyDefinitionSO, int, bool> RentResolved
-    {
-        add => PropertyRules.RentResolved += value;
-        remove => PropertyRules.RentResolved -= value;
-    }
+    public event Action PurchaseClosed;
 
     private readonly BoardState boardState = new();
     private PropertySpaceResolver propertyResolver;
@@ -79,11 +66,12 @@ public class BoardSpaceResolver : MonoBehaviour
     }
 
     internal int GetPropertyCommandIndex(PropertyDefinitionSO property) => commandInput.Catalog.IndexOf(property);
+    internal PropertyDefinitionSO FindProperty(string spaceId) => resolution.FindProperty(spaceId);
 
     internal void InitializeMovement(BoardDefinitionSO definition)
     {
         boardDefinition = definition != null ? definition : throw new ArgumentNullException(nameof(definition));
-        movement = new LocalPawnMovement(definition.SpaceCount, Presentation);
+        movement = new LocalPawnMovement(definition.SpaceCount, Presentation.Notifications);
     }
 
     internal void MovePawnForward(PawnController pawn, int spaces) => movement.MoveForward(pawn, spaces);
@@ -105,7 +93,7 @@ public class BoardSpaceResolver : MonoBehaviour
         if (pawn == null) throw new ArgumentNullException(nameof(pawn));
         MovePawnDirect(pawn, boardDefinition.FindSpaceIndex(BoardSpaceType.Jail));
         pawn.PlayerState.EnterJail();
-        Presentation.Notifications.Notify(SentToJail, handler => handler(pawn.PlayerState));
+        Presentation.Notifications.Record(new SentToJailEvent(pawn.PlayerId));
     }
 
     internal void AnnounceLanding(BoardSpaceSO space)
@@ -114,9 +102,8 @@ public class BoardSpaceResolver : MonoBehaviour
         Presentation.Notifications.Notify(HandleBoardSpaceResolved, handler => handler(space));
     }
 
-    internal void AnnounceTax(PaymentRequest payment, PaymentResult result) =>
-        Presentation.Notifications.Notify(TaxResolved, handler => handler(payment.Debtor, payment.Amount, result.PaidInFull));
-
     internal void AnnouncePurchase(PlayerState buyer, PropertyDefinitionSO property, Guid id) =>
         Presentation.Notifications.Notify(PurchaseOffered, handler => handler(buyer, property, id));
+
+    internal void AnnouncePurchaseClosed() => Presentation.Notifications.Notify(PurchaseClosed);
 }

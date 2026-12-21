@@ -24,6 +24,7 @@ public sealed class PropertyUIController : MonoBehaviour
     private void OnEnable()
     {
         boardSpaceResolver.PurchaseOffered += HandlePurchaseOffered;
+        boardSpaceResolver.PurchaseClosed += QueueCurrentPurchase;
         // The offer may have been made while this panel was off.
         QueueCurrentPurchase();
     }
@@ -32,6 +33,7 @@ public sealed class PropertyUIController : MonoBehaviour
     private void OnDisable()
     {
         boardSpaceResolver.PurchaseOffered -= HandlePurchaseOffered;
+        boardSpaceResolver.PurchaseClosed -= QueueCurrentPurchase;
         // Without an open offer there is nothing to hide, and the scene may already be closing.
         if (pendingDecision != null) ClosePanel();
     }

@@ -7,13 +7,13 @@ internal sealed class LocalAuctionCommandHandler : IGameCommandHandler, IDisposa
     private readonly LocalGameSession game;
     private readonly TurnController turns;
     private readonly BoardState board;
-    private readonly IMatchNotifications notifications;
+    private readonly LocalMatchNotifications notifications;
     private readonly IPropertyAuctionSettlement settlement;
     private Guid landingId;
     private bool settling;
 
     public LocalAuctionCommandHandler(LocalGameSession game, TurnController turns, BoardState board,
-        IMatchNotifications notifications)
+        LocalMatchNotifications notifications)
     {
         this.game = game;
         this.turns = turns;
@@ -98,7 +98,7 @@ internal sealed class LocalAuctionCommandHandler : IGameCommandHandler, IDisposa
 
         UnsubscribeFromMoney();
         DecisionId = Guid.Empty;
-        notifications.Notify(Changed);
+        notifications.Record(new AuctionEndedEvent(Result.WasAwarded ? Result.Winner.PlayerId : null, Result.Price));
         LandingCompleted?.Invoke(landingId);
     }
 
@@ -125,7 +125,11 @@ internal sealed class LocalAuctionCommandHandler : IGameCommandHandler, IDisposa
             foreach (PlayerState player in Auction.Participants) player.BalanceChangedForRules += HandleMoneyChanged;
     }
 
-    public void PublishPending() { if (IsPending) notifications.Notify(Changed); }
+    // The auction panel follows one session object, so later states of the same auction reuse it.
+    public PropertyAuctionSession SessionFor(AuctionSnapshot snapshot) =>
+        Auction != null && landingId == snapshot?.LandingId ? Auction : null;
+
+    public void AnnounceRestored() => notifications.Notify(Changed);
 
     private void HandleGameEnded(PlayerState _) => Clear();
 

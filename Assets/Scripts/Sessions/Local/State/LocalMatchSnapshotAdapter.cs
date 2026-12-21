@@ -11,7 +11,6 @@ internal sealed class LocalMatchSnapshotAdapter : IGameStateReader
     private readonly LocalMatchContentCatalog content;
     private readonly MatchProgress progress;
     private readonly LocalCardResolution cards;
-    private readonly LocalLandingResolution landing;
     private readonly LocalAuctionCommandHandler auction;
     private readonly LocalTradeCommandHandler trade;
     private GameCommandDispatcher dispatcher;
@@ -19,7 +18,7 @@ internal sealed class LocalMatchSnapshotAdapter : IGameStateReader
 
     public LocalMatchSnapshotAdapter(LocalGameSession game, TurnController turns, BoardSpaceResolver resolver,
         LocalCommandCatalog roster, LocalMatchContentCatalog content, MatchProgress progress, LocalCardResolution cards,
-        LocalLandingResolution landing, LocalAuctionCommandHandler auction, LocalTradeCommandHandler trade)
+        LocalAuctionCommandHandler auction, LocalTradeCommandHandler trade)
     {
         this.game = game;
         this.turns = turns;
@@ -28,7 +27,6 @@ internal sealed class LocalMatchSnapshotAdapter : IGameStateReader
         this.content = content;
         this.progress = progress;
         this.cards = cards;
-        this.landing = landing;
         this.auction = auction;
         this.trade = trade;
         validator = new MatchSnapshotValidator(content);
@@ -72,23 +70,13 @@ internal sealed class LocalMatchSnapshotAdapter : IGameStateReader
     public void Restore(MatchSnapshot snapshot)
     {
         Validate(snapshot);
+        if (snapshot.MatchId != game.MatchId)
+            throw new InvalidOperationException("The state belongs to another match.");
+
         int[] heldCardCounts = new int[snapshot.Players.Count];
         foreach (HeldCardSnapshot held in snapshot.HeldCards) heldCardCounts[held.PlayerId]++;
-        RestoreRules(snapshot, heldCardCounts, null, null);
+        RestoreRules(snapshot, heldCardCounts, null, auction.SessionFor(snapshot.Auction));
         dispatcher.RestoreReceipts(snapshot);
-        turns.PresentRestoredTurn();
-
-        foreach (PawnController pawn in game.PawnControllers)
-        {
-            pawn.SnapToCurrentSpace();
-            if (pawn.PlayerState.IsBankrupt) pawn.gameObject.SetActive(false);
-        }
-        foreach (PropertySnapshot property in snapshot.Properties)
-            resolver.BoardState.PublishRestoredProperty(content.Find<PropertyDefinitionSO>(property.SpaceId));
-
-        landing.PublishPurchase();
-        cards.Publish();
-        auction.PublishPending();
     }
 
     private void Validate(MatchSnapshot snapshot)

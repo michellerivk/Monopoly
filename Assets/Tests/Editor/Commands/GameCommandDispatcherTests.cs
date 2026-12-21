@@ -122,6 +122,24 @@ namespace Monopoly.Tests
         }
 
         [Test]
+        public void ReceiptsOfANewerStateReplaceTheOwnOnes()
+        {
+            RecordingGameCommandHandler handler = new();
+            GameCommandDispatcher dispatcher = new(_ => true, handler);
+            GameCommand own = Roll(0);
+            dispatcher.Dispatch(new GameCommandActor(0), own);
+            MatchSnapshot newer = CheckpointTestSnapshots.Purchase(Guid.NewGuid(), 1);
+            CommandReceiptSnapshot received = newer.Receipts[0];
+
+            dispatcher.RestoreReceipts(newer);
+
+            Assert.That(dispatcher.Revision, Is.EqualTo(newer.Revision));
+            Assert.That(dispatcher.Dispatch(new GameCommandActor(0), received.Command).IsAccepted, Is.True);
+            Assert.That(dispatcher.Dispatch(new GameCommandActor(0), own).Status, Is.EqualTo(GameCommandStatus.StaleRevision));
+            Assert.That(handler.Executions, Is.EqualTo(1));
+        }
+
+        [Test]
         public void TradePayloadCopiesTermsAndReplaysByValue()
         {
             int[] selected = { 1, 3 };

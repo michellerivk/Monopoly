@@ -15,6 +15,7 @@ public sealed class GameEconomyBootstrap : MonoBehaviour
     [SerializeField] private CanvasGroup[] gameplayCanvases;
     [SerializeField] private BoardSpaceInteractionRouter boardInteraction;
     private DebtTurnCoordinator debtTurns;
+    private MatchEventPresenter eventPresenter;
     private PropertyFinanceController finance;
     private BoardMortgagePresenter boardMortgages;
     private IPropertyFinanceRules financeRules;
@@ -71,21 +72,25 @@ public sealed class GameEconomyBootstrap : MonoBehaviour
         LocalEconomyCommandHandler economy = new(turns, resolver.Payments, catalog, mortgages, development, sales);
         auctionCommands = new LocalAuctionCommandHandler(session, turns, board, notifications);
         landingResolution = new LocalLandingResolution(resolver, turns, catalog, content, progress, cards.Authority,
-            auctionCommands);
+            auctionCommands, notifications);
         LocalLandingCommandHandler landing = new(turns, catalog, landingResolution, cards.Authority, progress);
 
         LocalMatchSnapshotAdapter snapshots = new(session, turns, resolver, catalog, content, progress,
-            cards.Authority, landingResolution, auctionCommands, trade);
+            cards.Authority, auctionCommands, trade);
         LocalCommandTransaction transaction = new(snapshots.CaptureMemento, snapshots.Rollback, resolver.Presentation);
         GameCommandDispatcher dispatcher = new(catalog.ContainsSeat, transaction, turn, landing, auctionCommands, trade, economy);
         snapshots.Connect(dispatcher);
         CommandDispatcher = dispatcher;
+        transaction.Published += events => session.ReportUpdate(new MatchUpdate(dispatcher.Revision, events));
         LocalCommandInput input = new(dispatcher, resolver.Presentation, catalog);
-        turns.InitializeCommands(input, turn);
-        resolver.InitializeCommands(input, landing, new LocalAuctionDecisionView(auctionCommands, input), landingResolution);
-        debtTurns = new DebtTurnCoordinator(resolver.Payments, turns, session, trade.CancelForDebt, progress);
-        session.InitializeSnapshots(snapshots);
-        tradeBootstrap.Initialize(new LocalTradeDecisionView(trade, input),
+        eventPresenter = new MatchEventPresenter(resolver.Presentation, turns.PresentedTurn, session, input);
+        turns.InitializeCommands(turn);
+        resolver.InitializeCommands(input, landing,
+            new LocalAuctionDecisionView(auctionCommands, input, notifications), landingResolution);
+        debtTurns = new DebtTurnCoordinator(resolver.Payments, turns, session, trade.CancelForDebt, progress, notifications);
+        session.InitializeSnapshots(snapshots, new MatchStateUpdater(session, turns, resolver, snapshots, dispatcher,
+            eventPresenter, content, landingResolution, cards.Authority, auctionCommands, trade));
+        tradeBootstrap.Initialize(new LocalTradeDecisionView(trade, input, notifications),
             new TradePresenter(tradeService, tradeRules, board.Mortgages), tradeRules);
     }
 
@@ -122,6 +127,7 @@ public sealed class GameEconomyBootstrap : MonoBehaviour
         finance?.Dispose();
         boardMortgages?.Dispose();
         debtTurns?.Dispose();
+        eventPresenter?.Dispose();
         landingResolution?.Dispose();
         auctionCommands?.Dispose();
     }

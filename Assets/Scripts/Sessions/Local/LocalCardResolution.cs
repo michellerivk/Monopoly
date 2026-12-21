@@ -56,7 +56,7 @@ internal sealed class LocalCardResolution
         CardEffectSO effect = ResolveCard(card.CardId).Effect;
         CardEffectContext context = new(game.GetPawnForPlayer(player), resolver, board, players, progress.Landing.DiceTotal);
         progress.Card = card.At(CardProgressStage.Resolving, card.RentMultiplier, card.UtilityDiceMultiplier);
-        Publish();
+        resolver.Presentation.Notifications.Record(new CardAcknowledgedEvent(card.PlayerId, card.CardId));
         try { effect.Resolve(context); }
         catch
         {

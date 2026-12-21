@@ -26,7 +26,8 @@ public sealed class PropertyAuctionController : MonoBehaviour
         auction = boardSpaceResolver.AuctionView;
         match = gameSession;
         presentation = boardSpaceResolver.Presentation;
-        auction.Changed += QueuePresentation;
+        auction.Changed += QueueBidding;
+        auction.Ended += QueueResult;
         auctionView = view;
         auctionView.SetVisible(false);
     }
@@ -57,7 +58,9 @@ public sealed class PropertyAuctionController : MonoBehaviour
 
     private void OnDestroy()
     {
-        if (auction != null) auction.Changed -= QueuePresentation;
+        if (auction == null) return;
+        auction.Changed -= QueueBidding;
+        auction.Ended -= QueueResult;
     }
 
     private void Bid()
@@ -74,12 +77,28 @@ public sealed class PropertyAuctionController : MonoBehaviour
         Render();
     }
 
-    private void QueuePresentation()
+    private void QueueBidding()
+    {
+        IPropertyAuctionReader current = auction.Current;
+        presentation.Show(() =>
+        {
+            if (current == null || auction.Result != null)
+            {
+                Close();
+                return;
+            }
+
+            // The result of an earlier auction must not hold back this one.
+            ReleaseResult();
+            Show(current);
+        });
+    }
+
+    private void QueueResult()
     {
         IPropertyAuctionReader current = auction.Current;
         presentation.Show(() => Show(current));
-        if (auction.Result != null && releaseResult == null)
-            releaseResult = presentation.HoldAfterQueuedCues();
+        releaseResult ??= presentation.HoldAfterQueuedCues();
     }
 
     private void Show(IPropertyAuctionReader current)
@@ -117,7 +136,9 @@ public sealed class PropertyAuctionController : MonoBehaviour
         ReleaseResult();
     }
 
-    private void HandleGameEnded(PlayerState winner)
+    private void HandleGameEnded(PlayerState winner) => Close();
+
+    private void Close()
     {
         binding = null;
         presented = null;

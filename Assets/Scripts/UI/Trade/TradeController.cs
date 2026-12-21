@@ -47,17 +47,30 @@ public sealed class TradeController : IDisposable
         board.DevelopmentLevelChanged += HandleDevelopment;
         board.MortgageChanged += HandleMortgage;
         trade.ResultReady += HoldResult;
+        trade.Restored += QueueCurrentTrade;
         view.SetVisible(false);
-        RestoreVisibleTrade();
+        ShowCurrentTrade();
+    }
+
+    private void QueueCurrentTrade() => presentation.Show(ShowCurrentTrade);
+
+    private void ShowCurrentTrade()
+    {
+        if (!trade.IsTrading || Offer == null)
+        {
+            if (visible) Hide();
+        }
+        // An offer that is still being written lives only in this panel, so it is kept.
+        else if (!visible || draft.Proposer != trade.Proposer || Offer.Stage != TradeStage.Draft) LoadCurrentTrade();
         Refresh();
     }
 
-    private void RestoreVisibleTrade()
+    private void LoadCurrentTrade()
     {
-        if (!trade.IsTrading || Offer == null) return;
         PlayerState proposer = trade.Proposer;
         PlayerState recipient = Offer.Offer?.Recipient ?? Partners(proposer).FirstOrDefault();
         if (recipient == null) return;
+        WatchMoney(false);
         draft = new TradeDraft(proposer, recipient);
         if (Offer.Offer is TradeOffer offer)
         {
@@ -198,7 +211,9 @@ public sealed class TradeController : IDisposable
 
     private void HoldResult()
     {
-        if (visible) releaseResult = presentation.HoldAfterQueuedCues();
+        if (!visible) return;
+        releaseResult = presentation.HoldAfterQueuedCues();
+        Refresh();
     }
 
     private void Close()
@@ -234,5 +249,6 @@ public sealed class TradeController : IDisposable
         board.DevelopmentLevelChanged -= HandleDevelopment;
         board.MortgageChanged -= HandleMortgage;
         trade.ResultReady -= HoldResult;
+        trade.Restored -= QueueCurrentTrade;
     }
 }

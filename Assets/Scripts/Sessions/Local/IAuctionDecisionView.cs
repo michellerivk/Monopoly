@@ -6,6 +6,7 @@ internal interface IAuctionDecisionView
     PropertyDefinitionSO Property { get; }
     PropertyAuctionResult Result { get; }
     event Action Changed;
+    event Action Ended;
 
     IGameCommandBinding BindBidder();
 }

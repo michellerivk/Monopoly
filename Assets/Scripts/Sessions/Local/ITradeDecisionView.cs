@@ -6,6 +6,7 @@ internal interface ITradeDecisionView
     PlayerState Proposer { get; }
     bool IsTrading { get; }
     event Action ResultReady;
+    event Action Restored;
 
     IGameCommandBinding BindProposer();
     IGameCommandBinding BindRecipient();

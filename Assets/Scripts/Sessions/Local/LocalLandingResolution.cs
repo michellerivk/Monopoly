@@ -9,9 +9,11 @@ internal sealed class LocalLandingResolution : IDisposable
     private readonly MatchProgress progress;
     private readonly LocalCardResolution cards;
     private readonly LocalAuctionCommandHandler auctions;
+    private readonly IMatchEventRecorder events;
 
     public LocalLandingResolution(BoardSpaceResolver resolver, TurnController turns, LocalCommandCatalog roster,
-        LocalMatchContentCatalog content, MatchProgress progress, LocalCardResolution cards, LocalAuctionCommandHandler auctions)
+        LocalMatchContentCatalog content, MatchProgress progress, LocalCardResolution cards,
+        LocalAuctionCommandHandler auctions, IMatchEventRecorder events)
     {
         this.resolver = resolver;
         this.turns = turns;
@@ -20,11 +22,13 @@ internal sealed class LocalLandingResolution : IDisposable
         this.progress = progress;
         this.cards = cards;
         this.auctions = auctions;
+        this.events = events;
         resolver.Payments.PaymentResolvedForRules += ResumePayment;
         auctions.LandingCompleted += Complete;
     }
 
     public string IdOf(PropertyDefinitionSO property) => content.IdOf(property);
+    public PropertyDefinitionSO FindProperty(string spaceId) => content.Find<PropertyDefinitionSO>(spaceId);
 
     public void Resolve(PawnController pawn, BoardSpaceSO space, int diceTotal, int rentMultiplier, int utilityDiceMultiplier)
     {
@@ -86,27 +90,37 @@ internal sealed class LocalLandingResolution : IDisposable
         if (purchase == null) throw new InvalidOperationException("There is no outstanding purchase.");
         progress.Purchase = null;
         PlayerState buyer = roster.FindPlayer(purchase.BuyerId);
-        PropertyDefinitionSO property = content.Find<PropertyDefinitionSO>(purchase.SpaceId);
-        if (resolver.PropertyRules.Acquisition.ApplyDecision(buyer, property, shouldPurchase))
-            Complete(purchase.LandingId);
-        else
+        PropertyDefinitionSO property = FindProperty(purchase.SpaceId);
+        if (!resolver.PropertyRules.Acquisition.ApplyDecision(buyer, property, shouldPurchase))
+        {
             BeginAuction(buyer, property);
+            return;
+        }
+
+        events.Record(new PropertyBoughtEvent(buyer.PlayerId, purchase.SpaceId, property.PurchasePrice));
+        Complete(purchase.LandingId);
     }
 
     public bool TryReadPurchase(out PlayerState buyer, out PropertyDefinitionSO property, out Guid id)
     {
         PurchaseDecision purchase = progress.Purchase;
         buyer = purchase == null ? null : roster.FindPlayer(purchase.BuyerId);
-        property = purchase == null ? null : content.Find<PropertyDefinitionSO>(purchase.SpaceId);
+        property = purchase == null ? null : FindProperty(purchase.SpaceId);
         id = purchase?.DecisionId ?? Guid.Empty;
         return purchase != null;
     }
 
-    public void PublishPurchase()
+    private void PublishPurchase()
     {
         if (progress.Purchase is PurchaseDecision purchase)
             resolver.AnnouncePurchase(roster.FindPlayer(purchase.BuyerId),
-                content.Find<PropertyDefinitionSO>(purchase.SpaceId), purchase.DecisionId);
+                FindProperty(purchase.SpaceId), purchase.DecisionId);
+    }
+
+    public void AnnounceRestored()
+    {
+        if (progress.Purchase != null) PublishPurchase();
+        else resolver.AnnouncePurchaseClosed();
     }
 
     private void ResolveProperty(PlayerState player, PropertyDefinitionSO property, LandingProgress landing)
@@ -161,12 +175,16 @@ internal sealed class LocalLandingResolution : IDisposable
                 cards.ResumePayment(continuation);
                 break;
             case PaymentContinuationKind.FinishTaxLanding:
-                resolver.AnnounceTax(debt.Payment, result);
+                if (result.PaidInFull)
+                    events.Record(new TaxPaidEvent(debt.Payment.Debtor.PlayerId, debt.Payment.Amount));
                 Complete(continuation.SourceId);
                 break;
             case PaymentContinuationKind.FinishRentLanding:
-                resolver.PropertyRules.PublishRentResult(
-                    content.Find<PropertyDefinitionSO>(progress.Landing.SpaceId), debt.Payment, result);
+                string spaceId = progress.Landing.SpaceId;
+                resolver.PropertyRules.PublishRentResult(FindProperty(spaceId), debt.Payment, result);
+                if (result.PaidInFull)
+                    events.Record(new RentPaidEvent(debt.Payment.Debtor.PlayerId, debt.Payment.Creditor.PlayerId,
+                        spaceId, debt.Payment.Amount));
                 Complete(continuation.SourceId);
                 break;
         }

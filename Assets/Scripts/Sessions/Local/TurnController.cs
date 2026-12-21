@@ -20,30 +20,28 @@ public class TurnController : MonoBehaviour, ITurnPresentationState
     private IDiceRollSource diceRollSource;
     private JailChoiceService jailChoices;
     private LocalTurnPresentation presentation;
-    private TurnPhase presentedPhaseBeforeDebt;
-    private LocalCommandInput commandInput;
     private LocalTurnCommandHandler commandHandler;
 
-    internal LocalTurnPresentation Presentation => presentation;
+    internal LocalMatchNotifications Notifications => presentation.Notifications;
+    internal PresentedTurn PresentedTurn { get; } = new();
     internal Guid CommandWindow { get; private set; }
-    internal LocalCommandBinding DisplayedTurnBinding { get; private set; }
+    internal LocalCommandBinding DisplayedTurnBinding => PresentedTurn.Binding;
     IGameCommandBinding ITurnPresentationState.DisplayedTurnBinding => DisplayedTurnBinding;
-    public TurnPhase Phase { get; private set; }
+    public TurnPhase Phase => PresentedTurn.Phase;
     public LogicalTurnPhase LogicalPhase => turn?.Phase ?? LogicalTurnPhase.Idle;
     public PlayerState ActivePlayer => activePawn != null ? activePawn.PlayerState : null;
     public bool CanPayJailFine => IsJailChoiceReady && jailChoices.CanPay(ActivePlayer);
     public bool CanUseJailCard => IsJailChoiceReady && jailChoices.CanUseCard(ActivePlayer);
     public bool CanRollForDoubles => IsJailChoiceReady && jailChoices.CanChoose(ActivePlayer);
 
-    public event Action<PawnController, DiceRoll, BoardSpaceSO> TurnCompleted;
     internal event Action<PawnController, DiceRoll, BoardSpaceSO> TurnCompletedForRules;
-    public event Action<TurnPhase> OnPhaseChanged;
-    public event Action<LogicalTurnPhase> LogicalPhaseChanged;
     internal event Action<LogicalTurnPhase> LogicalPhaseChangedForRules;
-    public event Action<PlayerState> LeftJailByDoubles;
-    public event Action<PlayerState, int> JailRollFailed;
-    public event Action<PlayerState, int, bool> JailFineResolved;
-    public event Action<PlayerState> JailCardUsed;
+
+    public event Action<TurnPhase> OnPhaseChanged
+    {
+        add => PresentedTurn.PhaseChanged += value;
+        remove => PresentedTurn.PhaseChanged -= value;
+    }
 
     private bool IsJailChoiceReady =>
         Phase == TurnPhase.WaitingForJailChoice && LogicalPhase == LogicalTurnPhase.WaitingForJailChoice;
@@ -60,13 +58,14 @@ public class TurnController : MonoBehaviour, ITurnPresentationState
         diceRollSource = diceController;
         jailChoices = new JailChoiceService(jailCards);
         presentation = boardSpaceResolver.Presentation;
+        PresentedTurn.Initialize(presentation, dicePairView);
         turn = new TurnStateMachine(new MonopolyDoublesRule(), MaximumJailTurns);
         turn.PhaseChanged += HandleLogicalPhaseChanged;
         boardSpaceResolver.InitializeMovement(boardView.Definition);
         boardSpaceResolver.LandingCompletedForRules += HandleBoardSpaceResolved;
     }
 
-    private void Update() => Presentation.Tick();
+    private void Update() => presentation.Tick();
 
     private void OnDestroy()
     {
@@ -89,11 +88,7 @@ public class TurnController : MonoBehaviour, ITurnPresentationState
         turn.BeginTurn(player.IsBankrupt, player.IsInJail);
     }
 
-    internal void InitializeCommands(LocalCommandInput input, LocalTurnCommandHandler handler)
-    {
-        commandInput = input;
-        commandHandler = handler;
-    }
+    internal void InitializeCommands(LocalTurnCommandHandler handler) => commandHandler = handler;
 
     internal bool ApplyBeginTrade() =>
         turn.TryBeginTrade(ActivePlayer.IsBankrupt, boardSpaceResolver.Payments.CurrentDebt != null);
@@ -106,12 +101,7 @@ public class TurnController : MonoBehaviour, ITurnPresentationState
         if (LogicalPhase != LogicalTurnPhase.ResolvingDebt) return;
 
         turn.ResumeAfterDebt();
-        if (LogicalPhase == LogicalTurnPhase.ResolvingLanding)
-        {
-            Presentation.Show(() => SetPresentedPhase(presentedPhaseBeforeDebt == TurnPhase.RollingDice
-                ? TurnPhase.RollingDice
-                : TurnPhase.ResolvingSpace));
-        }
+        if (LogicalPhase == LogicalTurnPhase.ResolvingLanding) Notifications.Record(new LandingResumedEvent());
     }
 
     public bool TryPayJailFine() => CanPayJailFine && Submit(GameCommandKind.PayJailFine);
@@ -122,7 +112,7 @@ public class TurnController : MonoBehaviour, ITurnPresentationState
         if (!jailChoices.TryPay(player)) return false;
 
         turn.CompleteJailChoice();
-        Presentation.Notifications.Notify(JailFineResolved, handler => handler(player, JailFine, true));
+        Notifications.Record(new LeftJailEvent(player.PlayerId, JailExit.Fine, JailFine));
         return true;
     }
 
@@ -134,7 +124,7 @@ public class TurnController : MonoBehaviour, ITurnPresentationState
         if (!jailChoices.TryUseCard(player)) return false;
 
         turn.CompleteJailChoice();
-        Presentation.Notifications.Notify(JailCardUsed, handler => handler(player));
+        Notifications.Record(new LeftJailEvent(player.PlayerId, JailExit.Card));
         return true;
     }
 
@@ -179,10 +169,9 @@ public class TurnController : MonoBehaviour, ITurnPresentationState
         if (!turn.TryAcceptRoll(roll, player.IsInJail, player.IsBankrupt, player.JailTurnCount, out TurnRollAction action))
             return false;
 
-        Presentation.Run(() =>
+        Notifications.Together(() =>
         {
-            PresentPhase(TurnPhase.RollingDice);
-            Presentation.Play(dicePairView.Play(roll));
+            Notifications.Record(new DiceRolledEvent(player.PlayerId, roll));
             ApplyRollAction(activePawn, roll, action);
         });
         return true;
@@ -197,19 +186,18 @@ public class TurnController : MonoBehaviour, ITurnPresentationState
                 AdvanceAndResolve(pawn, roll.Total);
                 break;
             case TurnRollAction.GoDirectlyToJail:
-                PresentPhase(TurnPhase.MovingPawn);
+                RecordPhase(TurnPhase.MovingPawn);
                 boardSpaceResolver.SendToJail(pawn);
                 CompleteAtCurrentSpace(pawn);
                 break;
             case TurnRollAction.LeaveJailAndAdvance:
                 player.LeaveJail();
-                Presentation.Notifications.Notify(LeftJailByDoubles, handler => handler(player));
+                Notifications.Record(new LeftJailEvent(player.PlayerId, JailExit.Doubles));
                 AdvanceAndResolve(pawn, roll.Total);
                 break;
             case TurnRollAction.StayInJail:
                 player.RecordJailTurn();
-                int remaining = MaximumJailTurns - player.JailTurnCount;
-                Presentation.Notifications.Notify(JailRollFailed, handler => handler(player, remaining));
+                Notifications.Record(new JailRollFailedEvent(player.PlayerId, MaximumJailTurns - player.JailTurnCount));
                 CompleteAtCurrentSpace(pawn);
                 break;
             case TurnRollAction.RequestJailFine:
@@ -235,11 +223,11 @@ public class TurnController : MonoBehaviour, ITurnPresentationState
         if (LogicalPhase != LogicalTurnPhase.ResolvingLanding || ActivePlayer != player)
             throw new InvalidOperationException("The fine no longer belongs to the active jail turn.");
 
-        Presentation.Run(() =>
+        Notifications.Together(() =>
         {
-            Presentation.Notifications.Notify(JailFineResolved, handler => handler(player, debt.Payment.Amount, result.PaidInFull));
             if (result.PaidInFull)
             {
+                Notifications.Record(new LeftJailEvent(player.PlayerId, JailExit.Fine, debt.Payment.Amount));
                 player.LeaveJail();
                 AdvanceAndResolve(activePawn, turn.CurrentRoll.Total);
             }
@@ -250,9 +238,9 @@ public class TurnController : MonoBehaviour, ITurnPresentationState
 
     private void AdvanceAndResolve(PawnController pawn, int diceTotal)
     {
-        PresentPhase(TurnPhase.MovingPawn);
+        RecordPhase(TurnPhase.MovingPawn);
         boardSpaceResolver.MovePawnForward(pawn, diceTotal);
-        PresentPhase(TurnPhase.ResolvingSpace);
+        RecordPhase(TurnPhase.ResolvingSpace);
 
         BoardSpaceSO landedSpace = boardView.Definition.GetSpaceAt(pawn.CurrentSpaceIndex);
         Debug.Log($"Landed on: {landedSpace.SpaceType}");
@@ -261,7 +249,7 @@ public class TurnController : MonoBehaviour, ITurnPresentationState
 
     private void CompleteAtCurrentSpace(PawnController pawn)
     {
-        PresentPhase(TurnPhase.ResolvingSpace);
+        RecordPhase(TurnPhase.ResolvingSpace);
         HandleBoardSpaceResolved(boardView.Definition.GetSpaceAt(pawn.CurrentSpaceIndex));
     }
 
@@ -310,18 +298,13 @@ public class TurnController : MonoBehaviour, ITurnPresentationState
         pendingResolvedSpace = null;
         turn.EndTurn();
         TurnCompletedForRules?.Invoke(completedPawn, roll, completedSpace);
-        Presentation.Notifications.Notify(TurnCompleted, handler => handler(completedPawn, roll, completedSpace));
     }
 
     public void FinishGame()
     {
         activePawn = null;
         pendingResolvedSpace = null;
-        Presentation.Run(() =>
-        {
-            Presentation.MarkMatchOver();
-            turn.FinishGame();
-        });
+        turn.FinishGame();
     }
 
     internal TurnSnapshot Capture(LocalMatchContentCatalog content) =>
@@ -335,63 +318,36 @@ public class TurnController : MonoBehaviour, ITurnPresentationState
         CommandWindow = snapshot.DecisionId;
     }
 
-    internal void PresentRestoredTurn()
-    {
-        Presentation.Clear();
-        presentedPhaseBeforeDebt = TurnPhase.ResolvingSpace;
-        if (LogicalPhase == LogicalTurnPhase.GameOver) Presentation.MarkMatchOver();
-
-        PresentPhase(LogicalPhase switch
-        {
-            LogicalTurnPhase.WaitingForRoll => TurnPhase.WaitingForRoll,
-            LogicalTurnPhase.WaitingForJailChoice => TurnPhase.WaitingForJailChoice,
-            LogicalTurnPhase.ResolvingLanding => TurnPhase.ResolvingSpace,
-            LogicalTurnPhase.ResolvingDebt => TurnPhase.ResolvingDebt,
-            LogicalTurnPhase.Trading => TurnPhase.Trading,
-            LogicalTurnPhase.WaitingForEndTurn => TurnPhase.WaitingForEndTurn,
-            LogicalTurnPhase.GameOver => TurnPhase.GameOver,
-            _ => throw new InvalidOperationException("The saved turn has no playable phase.")
-        });
-    }
+    // What the screen has to show for the current rules state.
+    internal TurnPhaseChangedEvent DescribePhase() => Describe(PhaseShownFor(LogicalPhase));
 
     private void HandleLogicalPhaseChanged(LogicalTurnPhase phase)
     {
         CommandWindow = phase is LogicalTurnPhase.WaitingForRoll or LogicalTurnPhase.WaitingForJailChoice
             or LogicalTurnPhase.WaitingForEndTurn ? Guid.NewGuid() : Guid.Empty;
-        switch (phase)
-        {
-            case LogicalTurnPhase.Idle: PresentPhase(TurnPhase.Idle); break;
-            case LogicalTurnPhase.WaitingForRoll: PresentPhase(TurnPhase.WaitingForRoll); break;
-            case LogicalTurnPhase.WaitingForJailChoice: PresentPhase(TurnPhase.WaitingForJailChoice); break;
-            case LogicalTurnPhase.ResolvingDebt: PresentPhase(TurnPhase.ResolvingDebt); break;
-            case LogicalTurnPhase.Trading: PresentPhase(TurnPhase.Trading); break;
-            case LogicalTurnPhase.WaitingForEndTurn: PresentPhase(TurnPhase.WaitingForEndTurn); break;
-            case LogicalTurnPhase.GameOver: PresentPhase(TurnPhase.GameOver); break;
-        }
 
+        // A landing records its own steps: the roll, the move and the space.
+        if (phase != LogicalTurnPhase.ResolvingLanding) RecordPhase(PhaseShownFor(phase));
         LogicalPhaseChangedForRules?.Invoke(phase);
-        Presentation.Notifications.Notify(LogicalPhaseChanged, handler => handler(phase));
     }
 
-    private void PresentPhase(TurnPhase phase)
+    private void RecordPhase(TurnPhase phase) => Notifications.Record(Describe(phase));
+
+    private TurnPhaseChangedEvent Describe(TurnPhase phase) =>
+        phase is TurnPhase.WaitingForRoll or TurnPhase.WaitingForJailChoice or TurnPhase.WaitingForEndTurn
+            ? new TurnPhaseChangedEvent(phase, ActivePlayer?.PlayerId, CommandWindow)
+            : new TurnPhaseChangedEvent(phase);
+
+    private static TurnPhase PhaseShownFor(LogicalTurnPhase phase) => phase switch
     {
-        LocalCommandBinding binding = phase is TurnPhase.WaitingForRoll or TurnPhase.WaitingForJailChoice
-            or TurnPhase.WaitingForEndTurn ? commandInput.Bind(ActivePlayer, CommandWindow) : null;
-        Presentation.Show(() => SetPresentedPhase(phase, binding));
-    }
-
-    private void SetPresentedPhase(TurnPhase phase, LocalCommandBinding binding = null)
-    {
-        if (Presentation.IsMatchOver && phase is not (TurnPhase.RollingDice or TurnPhase.MovingPawn or TurnPhase.GameOver))
-            return;
-
-        DisplayedTurnBinding = binding;
-        if (Phase == phase) return;
-        if (phase == TurnPhase.ResolvingDebt) presentedPhaseBeforeDebt = Phase;
-        Phase = phase;
-        if (phase is TurnPhase.WaitingForRoll or TurnPhase.WaitingForJailChoice)
-            dicePairView.ShowWaitingForRoll();
-
-        Presentation.Notifications.Notify(OnPhaseChanged, handler => handler(phase));
-    }
+        LogicalTurnPhase.Idle => TurnPhase.Idle,
+        LogicalTurnPhase.WaitingForRoll => TurnPhase.WaitingForRoll,
+        LogicalTurnPhase.WaitingForJailChoice => TurnPhase.WaitingForJailChoice,
+        LogicalTurnPhase.ResolvingLanding => TurnPhase.ResolvingSpace,
+        LogicalTurnPhase.ResolvingDebt => TurnPhase.ResolvingDebt,
+        LogicalTurnPhase.Trading => TurnPhase.Trading,
+        LogicalTurnPhase.WaitingForEndTurn => TurnPhase.WaitingForEndTurn,
+        LogicalTurnPhase.GameOver => TurnPhase.GameOver,
+        _ => throw new ArgumentOutOfRangeException(nameof(phase), phase, null)
+    };
 }

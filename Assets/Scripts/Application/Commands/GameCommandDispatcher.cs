@@ -58,9 +58,10 @@ public sealed class GameCommandDispatcher : IGameCommandDispatcher
     {
         lock (gate)
         {
-            if (executing || fault != null || revision != 0 || receipts.Count != 0)
-                throw new InvalidOperationException("Receipt restoration requires a fresh dispatcher.");
+            if (executing || fault != null)
+                throw new InvalidOperationException("Receipts can only be replaced between commands.");
 
+            receipts.Clear();
             foreach (CommandReceiptSnapshot entry in snapshot.Receipts)
                 receipts.Add(entry.ActorSeatId, (entry.Command, entry.Result));
             revision = snapshot.Revision;

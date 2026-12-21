@@ -6,20 +6,24 @@ internal sealed class LocalTradeDecisionView : ITradeDecisionView
     private readonly LocalTradeCommandHandler trade;
     private readonly LocalCommandInput commands;
 
-    public LocalTradeDecisionView(LocalTradeCommandHandler trade, LocalCommandInput commands)
+    public LocalTradeDecisionView(LocalTradeCommandHandler trade, LocalCommandInput commands,
+        LocalMatchNotifications notifications)
     {
         this.trade = trade;
         this.commands = commands;
+        notifications.EventPublished += HandleEvent;
     }
 
     public ITradeOfferReader Current => trade.Current;
     public PlayerState Proposer => trade.Proposer;
     public bool IsTrading => trade.IsTrading;
 
-    public event Action ResultReady
+    public event Action ResultReady;
+
+    public event Action Restored
     {
-        add => trade.ResultReady += value;
-        remove => trade.ResultReady -= value;
+        add => trade.Restored += value;
+        remove => trade.Restored -= value;
     }
 
     public IGameCommandBinding BindProposer() => commands.Bind(trade.Proposer, trade.DecisionId);
@@ -34,4 +38,9 @@ internal sealed class LocalTradeDecisionView : ITradeDecisionView
         new(offer.Recipient.PlayerId, offer.OfferedCash, offer.RequestedCash,
             offer.OfferedProperties.Select(commands.Catalog.IndexOf),
             offer.RequestedProperties.Select(commands.Catalog.IndexOf));
+
+    private void HandleEvent(MatchEvent matchEvent)
+    {
+        if (matchEvent is TradeAnsweredEvent) ResultReady?.Invoke();
+    }
 }

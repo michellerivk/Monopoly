@@ -16,12 +16,6 @@ public sealed class PropertySpaceResolver
         remove => acquisition.PurchaseOffered -= value;
     }
 
-    public event Action<PlayerState, PropertyDefinitionSO> PropertyPurchased
-    {
-        add => acquisition.PropertyPurchased += value;
-        remove => acquisition.PropertyPurchased -= value;
-    }
-
     public event Action<PlayerState, PropertyDefinitionSO, Action> AuctionRequested
     {
         add => acquisition.AuctionRequested += value;

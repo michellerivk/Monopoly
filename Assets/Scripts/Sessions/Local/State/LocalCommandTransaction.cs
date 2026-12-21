@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 internal sealed class LocalCommandTransaction : ICommandTransaction
 {
@@ -14,6 +15,9 @@ internal sealed class LocalCommandTransaction : ICommandTransaction
         this.restore = restore;
         this.presentation = presentation;
     }
+
+    // The events of each accepted command, in the order they happened.
+    public event Action<IReadOnlyList<MatchEvent>> Published;
 
     public void Begin()
     {
@@ -35,6 +39,8 @@ internal sealed class LocalCommandTransaction : ICommandTransaction
     public void Publish()
     {
         prior = null;
-        presentation.Run(presentation.Notifications.Publish);
+        IReadOnlyList<MatchEvent> events = null;
+        presentation.Run(() => events = presentation.Notifications.Publish());
+        Published?.Invoke(events);
     }
 }

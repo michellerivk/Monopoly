@@ -35,108 +35,54 @@ public sealed class GameMessageController : MonoBehaviour
 
     private void OnEnable()
     {
-        boardSpaceResolver.PropertyPurchased += HandlePropertyPurchased;
-        boardSpaceResolver.RentResolved += HandleRentResolved;
-        boardSpaceResolver.TaxResolved += HandleTaxResolved;
-        boardSpaceResolver.SentToJail += HandleSentToJail;
-        boardSpaceResolver.Payments.BankruptcySettled += HandleBankruptcy;
-        turnController.LeftJailByDoubles += HandleLeftJailByDoubles;
-        turnController.JailRollFailed += HandleJailRollFailed;
-        turnController.JailFineResolved += HandleJailFineResolved;
-        turnController.JailCardUsed += HandleJailCardUsed;
-
-        foreach (PawnController pawn in localGameSession.PawnControllers)
-        {
-            pawn.PassedGo += HandlePassedGo;
-        }
+        boardSpaceResolver.Presentation.Notifications.EventPublished += HandleEvent;
+        foreach (PawnController pawn in localGameSession.PawnControllers) pawn.PassedGo += HandlePassedGo;
     }
 
     private void OnDisable()
     {
-        if (boardSpaceResolver != null)
-        {
-            boardSpaceResolver.PropertyPurchased -= HandlePropertyPurchased;
-            boardSpaceResolver.RentResolved -= HandleRentResolved;
-            boardSpaceResolver.TaxResolved -= HandleTaxResolved;
-            boardSpaceResolver.SentToJail -= HandleSentToJail;
-            boardSpaceResolver.Payments.BankruptcySettled -= HandleBankruptcy;
-        }
-
-        if (turnController != null)
-        {
-            turnController.LeftJailByDoubles -= HandleLeftJailByDoubles;
-            turnController.JailRollFailed -= HandleJailRollFailed;
-            turnController.JailFineResolved -= HandleJailFineResolved;
-            turnController.JailCardUsed -= HandleJailCardUsed;
-        }
-
+        if (boardSpaceResolver != null) boardSpaceResolver.Presentation.Notifications.EventPublished -= HandleEvent;
         if (localGameSession != null)
         {
             foreach (PawnController pawn in localGameSession.PawnControllers)
-            {
-                if (pawn != null)
-                {
-                    pawn.PassedGo -= HandlePassedGo;
-                }
-            }
+                if (pawn != null) pawn.PassedGo -= HandlePassedGo;
         }
 
         messageQueue?.Clear();
     }
 
-    private void HandlePropertyPurchased(PlayerState buyer, PropertyDefinitionSO property)
+    private void HandleEvent(MatchEvent matchEvent)
     {
-        QueueMessage(formatter.PropertyPurchased(buyer, property));
+        string message = Describe(matchEvent);
+        if (message != null) QueueMessage(message);
     }
 
-    private void HandleBankruptcy(BankruptcyResult result) =>
-        QueueMessage(BankruptcyMessageFormatter.Format(result));
-
-    private void HandleRentResolved(
-        PlayerState payer,
-        PlayerState owner,
-        PropertyDefinitionSO property,
-        int amount,
-        bool paid)
+    private string Describe(MatchEvent matchEvent) => matchEvent switch
     {
-        if (paid) QueueMessage(
-            formatter.RentResolved(payer, owner, property, amount, true));
-    }
+        PropertyBoughtEvent bought => formatter.PropertyPurchased(Player(bought.PlayerId), Property(bought.SpaceId)),
+        RentPaidEvent rent => formatter.RentResolved(Player(rent.PayerId), Player(rent.OwnerId), Property(rent.SpaceId),
+            rent.Amount, true),
+        TaxPaidEvent tax => formatter.TaxResolved(Player(tax.PlayerId), tax.Amount, true),
+        SentToJailEvent jailed => formatter.SentToJail(Player(jailed.PlayerId)),
+        LeftJailEvent left => left.Exit switch
+        {
+            JailExit.Doubles => formatter.LeftJailByDoubles(Player(left.PlayerId)),
+            JailExit.Fine => formatter.JailFineResolved(Player(left.PlayerId), left.FinePaid, true),
+            JailExit.Card => formatter.JailCardUsed(Player(left.PlayerId)),
+            _ => null
+        },
+        JailRollFailedEvent failed => formatter.JailRollFailed(Player(failed.PlayerId), failed.TurnsRemaining),
+        BankruptcySettledEvent bankruptcy => BankruptcyMessageFormatter.Format(Player(bankruptcy.DebtorId),
+            bankruptcy.CreditorId is int creditor ? Player(creditor) : null),
+        _ => null
+    };
 
-    private void HandleTaxResolved(PlayerState player, int amount, bool paid)
-    {
-        if (paid) QueueMessage(formatter.TaxResolved(player, amount, true));
-    }
+    private PlayerState Player(int playerId) => localGameSession.PawnControllers[playerId].PlayerState;
 
-    private void HandleSentToJail(PlayerState player)
-    {
-        QueueMessage(formatter.SentToJail(player));
-    }
+    private PropertyDefinitionSO Property(string spaceId) => boardSpaceResolver.FindProperty(spaceId);
 
-    private void HandleLeftJailByDoubles(PlayerState player)
-    {
-        QueueMessage(formatter.LeftJailByDoubles(player));
-    }
-
-    private void HandleJailRollFailed(PlayerState player, int turnsRemaining)
-    {
-        QueueMessage(formatter.JailRollFailed(player, turnsRemaining));
-    }
-
-    private void HandleJailFineResolved(PlayerState player, int amount, bool paid)
-    {
-        if (paid) QueueMessage(formatter.JailFineResolved(player, amount, true));
-    }
-
-    private void HandlePassedGo(PlayerState player, int amount)
-    {
+    private void HandlePassedGo(PlayerState player, int amount) =>
         messageQueue.Enqueue(formatter.PassedGo(player, amount));
-    }
-
-    private void HandleJailCardUsed(PlayerState player)
-    {
-        QueueMessage(formatter.JailCardUsed(player));
-    }
 
     private void QueueMessage(string message) => boardSpaceResolver.Presentation.Show(() =>
     {

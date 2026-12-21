@@ -1,6 +1,6 @@
 # Monopoly architecture
 
-**Status, 21 December 2026.** Local Hotseat is complete. The online lobby handles pawns, names, Ready, Kick, Start and a change of host. Gameplay is not networked. Milestones 2 to 4 are done. The Milestone 5 design, the shared state and presentation foundation, awaits approval. Each later milestone needs its own approval before implementation.
+**Status, 21 December 2026.** Local Hotseat is complete. The online lobby handles pawns, names, Ready, Kick, Start and a change of host. Gameplay is not networked. Milestones 2 to 5 are done. The Milestone 6 design, from the lobby into the match, awaits approval. Each later milestone needs its own approval before implementation.
 
 | Label | Meaning |
 | --- | --- |
@@ -43,9 +43,12 @@ Limits are configuration values, not constants spread through the code.
 | --- | --- |
 | [`LocalGameSession`](Assets/Scripts/Sessions/Local/LocalGameSession.cs) | Creates players from setup, picks the first player, advances turns, ends the game, finds a player's pawn. |
 | [`GameEconomyBootstrap`](Assets/Scripts/Sessions/Local/GameEconomyBootstrap.cs) | Builds the rules, command handlers, dispatcher, transaction and snapshot adapter for the Gameplay scene. |
-| [`TurnController`](Assets/Scripts/Sessions/Local/TurnController.cs) | Connects the turn state machine to dice, movement and landing. Also holds presentation phases. |
+| [`TurnController`](Assets/Scripts/Sessions/Local/TurnController.cs) | Connects the turn state machine to dice, movement and landing. Records what happens as events. |
 | [`GameCommandDispatcher`](Assets/Scripts/Application/Commands/GameCommandDispatcher.cs) | Single entry point for actions. Checks actor, duplicate, revision and decision, then commits or rolls back. |
-| [`LocalMatchSnapshotAdapter`](Assets/Scripts/Sessions/Local/State/LocalMatchSnapshotAdapter.cs) | Captures and restores the whole match. |
+| [`LocalMatchSnapshotAdapter`](Assets/Scripts/Sessions/Local/State/LocalMatchSnapshotAdapter.cs) | Captures and restores the rules state of the whole match. |
+| [`MatchStateUpdater`](Assets/Scripts/Sessions/Local/State/MatchStateUpdater.cs) | Brings a running match to another state, and either plays the way there or shows it at once. |
+| [`MatchEventPresenter`](Assets/Scripts/Sessions/Local/MatchEventPresenter.cs) | Turns match events into dice, pawn and turn animations. |
+| [`PresentedTurn`](Assets/Scripts/Sessions/Local/PresentedTurn.cs) | The turn phase the screen shows, which trails the rules while animations play. |
 | [`LocalTurnPresentation`](Assets/Scripts/Sessions/Local/LocalTurnPresentation.cs) | Plays animations and UI updates in order, after the rules have committed. |
 | [`NetworkGameSession`](Assets/Scripts/Sessions/Network/NetworkGameSession.cs) | Hosts, joins and leaves a room, moves it to a new host, and reports its state and failure code. Survives scene changes. |
 | [`FusionRunnerAttempt`](Assets/Scripts/Sessions/Network/FusionRunnerAttempt.cs) | Owns one authored runner from load to shutdown. |
@@ -58,15 +61,11 @@ Limits are configuration values, not constants spread through the code.
 
 | # | Finding | Fixed in |
 | --- | --- | --- |
-| 1 | Rules depend on UI. A purchase is offered only if a panel is subscribed, and an auction starts only if its panel is enabled. Disabling the purchase panel submits a Decline. | Milestone 5 |
-| 2 | Movement rules start pawn animations directly. Presentation cues are code callbacks and cannot be sent to a client. | Milestone 5 |
-| 3 | Applying state to a running match already works for command rollback. Receipts and visual refresh only support a fresh match. | Milestone 5 |
-| 4 | Snapshot schema 1 needs one receipt per revision, so snapshots grow all match. Estimated size for 9 players is 7 KB without receipts and 370 KB after 1,500 commands. | Milestone 5 |
-| 5 | Dice and jail actions, purchase, opening a trade and cancelling a trade need an immediate command result. | Milestone 7 |
-| 6 | The HUD shows the player whose turn it is, not the local player. | Milestone 7 |
-| 7 | Each board space has one pawn position, so pawns overlap. | Milestone 10 |
-| 8 | Ten pawn color prefabs exist, but Gameplay and pawn selection use four. | Milestones 4 and 6 |
-| 9 | Some screens still create UI at runtime: finance, notices, property details, the pawn dialog and list rows. | Fixed when multiplayer touches them. The rest is separate cleanup. |
+| 1 | Dice and jail actions, purchase, opening a trade and cancelling a trade need an immediate command result. | Milestone 7 |
+| 2 | The HUD shows the player whose turn it is, not the local player. | Milestone 7 |
+| 3 | Each board space has one pawn position, so pawns overlap. | Milestone 10 |
+| 4 | Ten pawn color prefabs exist, but Gameplay and pawn selection use four. | Milestones 4 and 6 |
+| 5 | Some screens still create UI at runtime: finance, notices, property details, the pawn dialog and list rows. | Fixed when multiplayer touches them. The rest is separate cleanup. |
 
 ## 3. Target architecture
 
@@ -164,7 +163,7 @@ Rules:
 - Online matches never enable autosave and never write the local save file.
 - Connection status, reconnect hashes, epoch and pending recovery live in a separate session record, not in `MatchSnapshot`.
 - **Epoch** increases with every new host. **Revision** increases with every commit. Clients compare epoch first, then revision, and ignore older or repeated updates.
-- Receipts are reduced to the latest one per seat. An older duplicate is still rejected by its expected revision and decision ID. This needs schema 2, which must load existing schema 1 saves.
+- Receipts are reduced to the latest one per seat. An older duplicate is still rejected by its expected revision and decision ID. Schema 2 stores them, and schema 1 saves are converted when loaded.
 - Measure real sizes in a long match before considering delta compression.
 
 ## 6. Lobby and session
@@ -281,9 +280,9 @@ JSON snapshots sent as reliable data are not part of Fusion's own migration snap
 
 **State** describes the match now. **Events** describe what just happened, so it can be animated.
 
-- Commands produce typed events tied to their revision, such as `DiceRolled`, `PlayerMoved`, `PlayerSentToJail` and `RentPaid`. They replace today's callbacks, so there is one event path for Hotseat and online.
-- Purchase, auction, trade, debt, jail and card panels are drawn from state. They reappear correctly after a reconnect.
-- Events play only when they belong to the next expected revision. Otherwise the client clears pending animations, snaps to the current state and raises `StateRestored`.
+- **Current.** Each accepted command produces a `MatchUpdate`: its revision and an ordered list of typed events, such as `DiceRolledEvent`, `PawnMovedEvent`, `SentToJailEvent` and `RentPaidEvent`. They hold IDs and values only. A rolled-back command produces none.
+- **Current.** Purchase, auction, trade, debt, jail and card panels are drawn from state, so they reappear correctly after a jump to another state.
+- **Current.** Events play only when they belong to the next revision. Otherwise pending animations are dropped and the current state is shown at once.
 - Rules never wait for animation, camera, audio or frame rate, and never check whether a panel exists.
 - Presentation can look up a player's pawn from `PlayerId`. The lookup exists in `LocalGameSession` and will be exposed without its rule responsibilities.
 
@@ -315,7 +314,7 @@ A later camera reads events and the pawn lookup. It is local to each client and 
 | 2 | Session lifecycle: **implemented, two-player check not recorded** | A room survives scene changes, can be left and reopened, and Hotseat never starts Photon |
 | 3 | Host migration proof of concept: **accepted, migration works** | Section 8's questions have recorded answers |
 | 4 | Full lobby, including lobby migration: **done, confirmed by the user** | Lobby rules pass unit tests and peers agree on the lobby |
-| 5 | Shared state and presentation foundation, Hotseat only | Rules run without UI panels, snapshots apply repeatedly and Hotseat behaves the same |
+| 5 | Shared state and presentation foundation, Hotseat only: **done, all 297 tests passed** | Rules run without UI panels, snapshots apply repeatedly and Hotseat behaves the same |
 | 6 | Lobby to Gameplay | All peers show the same match and enter Playing after everyone confirms |
 | 7 | Online commands and UI | A full match can be finished online, with duplicate and out-of-order messages tested |
 | 8 | Reconnection and automatic actions | A player can close the game, reopen it and reclaim their seat |
@@ -421,21 +420,37 @@ Limits of the test: all peers run on one computer, so real network conditions ar
 - The row artwork was split into `PlayerRow.png` and `ReadyTick.png`, so the tick appears only for ready players. The original file is unchanged.
 - Start locks the lobby until Milestone 6 can load the match. F9 and F10 remain until then.
 
-### Milestone 5 design: shared state and presentation
+### Milestone 5 record: shared state and presentation
 
-**Awaiting approval.** Hotseat only. No networking and no visible change.
+**Done.** All 297 tests passed on 21 December 2026. A manual local game has not been recorded. Hotseat only. No networking and no intended visible change.
 
 1. **Rules stop asking about the screen.** A purchase or an auction starts whenever the rules call for it. Disabling a panel only hides it and never submits a decision.
 2. **Receipts are limited** to the latest one per seat. Snapshot schema 2 stores them. Schema 1 saves are converted when loaded.
-3. **Rules record typed events.** Each accepted command produces a `MatchUpdate` with its revision and an ordered list of small event objects that use IDs instead of Unity objects. A rolled-back command produces none.
-4. **One presenter plays them.** It turns events into the existing animation queue, then refreshes the panels from the state. Movement, dice, jail, rent, tax, purchase, bankruptcy and game-end code no longer calls the screen.
-5. **A running match accepts a snapshot at any time.** If its events follow the last shown revision, they play. Otherwise pending animations are cleared, everything snaps to the current state and `StateRestored` is raised.
+3. **Rules record typed events** in [`Application/Events`](Assets/Scripts/Application/Events). They use the same buffer as state notifications, so the order is unchanged and a rollback drops them.
+4. **One presenter plays them.** `MatchEventPresenter` handles the turn, dice and pawns. Messages, the card popup, and the auction and trade results listen to the same events. Rule code no longer calls the screen.
+5. **A running match accepts a snapshot at any time** through `LocalGameSession.ApplySnapshot`. Loading a save uses the same path.
 
-The existing cue queue, the scene and its references stay. Rule code keeps no reference to animation, panels or a camera.
+| Differs from the design | Reason |
+| --- | --- |
+| No global `StateRestored` event | The turn, purchase, card, auction, trade, debt, players and properties each announce their own state, so every panel listens only to what it shows. |
+| `TurnPhase` moved to Application | Events carry it. |
+| Some rule events remain beside the new ones, such as `BankruptcySettled` and `RentResolved` | Existing tests use them. They were left unchanged so those tests stay fair evidence. |
+
+**For Milestone 7.** An auction or trade result waits for a click before later animations play. Online, a spectator who never clicks would fall behind on screen, although their state stays correct. Spectators need results that close on their own.
+
+### Milestone 6 design: from the lobby into the match
+
+**Awaiting approval.** Everyone in the lobby ends up looking at the same match. Online moves follow in Milestone 7, so all controls stay locked.
+
+1. **Nine pawns.** Five more pawn prefabs are placed in Gameplay and added to `PawnCatalog`. The pawn dialog gets nine authored options. Local games keep their limit of four players, with nine colors to choose from.
+2. **One launch description for Gameplay.** It says who plays, which match this is, whether to save, and whether this computer runs the match or waits for a state. A guest creates the same players but never picks the first player or starts a turn.
+3. **Startup in confirmed steps**, as described in section 6. The logic is plain C# and is tested with simulated players. The session carries the match state as bytes and does not know its format.
+4. **One way back.** Until Milestones 8 and 9, losing any player during startup or a match returns everyone to the lobby. Losing the host uses the existing lobby migration.
+5. **An authored panel in Gameplay** shows who is still loading and offers Leave. It replaces the F9 and F10 debug keys.
 
 ## 13. Tests
 
-Tests live in [`Assets/Tests/Editor`](Assets/Tests/Editor). They include rule tests and scene flows that enter Play Mode and load Gameplay. The last recorded full run passed 212 cases in Stage 3. Stages 5 and 6 were compiled but have no recorded full run. Online tests cover failure mapping, messages, room codes, player names and the room lifecycle without a Photon connection.
+Tests live in [`Assets/Tests/Editor`](Assets/Tests/Editor). They include rule tests and scene flows that enter Play Mode and load Gameplay. Online tests cover failure mapping, messages, room codes, player names and the room lifecycle without a Photon connection.
 
 **Run of 21 December 2026:** 268 tests, 208 passed, 60 failed. No game check failed. Every failure came from an unexpected log message. A second run repeated only those 60: 14 passed and 46 failed, and all 46 finished their own game checks first.
 
@@ -446,6 +461,10 @@ Tests live in [`Assets/Tests/Editor`](Assets/Tests/Editor). They include rule te
 | Two audio listeners in Gameplay, on `Main Camera` and `Follow Camera` | 10, then 36 | Removed from `Follow Camera`. Keep exactly one when the camera work starts. |
 
 **Both fixes are confirmed.** After Milestone 4, the 46 failed tests and the 30 new lobby tests all passed. All 291 tests have now passed at least once, but the other 215 last ran before Milestone 4.
+
+**First Milestone 5 run, steps 1 and 2:** 294 tests, 293 passed, 1 failed. A test helper did not wait for the scene to reload, so the test still saw the old scene. The helper now waits, and that test passed when it was run again on its own.
+
+**Full Milestone 5 run:** 297 tests, 297 passed, in 4 minutes 38 seconds. It includes the replay of a whole match into a second game. The Test Runner keeps green ticks from earlier runs after a code change, so check the total in the saved `TestResults.xml`.
 
 **Editor crash, fixed.** Two earlier runs crashed Unity in URP's GPU Resident Drawer while entering Play Mode. The drawer is now off in `PC_RPAsset`, and the full run then entered Play Mode 63 times without a crash. Keep it off unless a later Unity version fixes it.
 
@@ -464,13 +483,13 @@ Tests live in [`Assets/Tests/Editor`](Assets/Tests/Editor). They include rule te
 | --- | --- |
 | A room started without a network scene can later load Gameplay for everyone | Milestone 2 |
 | Unity's virtual players can store separate reconnect files | Milestone 8 |
-| Real snapshot sizes match the estimate | Milestone 5 |
+| Real snapshot sizes match the estimate. Measured with 2 players: at most 6.9 KB as JSON over a 19-command match, and it no longer grows with the match. A long match with 9 players is still open. | Milestone 6 |
 | Migration also works on real networks and after a second host loss | Milestones 9 and 10 |
 | Photon supports Unity 6000.6 for release builds | Before Milestone 10 |
 
 ## 15. Risks
 
-- **High: Milestone 5** changes working Hotseat rules and presentation. Use small commits and a full test run.
+- **Medium: Milestone 6** adds scene changes that every player must finish. A player who is slow or drops out must never leave the others stuck.
 - **Medium: host migration** works in the technical test, but depends on behavior Fusion does not document. Repeat the test after a Fusion upgrade.
 - **Medium: Unity wiring.** Scene and prefab references, script order and Fast Enter Play Mode limit how code can move. Keep script metas. Static state survives between Play sessions.
 - **Medium: undone moves** after migration can confuse players. The UI should say that the match was restored.

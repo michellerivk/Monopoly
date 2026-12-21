@@ -35,6 +35,12 @@ public sealed class PlayerState
         Notifications.Notify(OnMoneyChanged);
     }
 
+    internal void AnnounceRestored()
+    {
+        Notifications.Notify(OnMoneyChanged);
+        Notifications.Notify(OnJailCardsChanged);
+    }
+
     internal void Restore(PlayerSnapshot snapshot, int spaceIndex, int heldCards)
     {
         ownedProperties.Clear();

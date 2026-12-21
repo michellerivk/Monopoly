@@ -29,15 +29,28 @@ public class LocalGameSession : MonoBehaviour, ILocalMatchView
     internal IEnumerable<string> AvailablePawnIds => availablePawnControllers.Select(
         pawn => pawn.GetComponent<PlayerRuntime>().PawnId);
     private LocalMatchSnapshotAdapter snapshots;
+    private MatchStateUpdater stateUpdater;
 
     public event Action<PlayerState> GameEnded;
     public event Action<PlayerState> TurnStarted;
     internal event Action<PlayerState> GameEndedForRules;
 
-    internal void InitializeSnapshots(LocalMatchSnapshotAdapter adapter) => snapshots = adapter;
+    // Raised after every accepted command.
+    public event Action<MatchUpdate> Updated;
+
+    internal void InitializeSnapshots(LocalMatchSnapshotAdapter adapter, MatchStateUpdater updater)
+    {
+        snapshots = adapter;
+        stateUpdater = updater;
+    }
+
+    internal void ReportUpdate(MatchUpdate update) => Updated?.Invoke(update);
 
     public MatchSnapshot CaptureSnapshot() => snapshots.Capture();
     public string PrepareSnapshotRestore(MatchSnapshot snapshot) => snapshots.PrepareRestore(snapshot);
+
+    // Brings the running match to another state. The update is played if it leads there from the current one.
+    public void ApplySnapshot(MatchSnapshot snapshot, MatchUpdate update = null) => stateUpdater.Apply(snapshot, update);
 
     public PawnController GetPawnForPlayer(PlayerState player)
     {
@@ -203,9 +216,7 @@ public class LocalGameSession : MonoBehaviour, ILocalMatchView
 
         MatchSnapshot snapshot = RestoreCandidate;
         RestoreCandidate = null;
-        snapshots.Restore(snapshot);
-        if (IsGameOver) turnController.Presentation.Notifications.Notify(GameEnded, handler => handler(Winner));
-        else turnController.Presentation.Notifications.Notify(TurnStarted, handler => handler(CurrentPlayer));
+        ApplySnapshot(snapshot);
     }
 
     internal void RestoreRules(MatchSnapshot snapshot)
@@ -234,18 +245,22 @@ public class LocalGameSession : MonoBehaviour, ILocalMatchView
         }
 
         PawnController pawn = pawnControllers[ActivePlayerIndex];
-        turnController.Presentation.Run(() =>
+        turnController.Notifications.Together(() =>
         {
             turnController.BeginTurn(pawn);
             CurrentPlayer = pawn.PlayerState;
-            turnController.Presentation.Show(() =>
-            {
-                if (!IsGameOver)
-                    turnController.Presentation.Notifications.Notify(TurnStarted, handler => handler(pawn.PlayerState));
-            });
+            turnController.Notifications.Record(new TurnStartedEvent(pawn.PlayerId));
         });
     }
 
+    internal void AnnounceTurn(int playerId)
+    {
+        if (!IsGameOver)
+            turnController.Notifications.Notify(TurnStarted, handler => handler(pawnControllers[playerId].PlayerState));
+    }
+
+    internal void AnnounceEnd() =>
+        turnController.Notifications.Notify(GameEnded, handler => handler(Winner));
 
     private void HandleTurnCompleted(PawnController pawn, DiceRoll roll, 
                                      BoardSpaceSO landedSpace)
@@ -304,11 +319,11 @@ public class LocalGameSession : MonoBehaviour, ILocalMatchView
 
         IsGameOver = true;
         Winner = winner;
-        turnController.Presentation.Run(() =>
+        turnController.Notifications.Together(() =>
         {
             turnController.FinishGame();
             GameEndedForRules?.Invoke(winner);
-            turnController.Presentation.Notifications.Notify(GameEnded, handler => handler(winner));
+            turnController.Notifications.Record(new MatchEndedEvent(winner?.PlayerId));
         });
         return true;
     }

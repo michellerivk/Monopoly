@@ -6,17 +6,17 @@ internal sealed class LocalTradeCommandHandler : IGameCommandHandler
 {
     private readonly TurnController turns;
     private readonly LocalCommandCatalog catalog;
-    private readonly IMatchNotifications notifications;
+    private readonly LocalMatchNotifications notifications;
     private readonly ITradeService service;
     private TradeOfferSession session;
 
     public LocalTradeCommandHandler(TurnController turns, LocalCommandCatalog catalog,
-        ITradeService service, IMatchNotifications notifications)
+        ITradeService service, LocalMatchNotifications notifications)
     {
         this.turns = turns;
         this.catalog = catalog;
-        this.notifications = notifications;
         this.service = service;
+        this.notifications = notifications;
     }
 
     public IReadOnlyList<GameCommandKind> Kinds { get; } = new[]
@@ -29,7 +29,7 @@ internal sealed class LocalTradeCommandHandler : IGameCommandHandler
     public ITradeOfferReader Current => session;
     public PlayerState Proposer { get; private set; }
     public Guid DecisionId { get; private set; }
-    public event Action ResultReady;
+    public event Action Restored;
 
     public TradeSnapshot Capture(LocalMatchContentCatalog content)
     {
@@ -54,6 +54,8 @@ internal sealed class LocalTradeCommandHandler : IGameCommandHandler
             : null;
         session = TradeOfferSession.Restore(service, snapshot.Stage, offer);
     }
+
+    public void AnnounceRestored() => notifications.Notify(Restored);
 
     public GameCommandStatus Execute(GameCommandActor actor, GameCommand command)
     {
@@ -116,7 +118,7 @@ internal sealed class LocalTradeCommandHandler : IGameCommandHandler
         if (!accepted) return GameCommandStatus.RuleRejected;
 
         DecisionId = Guid.Empty;
-        notifications.Notify(ResultReady);
+        notifications.Record(new TradeAnsweredEvent(Proposer.PlayerId, recipient.PlayerId, kind == GameCommandKind.AcceptTrade));
         turns.EndTrade();
         return GameCommandStatus.Accepted;
     }
