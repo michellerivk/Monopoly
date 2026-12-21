@@ -1,6 +1,6 @@
 # Monopoly architecture
 
-**Status, 21 December 2026.** Local Hotseat is complete. The online lobby can host, join and list names. Gameplay is not networked. Milestone 2 is implemented and waiting for Editor verification. Each later milestone needs its own approval before implementation.
+**Status, 21 December 2026.** Local Hotseat is complete. The online lobby can host, join and list names. Gameplay is not networked. Milestone 2 is implemented. The Milestone 3 test is complete: host migration works with reliable messages and client copies. Milestone 4 is next, and each milestone needs its own approval before implementation.
 
 | Label | Meaning |
 | --- | --- |
@@ -263,18 +263,11 @@ These apply only to a disconnected player whose decision is required. Connected 
 
 ## 8. Host migration
 
-**Target.** Fusion chooses the new host. That host restores its latest complete snapshot, raises the epoch, matches reconnecting players by token hash and sends everyone the current state. Partial transfers are discarded. Recovering to the latest complete state is acceptable, so the last move may be undone.
+**Target, proven in the Milestone 3 test.** Fusion chooses the new host. That host restores its latest complete snapshot, raises the epoch, matches reconnecting players by token hash and sends everyone the current state. Partial transfers are discarded. Recovering to the latest complete state is acceptable, so the last move may be undone.
 
 There is no automatic replacement room. Only the peer that Fusion restarts as host may act as one. If native migration proves unsuitable, work stops for a decision.
 
-**To validate in Milestone 3,** with reliable messages only, and again with one small `NetworkObject` holding match ID, epoch, phase and revision:
-
-- Does migration trigger on a normal exit, a crash and a lost connection?
-- Does it work without a `NetworkObject`?
-- Is exactly one host chosen, and do the other players reconnect to it?
-- Do the room code, region and connection tokens still work?
-- What survives a loss during a command or a snapshot transfer?
-- Can the old host keep running after losing only Photon Cloud? This is the main split-brain concern. Fusion's automatic cloud recovery stays disabled.
+No `NetworkObject` is used. Fusion's automatic cloud recovery stays disabled, so Photon does not replace the room on its own. See the Milestone 3 record in section 12 for results, requirements and untested cases.
 
 JSON snapshots sent as reliable data are not part of Fusion's own migration snapshot. The design relies on each client's copy.
 
@@ -313,8 +306,8 @@ A later camera reads events and the pawn lookup. It is local to each client and 
 | # | Milestone | Done when |
 | --- | --- | --- |
 | 1 | Connection and basic lobby | **Done** |
-| 2 | Session lifecycle: **implemented, Editor verification pending** | A room survives scene changes, can be left and reopened, and Hotseat never starts Photon |
-| 3 | Host migration proof of concept | Section 8's questions have recorded answers |
+| 2 | Session lifecycle: **implemented, two-player check not recorded** | A room survives scene changes, can be left and reopened, and Hotseat never starts Photon |
+| 3 | Host migration proof of concept: **complete, migration works** | Section 8's questions have recorded answers |
 | 4 | Full lobby, including lobby migration if Milestone 3 passes | Lobby rules pass unit tests and peers agree on the lobby |
 | 5 | Shared state and presentation foundation, Hotseat only | Rules run without UI panels, snapshots apply repeatedly and Hotseat behaves the same |
 | 6 | Lobby to Gameplay | All peers show the same match and enter Playing after everyone confirms |
@@ -329,7 +322,7 @@ Before each milestone, present the current implementation, what must keep workin
 
 ### Milestone 2 record: session lifecycle
 
-**Implemented on 21 December 2026.** Compiled outside Unity. The Editor tests and the two-player check are pending.
+**Implemented on 21 December 2026.** It compiles in Unity. In the 268-test run on the same day, all four room lifecycle tests completed their own checks. Three of them were still marked as failed because of unrelated log messages (see section 13). No two-player result for F9 is recorded.
 
 - `OnlineRoom.unity` holds the session object. It loads additively when a player opens the host or join form. Its root survives scene changes until the room closes.
 - `OnlineRunner.unity` holds one `NetworkRunner` and `NetworkSceneManagerDefault`. It loads for each connection attempt and is destroyed with it.
@@ -340,9 +333,84 @@ Before each milestone, present the current implementation, what must keep workin
 
 **Temporary.** `OnlineRoomDebugControls` moves a connected room to Gameplay with F9 (host) and leaves with F10. Keyboard shortcuts are used because the project has only the new Input System enabled, so on-screen debug buttons would not receive clicks. Each player still sees a separate local match there. Remove it in Milestone 6.
 
+### Milestone 3 record: host migration proof of concept
+
+**Complete, 21 December 2026.** Host migration works with Fusion 2.1.4 using reliable messages and each client's own copy of the state. The test code lives in `Assets/MigrationTest` and `Tools`, apart from the game. Delete it when Milestone 4 starts.
+
+#### Results
+
+Eight cases, three peers each, one run per case.
+
+| Host loss | Messages only: recovered after | With NetworkObject: recovered after | New hosts | Revisions lost | Seats matched |
+| --- | --- | --- | --- | --- | --- |
+| Quit | 0.7 s | 0.7 s | 1 | 1 | All |
+| Crash | 9.6 s | 11.3 s | 1 | 1 | All |
+| Cloud | 0.7 s | 0.8 s | 1 | 1 | All |
+| Transfer | 9.2 s | 8.7 s | 1 | 1 | All |
+
+| Question | Answer |
+| --- | --- |
+| Does migration trigger on a quit, a crash and a lost cloud connection? | Yes, in every case. |
+| Does it work without a `NetworkObject`? | Yes. |
+| Is exactly one host chosen, and do others reconnect? | Yes. Fusion reconnects them through the migration callback. |
+| Do room code, region and connection tokens survive? | Yes. A 32-byte token is delivered again to the new host. |
+| Can the former host return? | Yes, after a quit. It joined with the same code, got a new `PlayerRef` and matched its old seat. |
+| What happens to a partial transfer? | Guests never saw it. They kept the previous complete state. |
+| Can two hosts serve players after a cloud loss? | Not in this test. The guests left the old host within 0.2 s, its runner shut itself down 0.3 s after the loss, and it committed nothing more. |
+
+**Decision: no `NetworkObject`.** It gave no benefit. In three of four cases its value was 3 or 4 revisions older than the copy the guests already had, because Fusion only uploads it every few seconds.
+
+#### What the game must do
+
+1. **Wait before giving up on a lost host.** After one crash, guests got a `Timeout` disconnect 0.7 s before the migration callback. `NetworkGameSession` currently closes the room on the first disconnect, which would prevent migration. Milestone 4 must fix this.
+2. **Show a waiting message.** A crash takes about 8 to 11 seconds to recover.
+3. **Turn on Fusion's automatic migration snapshot.** It is still off in the project settings. Calling `PushHostMigrationSnapshot` by hand returned false in every case, so do not rely on it.
+4. **Start a new epoch from the last complete state,** then send it to everyone. The last move can be undone.
+5. **Set up the new host after `StartGame` returns.** Fusion's resume callback ran slightly later than that.
+
+#### Not covered
+
+All peers ran on one computer with one run per case. Still untested: real networks, a second host loss in the same match, a loss before Fusion's first automatic snapshot, and more than two remaining players. The cloud case used a private Fusion method, so a real internet failure may behave differently. Check these in Milestones 4, 9 and 10.
+
+#### How it was run
+
+1. In Unity, choose **Monopoly > Build Migration Test**. It builds a small Windows program from three scenes and does not change the build settings.
+2. Run `Tools/run-migration-test.ps1`. It starts three headless copies per scenario, two scenarios at a time, and writes logs and a summary to `Builds/MigrationTest/results`.
+
+The host commits a 7 KB stand-in snapshot twice a second. At revision 16 it disappears. The two guests log every callback, the recovered revision and whether each returning token matches its seat.
+
+| Host loss | What happens |
+| --- | --- |
+| Quit | The host shuts down normally, then tries to rejoin as a guest with the same code. |
+| Crash | The host process kills itself. |
+| Cloud | The host drops only its Photon Cloud connection and keeps running. This checks for split brain. |
+| Transfer | The host kills itself while sending a 4 MB snapshot. |
+
+Each runs with reliable messages only, and again with one authored `NetworkObject` holding epoch and revision.
+
+The decision rules agreed before the test:
+
+| Result | Decision |
+| --- | --- |
+| Messages only: one new host, both guests recover, seats match | Use Fusion migration with client copies. No `NetworkObject`. |
+| Migration works only with the `NetworkObject` | Keep that one object. |
+| Two hosts serve players after a cloud loss | Stop and design a safeguard first. |
+| Migration does not work in either version | Stop and present options. There is no automatic replacement room. |
+
+Limits of the test: all peers run on one computer, so real network conditions are not covered. The cloud case calls a private Fusion method, because there is no public way to drop only that connection. Migration is enabled only inside the test, not in the project's Fusion settings.
+
 ## 13. Tests
 
-Tests live in [`Assets/Tests/Editor`](Assets/Tests/Editor). They include rule tests and scene flows that enter Play Mode and load Gameplay. The last recorded full run passed 212 cases in Stage 3. Stages 5 and 6 were compiled but have no recorded full run. Online tests cover failure mapping, messages, room codes, player names and the room lifecycle without a Photon connection. The lifecycle tests have not been run yet.
+Tests live in [`Assets/Tests/Editor`](Assets/Tests/Editor). They include rule tests and scene flows that enter Play Mode and load Gameplay. The last recorded full run passed 212 cases in Stage 3. Stages 5 and 6 were compiled but have no recorded full run. Online tests cover failure mapping, messages, room codes, player names and the room lifecycle without a Photon connection.
+
+**Run of 21 December 2026:** 268 tests, 208 passed, 60 failed. No game check failed. Every failure came from an unexpected log message, and 38 of the 60 were stopped before finishing, so they prove nothing yet.
+
+| Source of the message | Tests | Fix |
+| --- | --- | --- |
+| AI Game Dev plugin with a rejected login | 50 | Signed in again on the same day. Not re-run yet. |
+| Two audio listeners in Gameplay, on `Main Camera` and `Follow Camera` | 10 | Remove the listener from `Follow Camera`. |
+
+**Editor crash, fixed.** Two earlier runs crashed Unity in URP's GPU Resident Drawer while entering Play Mode. The drawer is now off in `PC_RPAsset`, and the full run then entered Play Mode 63 times without a crash. Keep it off unless a later Unity version fixes it.
 
 | Area | Planned coverage |
 | --- | --- |
@@ -358,15 +426,14 @@ Tests live in [`Assets/Tests/Editor`](Assets/Tests/Editor). They include rule te
 | Assumption | When |
 | --- | --- |
 | A room started without a network scene can later load Gameplay for everyone | Milestone 2 |
-| Migration works for a game that mainly uses reliable messages | Milestone 3 |
-| Fusion's connection token has room for the credential | Milestone 3 |
-| Unity's virtual players can store separate reconnect files | Milestone 3 |
+| Unity's virtual players can store separate reconnect files | Milestone 8 |
 | Real snapshot sizes match the estimate | Milestone 5 |
+| Migration also works on real networks and after a second host loss | Milestones 9 and 10 |
 | Photon supports Unity 6000.6 for release builds | Before Milestone 10 |
 
 ## 15. Risks
 
 - **High: Milestone 5** changes working Hotseat rules and presentation. Use small commits and a full test run.
-- **High: host migration** depends on undocumented Fusion behavior, which is why it is tested early.
+- **Medium: host migration** works in the technical test, but depends on behavior Fusion does not document. Repeat the test after a Fusion upgrade.
 - **Medium: Unity wiring.** Scene and prefab references, script order and Fast Enter Play Mode limit how code can move. Keep script metas. Static state survives between Play sessions.
 - **Medium: undone moves** after migration can confuse players. The UI should say that the match was restored.
