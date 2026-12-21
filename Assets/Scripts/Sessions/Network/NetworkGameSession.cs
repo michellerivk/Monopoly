@@ -36,6 +36,7 @@ public sealed class NetworkGameSession : MonoBehaviour
     public NetworkConnectionState State { get; private set; }
     public SessionFailure Failure { get; private set; }
     public OnlineLobby Lobby { get; private set; }
+    public OnlineMatch Match { get; private set; }
     public string Invite { get; private set; }
     // The room this computer was in last, so its player can find the way back.
     public string LastRoomCode { get; private set; }
@@ -258,7 +259,8 @@ public sealed class NetworkGameSession : MonoBehaviour
         CloseLobby();
         Lobby = lobby;
         Lobby.Changed += NotifyChanged;
-        matchStart = new MatchStart(lobby, timeouts.StartStep);
+        Match = new OnlineMatch(lobby);
+        matchStart = new MatchStart(lobby, Match, timeouts.StartStep);
         connectionLoss = SessionFailure.None;
         deadline = Now + timeouts.FirstState;
     }
@@ -267,6 +269,7 @@ public sealed class NetworkGameSession : MonoBehaviour
     {
         if (Lobby != null) Lobby.Changed -= NotifyChanged;
         Lobby = null;
+        Match = null;
         matchStart = null;
     }
 
@@ -356,6 +359,7 @@ public sealed class NetworkGameSession : MonoBehaviour
         if (State != NetworkConnectionState.Connected) return;
 
         Lobby.Tick(Now);
+        Match.Tick(MatchScene);
         matchStart.Tick(Now, MatchScene);
         if (Lobby.Failure != SessionFailure.None) _ = StopAsync(Lobby.Failure);
         else if (Lobby.State == null && Now > deadline) _ = StopAsync(SessionFailure.TimedOut);

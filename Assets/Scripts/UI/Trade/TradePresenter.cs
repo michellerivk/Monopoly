@@ -14,7 +14,9 @@ public sealed class TradePresenter
         this.mortgages = mortgages;
     }
 
-    public TradeModel Present(TradeDraft draft, ITradeOfferReader session, int partnerCount)
+    // In a local game one screen belongs to both sides, so everything is allowed there.
+    public TradeModel Present(TradeDraft draft, ITradeOfferReader session, int partnerCount,
+        bool canEdit = true, bool canAnswer = true)
     {
         bool editing = session.Stage == TradeStage.Draft;
         TradeCheck input = draft.CreateOffer(out TradeOffer draftOffer);
@@ -34,10 +36,14 @@ public sealed class TradePresenter
             CanChangePartner = editing && partnerCount > 1,
             CanPropose = editing && check.IsAllowed,
             CanAccept = session.Stage == TradeStage.Review && check.IsAllowed,
+            CanAnswer = canAnswer,
+            CanEdit = canEdit,
             Status = session.Stage switch
             {
                 TradeStage.Accepted => "Cash and properties have been exchanged. Mortgages stay with their properties.",
                 TradeStage.Declined => "The offer was declined. Cash and properties have not changed.",
+                TradeStage.Review when !canAnswer => $"Waiting for {draft.Recipient.DisplayName} to answer.",
+                TradeStage.Review when check.IsAllowed && !canEdit => "Review both sides, then accept or decline.",
                 TradeStage.Review when check.IsAllowed =>
                     $"Pass the controls to {draft.Recipient.DisplayName}. Review both sides, then accept or decline.",
                 _ => check.IsAllowed ? "Ready to send. Nothing changes until the other player accepts." : check.Message

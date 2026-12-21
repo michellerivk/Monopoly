@@ -181,8 +181,8 @@ public sealed class PropertyDetailsController : MonoBehaviour
         bool isStreet =
             displayedProperty.RentCalculation == RentCalculation.FixedByDevelopment;
         bool isOwnedByCurrentPlayer =
-            boardSpaceResolver.BoardState.GetOwner(displayedProperty) ==
-            localGameSession.CurrentPlayer;
+            boardSpaceResolver.BoardState.GetOwner(displayedProperty) == localGameSession.CurrentPlayer &&
+            localGameSession.IsLocal(localGameSession.CurrentPlayer);
         bool visible = isStreet && isOwnedByCurrentPlayer;
         bool interactable = visible &&
             turnController.Phase == TurnPhase.WaitingForEndTurn;

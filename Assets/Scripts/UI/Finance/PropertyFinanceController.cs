@@ -63,10 +63,12 @@ public sealed class PropertyFinanceController : IDisposable
     {
         if (payments.CurrentDebt != null && turns.Phase != TurnPhase.ResolvingDebt) return;
 
+        // Online, only the debtor gets this panel.
         PendingDebt debt = payments.CurrentDebt;
-        SetActor(debt?.Payment.Debtor, debt == null ? null : bindDebt());
+        IGameCommandBinding debtBinding = debt == null ? null : bindDebt();
+        SetActor(debtBinding == null ? null : debt.Payment.Debtor, debtBinding);
         propertyIndex = 0;
-        Show(payments.CurrentDebt != null);
+        Show(debtBinding != null);
     }
 
     private void SetActor(PlayerState player, IGameCommandBinding commandBinding = null)

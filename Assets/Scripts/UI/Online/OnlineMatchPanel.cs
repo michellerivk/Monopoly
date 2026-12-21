@@ -3,15 +3,16 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Covers the board of an online match. It shows who is still loading and lets the player leave.
+// Covers the board until everyone is ready to play. After that only the way out remains.
 [DisallowMultipleComponent]
 public sealed class OnlineMatchPanel : MonoBehaviour
 {
-    [SerializeField] private GameObject waitingCard;
+    [SerializeField] private GameObject waiting;
     [SerializeField] private TMP_Text heading;
     [SerializeField] private TMP_Text players;
     [SerializeField] private TMP_Text status;
     [SerializeField] private Button leaveButton;
+    [SerializeField] private Button leaveMatchButton;
 
     private NetworkGameSession session;
 
@@ -20,6 +21,7 @@ public sealed class OnlineMatchPanel : MonoBehaviour
         session = room;
         session.Changed += Refresh;
         leaveButton.onClick.AddListener(() => leave());
+        leaveMatchButton.onClick.AddListener(() => leave());
         gameObject.SetActive(true);
         Refresh();
     }
@@ -32,7 +34,8 @@ public sealed class OnlineMatchPanel : MonoBehaviour
     private void Refresh()
     {
         OnlineMatchPanelModel model = OnlineMatchPresenter.Present(session.State, session.Lobby?.State);
-        waitingCard.SetActive(model.IsWaiting);
+        waiting.SetActive(model.IsWaiting);
+        leaveMatchButton.gameObject.SetActive(!model.IsWaiting);
         heading.text = model.Heading;
         players.text = model.Players;
         status.text = model.Status;

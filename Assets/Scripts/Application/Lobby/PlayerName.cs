@@ -11,7 +11,8 @@ public static class PlayerName
         var name = new StringBuilder(MaximumLength);
         foreach (char character in value.Trim())
         {
-            if (char.IsControl(character)) continue;
+            // Angle brackets would be read as text formatting on other players' screens.
+            if (char.IsControl(character) || character is '<' or '>') continue;
             if (name.Length == MaximumLength) break;
             name.Append(character);
         }

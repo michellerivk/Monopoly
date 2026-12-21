@@ -89,6 +89,7 @@ public sealed class CardResolutionController : MonoBehaviour, IJailCardUser, IBa
         if (Authority.Pending != pending || cardBinding?.DecisionId == pending.Id) return;
         cardBinding = boardSpaceResolver.BindCardAcknowledgement(Authority.ResolvePlayer(pending.PlayerId), pending.Id);
         CardPresentationRequested?.Invoke(Authority.ResolveCard(pending.CardId));
+        resolutionView.SetContinueInteractable(cardBinding != null);
     }
 
     private void HandleContinueRequested() => cardBinding?.Submit(GameCommandKind.AcknowledgeCard);

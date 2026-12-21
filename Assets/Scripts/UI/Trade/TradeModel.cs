@@ -8,5 +8,7 @@ public sealed class TradeModel
     public TradeSideModel Requested { get; set; }
     public bool CanPropose { get; set; }
     public bool CanAccept { get; set; }
+    public bool CanAnswer { get; set; }
+    public bool CanEdit { get; set; }
     public bool CanChangePartner { get; set; }
 }

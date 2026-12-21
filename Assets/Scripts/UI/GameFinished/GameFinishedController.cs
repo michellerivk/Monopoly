@@ -13,6 +13,8 @@ public sealed class GameFinishedController : MonoBehaviour
     private GameFinishedPresenter presenter;
     private bool isShowingResults;
     private bool isNavigating;
+    private Action returnToLobby;
+    private Action leaveRoom;
 
     private void Awake()
     {
@@ -55,6 +57,14 @@ public sealed class GameFinishedController : MonoBehaviour
         }
     }
 
+    // An online match ends in the lobby. Only the host can take everyone there.
+    internal void UseOnlineExits(Action returnToLobby, Action leaveRoom)
+    {
+        this.returnToLobby = returnToLobby;
+        this.leaveRoom = leaveRoom;
+        if (isShowingResults) ShowExits();
+    }
+
     private void QueueResults(PlayerState winner) => boardSpaceResolver.Presentation.Show(() =>
     {
         if (isActiveAndEnabled) ShowResults(winner);
@@ -72,7 +82,14 @@ public sealed class GameFinishedController : MonoBehaviour
         string pawnId = winner == null ? null : gameSession.SetupData.Players[winner.PlayerId].PawnId;
         resultsView.Render(presenter.Present(winner, pawnId));
         resultsView.SetNavigationInteractable(true);
+        ShowExits();
         resultsView.SetVisible(true);
+    }
+
+    private void ShowExits()
+    {
+        if (gameSession.IsOnline)
+            resultsView.SetPlayAgain(returnToLobby != null ? "BACK TO LOBBY" : "WAITING FOR THE HOST", returnToLobby != null);
     }
 
     private void PlayAgain()
@@ -82,16 +99,22 @@ public sealed class GameFinishedController : MonoBehaviour
             return;
         }
 
+        if (gameSession.IsOnline)
+        {
+            returnToLobby?.Invoke();
+            return;
+        }
+
         PlayerSetupDataStore.Set(gameSession.SetupData);
         sceneSwitcher.LoadGameplay();
     }
 
     private void ReturnToMainMenu()
     {
-        if (TryBeginNavigation())
-        {
-            sceneSwitcher.LoadMainMenu();
-        }
+        if (!TryBeginNavigation()) return;
+
+        if (leaveRoom != null) leaveRoom();
+        else sceneSwitcher.LoadMainMenu();
     }
 
     private bool TryBeginNavigation()

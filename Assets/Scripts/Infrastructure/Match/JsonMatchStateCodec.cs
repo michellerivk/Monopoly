@@ -16,7 +16,9 @@ public static class JsonMatchStateCodec
             writer.WriteStartObject();
             writer.WritePropertyName("state");
             JsonCheckpointCodec.Write(writer, snapshot);
-            WriteArray(writer, "events", update?.Events ?? Array.Empty<MatchEvent>(), MatchEventJson.Write);
+            // Without a move there is nothing to play, which is different from a move without events.
+            if (update == null) writer.WriteNull("events");
+            else WriteArray(writer, "events", update.Events, MatchEventJson.Write);
             writer.WriteEndObject();
         }
 
@@ -33,10 +35,12 @@ public static class JsonMatchStateCodec
             CheckpointLoadResult state = JsonCheckpointCodec.Read(document.RootElement.GetProperty("state"));
             if (!state.Succeeded) return false;
 
-            MatchEvent[] events = document.RootElement.GetProperty("events").EnumerateArray()
-                .Select(MatchEventJson.Read).ToArray();
+            JsonElement events = document.RootElement.GetProperty("events");
+            MatchEvent[] played = events.ValueKind == JsonValueKind.Null
+                ? null
+                : events.EnumerateArray().Select(MatchEventJson.Read).ToArray();
             snapshot = state.Snapshot;
-            update = new MatchUpdate(snapshot.Revision, events);
+            update = played == null ? null : new MatchUpdate(snapshot.Revision, played);
             return true;
         }
         catch (Exception error) when (error is JsonException or InvalidOperationException or FormatException

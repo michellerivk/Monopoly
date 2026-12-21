@@ -14,6 +14,7 @@ public sealed class TradeController : IDisposable
     private readonly IGameplayPresentationQueue presentation;
     private readonly IGameplayModalInput input;
     private readonly Func<bool> canOpenModal;
+    private readonly ResultCountdown resultCountdown;
     private TradeDraft draft;
     private IGameCommandBinding proposerBinding;
     private IGameCommandBinding recipientBinding;
@@ -24,7 +25,7 @@ public sealed class TradeController : IDisposable
     internal TradeController(ITradeView view, TradePresenter presenter, ITradeDecisionView trade,
         ITradePropertyRules properties, ILocalMatchView game, ITurnPresentationState turns,
         IRequiredPaymentReader payments, IBoardChangeReader board, IGameplayPresentationQueue presentation,
-        IGameplayModalInput input, Func<bool> canOpenModal)
+        IGameplayModalInput input, Func<bool> canOpenModal, ResultCountdown resultCountdown = null)
     {
         this.view = view;
         this.presenter = presenter;
@@ -37,6 +38,7 @@ public sealed class TradeController : IDisposable
         this.presentation = presentation;
         this.input = input;
         this.canOpenModal = canOpenModal;
+        this.resultCountdown = resultCountdown;
         view.ActionRequested += HandleAction;
         view.CashChanged += HandleCash;
         view.PropertySelected += HandleProperty;
@@ -56,7 +58,7 @@ public sealed class TradeController : IDisposable
 
     private void ShowCurrentTrade()
     {
-        if (!trade.IsTrading || Offer == null)
+        if (!trade.IsTrading || Offer == null || IsWrittenElsewhere)
         {
             if (visible) Hide();
         }
@@ -86,6 +88,9 @@ public sealed class TradeController : IDisposable
     }
 
     private ITradeOfferReader Offer => trade.Current;
+
+    // Online, the others see an offer once it has been sent.
+    private bool IsWrittenElsewhere => Offer.Stage == TradeStage.Draft && trade.BindProposer() == null;
 
     private bool IsTradingTurn => !game.IsGameOver && game.CurrentPlayer != null && !game.CurrentPlayer.IsBankrupt &&
         payments.CurrentDebt == null &&
@@ -119,19 +124,9 @@ public sealed class TradeController : IDisposable
 
     private void Open()
     {
-        if (visible || !IsTradingTurn || !canOpenModal()) return;
-        PlayerState[] partners = Partners(game.CurrentPlayer);
-        if (partners.Length == 0) return;
-        draft = new TradeDraft(game.CurrentPlayer, partners[0]);
-        WatchMoney(true);
-        visible = true;
-        if (turns.DisplayedTurnBinding?.Submit(GameCommandKind.OpenTrade).IsAccepted != true)
-        {
-            Hide();
-            return;
-        }
-        input.SetBlocked(true, false);
-        view.SetVisible(true);
+        if (visible || !IsTradingTurn || !canOpenModal() || Partners(game.CurrentPlayer).Length == 0) return;
+
+        turns.DisplayedTurnBinding?.Submit(GameCommandKind.OpenTrade, completed: _ => ShowCurrentTrade());
     }
 
     private void Propose()
@@ -205,27 +200,45 @@ public sealed class TradeController : IDisposable
 
         proposerBinding = trade.BindProposer();
         recipientBinding = trade.BindRecipient();
-        view.Render(presenter.Present(draft, Offer, Partners(draft.Proposer).Length));
+        view.Render(presenter.Present(draft, Offer, Partners(draft.Proposer).Length,
+            proposerBinding != null, recipientBinding != null));
     }
-    public void RefreshAvailability() => view.SetEntryInteractable(!visible && IsTradingTurn && canOpenModal());
+
+    public void Tick(float now)
+    {
+        RefreshAvailability();
+        if (resultCountdown?.HasEnded(now) == true) Hide();
+    }
+
+    private void RefreshAvailability() => view.SetEntryInteractable(!visible && IsTradingTurn &&
+        turns.DisplayedTurnBinding != null && canOpenModal());
 
     private void HoldResult()
     {
         if (!visible) return;
         releaseResult = presentation.HoldAfterQueuedCues();
+        resultCountdown?.Start(UnityEngine.Time.unscaledTime);
         Refresh();
     }
 
     private void Close()
     {
-        if (Offer?.Stage is TradeStage.Accepted or TradeStage.Declined ||
-            proposerBinding?.Submit(GameCommandKind.CancelTrade).IsAccepted == true)
+        if (Offer?.Stage is TradeStage.Accepted or TradeStage.Declined)
+        {
             Hide();
+            return;
+        }
+
+        proposerBinding?.Submit(GameCommandKind.CancelTrade, completed: result =>
+        {
+            if (result.IsAccepted && visible) Hide();
+        });
     }
 
     private void Hide()
     {
         WatchMoney(false);
+        resultCountdown?.Stop();
         visible = false;
         draft = null;
         proposerBinding = null;

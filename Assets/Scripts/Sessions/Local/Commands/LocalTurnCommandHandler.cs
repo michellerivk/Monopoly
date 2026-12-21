@@ -46,7 +46,9 @@ internal sealed class LocalTurnCommandHandler : IGameCommandHandler
 
         forcedCommand = binding.Create(kind);
         forcedRoll = roll;
-        try { return binding.Send(forcedCommand).IsAccepted; }
+        bool accepted = false;
+        try { binding.Send(forcedCommand, result => accepted = result.IsAccepted); }
         finally { forcedCommand = null; }
+        return accepted;
     }
 }

@@ -49,6 +49,6 @@ public abstract class TurnPhaseButtonController : MonoBehaviour
 
     private void HandlePhaseChanged(TurnPhase phase)
     {
-        button.interactable = phase == InteractablePhase;
+        button.interactable = phase == InteractablePhase && turnController.CanAct;
     }
 }

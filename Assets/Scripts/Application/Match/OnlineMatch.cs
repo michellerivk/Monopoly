@@ -22,7 +22,8 @@ public sealed class OnlineMatch : IMatchLink
     }
 
     public bool IsHost => lobby.IsHost;
-    public int LocalSeat => SeatOf(lobby.LocalSeat?.Key);
+    // Fixed when the match begins, because the lobby can change while the match is being closed.
+    public int LocalSeat { get; private set; } = -1;
     public bool IsShown => shownRevision != NothingShown;
 
     public void Tick(IMatchScene scene)
@@ -65,6 +66,7 @@ public sealed class OnlineMatch : IMatchLink
         if (current == matchId) return;
 
         matchId = current;
+        if (matchId != Guid.Empty) LocalSeat = SeatOf(lobby.LocalSeat?.Key);
         shownRevision = NothingShown;
         requests.Clear();
         states.Clear();

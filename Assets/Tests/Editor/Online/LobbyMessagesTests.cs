@@ -38,20 +38,6 @@ namespace Monopoly.Tests
         }
 
         [Test]
-        public void MatchStatesArriveWholeOrNotAtAll()
-        {
-            byte[] state = Enumerable.Range(0, 20000).Select(value => (byte)value).ToArray();
-            byte[] data = LobbyMessages.Encode(State.MatchId, state);
-            Assert.That(LobbyMessages.TryDecode(data, out Guid matchId, out byte[] read), Is.True);
-            Assert.That(matchId, Is.EqualTo(State.MatchId));
-            Assert.That(read, Is.EqualTo(state));
-
-            foreach (int length in new[] { 0, 2, 17, 18, 21, 22, 5000, data.Length - 1 })
-                Assert.That(LobbyMessages.TryDecode(data.Take(length).ToArray(), out Guid _, out byte[] _), Is.False, $"{length} bytes");
-            Assert.That(LobbyMessages.TryDecode(data.Append((byte)1).ToArray(), out Guid _, out byte[] _), Is.False);
-        }
-
-        [Test]
         public void EveryTruncatedStateIsRejected()
         {
             byte[] data = LobbyMessages.Encode(State);
@@ -66,9 +52,9 @@ namespace Monopoly.Tests
             Assert.That(LobbyMessages.TryDecode(request.Append((byte)1).ToArray(), out LobbyRequest _), Is.False);
             Assert.That(LobbyMessages.TryDecode(request, out LobbyState _), Is.False);
             Assert.That(LobbyMessages.ReadType(null), Is.EqualTo(LobbyMessageType.Invalid));
-            Assert.That(LobbyMessages.ReadType(new byte[LobbyMessages.MaximumSize + 1]), Is.EqualTo(LobbyMessageType.Invalid));
-            Assert.That(LobbyMessages.ReadType(new byte[] { LobbyMessages.ProtocolVersion, 99 }), Is.EqualTo(LobbyMessageType.Invalid));
-            Assert.That(LobbyMessages.TryDecode(new byte[] { LobbyMessages.ProtocolVersion, 3, 200 }, out LobbyResult _), Is.False);
+            Assert.That(LobbyMessages.ReadType(new byte[MessageFormat.MaximumSize + 1]), Is.EqualTo(LobbyMessageType.Invalid));
+            Assert.That(LobbyMessages.ReadType(new byte[] { MessageFormat.ProtocolVersion, 99 }), Is.EqualTo(LobbyMessageType.Invalid));
+            Assert.That(LobbyMessages.TryDecode(new byte[] { MessageFormat.ProtocolVersion, 3, 200 }, out LobbyResult _), Is.False);
             request[2] = 77;
             Assert.That(LobbyMessages.TryDecode(request, out LobbyRequest _), Is.False);
         }

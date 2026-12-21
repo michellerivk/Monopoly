@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using System.Linq;
 using UnityEngine;
 
@@ -63,7 +62,7 @@ public sealed class OnlineMatchDirector : MonoBehaviour, IMatchScene
     {
         LobbyState lobby = session.Lobby.State;
         var players = new PlayerSetupData(lobby.Seats.Select(seat => new PlayerSetupEntry(seat.Name, seat.PawnId)));
-        return MatchLaunch.Online(lobby.MatchId, players, session.Lobby.IsHost);
+        return MatchLaunch.Online(lobby.MatchId, players, session.Match);
     }
 
     private void OpenPanel()
@@ -72,6 +71,8 @@ public sealed class OnlineMatchDirector : MonoBehaviour, IMatchScene
 
         panel = FindAnyObjectByType<OnlineMatchPanel>(FindObjectsInactive.Include);
         if (panel != null) panel.Open(session, Leave);
+        FindAnyObjectByType<GameFinishedController>(FindObjectsInactive.Include)
+            ?.UseOnlineExits(session.Lobby.IsHost ? session.Lobby.CancelStart : null, Leave);
     }
 
     private async void Leave()
@@ -89,30 +90,40 @@ public sealed class OnlineMatchDirector : MonoBehaviour, IMatchScene
     {
         if (matchId == Guid.Empty || matchId != opened) return false;
 
-        if (game == null) game = FindAnyObjectByType<LocalGameSession>();
+        if (game == null) FindGame();
         return game != null && game.HasStarted && game.MatchId == matchId;
     }
 
-    public byte[] CaptureState()
+    private void FindGame()
     {
-        using var stream = new MemoryStream();
-        JsonCheckpointCodec.Write(stream, game.CaptureSnapshot());
-        return stream.ToArray();
+        game = FindAnyObjectByType<LocalGameSession>();
+        if (game != null && session.Match.IsHost) game.Updated += Share;
     }
 
-    public bool TryShowState(byte[] state)
+    // Runs after every move the host has accepted, whoever made it.
+    private void Share(MatchUpdate update) => session.Match?.Share(Pack(update));
+
+    public SharedMatchState Capture() => Pack(null);
+
+    private SharedMatchState Pack(MatchUpdate update)
     {
-        using var stream = new MemoryStream(state);
-        CheckpointLoadResult read = JsonCheckpointCodec.Read(stream);
-        if (!read.Succeeded)
+        MatchSnapshot snapshot = game.CaptureSnapshot();
+        return new SharedMatchState(snapshot.Revision, JsonMatchStateCodec.Write(snapshot, update));
+    }
+
+    public GameCommandResult Execute(int seat, GameCommand move) => game.Execute(seat, move);
+
+    public bool TryShow(SharedMatchState state)
+    {
+        if (!JsonMatchStateCodec.TryRead(state.Content, out MatchSnapshot snapshot, out MatchUpdate update))
         {
-            Debug.LogWarning($"The match from the host could not be read: {read.Message}");
+            Debug.LogWarning("The match from the host could not be read.");
             return false;
         }
 
         try
         {
-            game.ApplySnapshot(read.Snapshot);
+            game.ApplySnapshot(snapshot, update);
             return true;
         }
         catch (InvalidOperationException error)

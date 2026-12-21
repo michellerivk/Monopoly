@@ -11,12 +11,15 @@ namespace Monopoly.Tests
         {
             Lobby = lobby;
             Transport = transport;
-            start = new MatchStart(lobby, stepSeconds);
+            Match = new OnlineMatch(lobby);
+            Scene = new SimulatedMatchScene(Match);
+            start = new MatchStart(lobby, Match, stepSeconds);
         }
 
         public OnlineLobby Lobby { get; }
+        public OnlineMatch Match { get; }
         public SimulatedTransport Transport { get; }
-        public SimulatedMatchScene Scene { get; } = new();
+        public SimulatedMatchScene Scene { get; }
         public bool OpensScenes { get; set; } = true;
         public LobbyPhase? Phase => Lobby.State?.Phase;
 
@@ -24,6 +27,7 @@ namespace Monopoly.Tests
         {
             Lobby.Tick(now);
             if (OpensScenes) Scene.Opened = Phase is LobbyPhase.Loading or LobbyPhase.Playing ? Lobby.State.MatchId : Guid.Empty;
+            Match.Tick(Scene);
             start.Tick(now, Scene);
         }
     }

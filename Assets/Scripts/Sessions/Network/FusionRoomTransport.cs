@@ -51,7 +51,7 @@ internal sealed class FusionRoomTransport : IRoomTransport
     public void Enqueue(PlayerRef sender, ReliableKey key, ReadOnlySpan<byte> data)
     {
         key.GetInts(out int message, out _, out _, out _);
-        if (message != MessageId || data.Length > LobbyMessages.MaximumSize) return;
+        if (message != MessageId || data.Length > MessageFormat.MaximumSize) return;
 
         inbox.Enqueue(new RoomMessage(IsHost ? sender.PlayerId : RoomPeer.Host, data.ToArray()));
     }

@@ -67,7 +67,8 @@ public sealed class TradeView : MonoBehaviour, ITradeView
             {
                 TradeAction.PreviousPartner or TradeAction.NextPartner => draft,
                 TradeAction.Propose => draft,
-                TradeAction.Accept or TradeAction.Decline or TradeAction.Edit => review,
+                TradeAction.Accept or TradeAction.Decline => review && model.CanAnswer,
+                TradeAction.Edit => review && model.CanEdit,
                 _ => !review
             };
             pair.Value.gameObject.SetActive(show);

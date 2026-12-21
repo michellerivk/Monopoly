@@ -61,6 +61,7 @@ MonoBehaviour:
   buildings: {fileID: 241022}
   rentCollected: {fileID: 241023}
   playAgainButton: {fileID: 250030}
+  playAgainLabel: {fileID: 240030}
   mainMenuButton: {fileID: 250031}
 --- !u!1 &100001
 GameObject:

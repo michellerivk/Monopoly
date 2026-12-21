@@ -14,13 +14,14 @@ internal sealed class LocalCommandBinding : IGameCommandBinding
 
     public Guid DecisionId { get; }
 
-    public GameCommandResult Submit(GameCommandKind kind, int? propertyIndex = null,
-        int? bid = null, TradeCommandTerms trade = null) =>
-        Send(Create(kind, propertyIndex, bid, trade));
+    public void Submit(GameCommandKind kind, int? propertyIndex = null, int? bid = null, TradeCommandTerms trade = null,
+        Action<GameCommandResult> completed = null) =>
+        Send(Create(kind, propertyIndex, bid, trade), completed);
 
     internal GameCommand Create(GameCommandKind kind, int? propertyIndex = null,
         int? bid = null, TradeCommandTerms trade = null) =>
         new(kind, Guid.NewGuid(), input.Revision, DecisionId, propertyIndex, bid, trade);
 
-    internal GameCommandResult Send(GameCommand command) => input.Dispatch(actor, command);
+    internal void Send(GameCommand command, Action<GameCommandResult> completed) =>
+        input.Submit(actor, command, completed);
 }

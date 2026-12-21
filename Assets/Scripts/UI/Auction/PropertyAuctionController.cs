@@ -7,6 +7,8 @@ public sealed class PropertyAuctionController : MonoBehaviour
     [SerializeField] private BoardSpaceResolver boardSpaceResolver;
     [SerializeField] private LocalGameSession gameSession;
     [SerializeField] private PropertyAuctionView view;
+    [Tooltip("Seconds until the result closes by itself in an online match.")]
+    [SerializeField, Min(1f)] private float onlineResultSeconds = 4f;
 
     private readonly PropertyAuctionPresenter presenter = new();
     private IPropertyAuctionView auctionView;
@@ -17,6 +19,7 @@ public sealed class PropertyAuctionController : MonoBehaviour
     private IPropertyAuctionReader presented;
     private IPropertyAuctionReader dismissed;
     private Action releaseResult;
+    private ResultCountdown resultCountdown;
 
     private void Awake()
     {
@@ -28,6 +31,7 @@ public sealed class PropertyAuctionController : MonoBehaviour
         presentation = boardSpaceResolver.Presentation;
         auction.Changed += QueueBidding;
         auction.Ended += QueueResult;
+        resultCountdown = new ResultCountdown(onlineResultSeconds);
         auctionView = view;
         auctionView.SetVisible(false);
     }
@@ -97,8 +101,23 @@ public sealed class PropertyAuctionController : MonoBehaviour
     private void QueueResult()
     {
         IPropertyAuctionReader current = auction.Current;
-        presentation.Show(() => Show(current));
-        releaseResult ??= presentation.HoldAfterQueuedCues();
+        Action release = null;
+        bool isShown = false;
+        presentation.Show(() =>
+        {
+            Show(current);
+            isShown = true;
+            // Older updates that are still waiting must not release a result nobody has seen yet.
+            releaseResult = release;
+            if (gameSession.IsOnline) resultCountdown.Start(Time.unscaledTime);
+        });
+        release = presentation.HoldAfterQueuedCues();
+        if (isShown) releaseResult = release;
+    }
+
+    private void Update()
+    {
+        if (resultCountdown.HasEnded(Time.unscaledTime)) Continue();
     }
 
     private void Show(IPropertyAuctionReader current)
@@ -123,13 +142,14 @@ public sealed class PropertyAuctionController : MonoBehaviour
         if (presented == null || presented != auction.Current || presented == dismissed || !isActiveAndEnabled)
             return;
 
-        auctionView.Render(presenter.Present(auction.Property, presented, auctionView.BidText, auction.Result));
+        auctionView.Render(presenter.Present(auction.Property, presented, auctionView.BidText, auction.Result, binding != null));
     }
 
     private void Continue()
     {
-        if (auction.Result == null || presented != auction.Current || presented == dismissed || match.IsGameOver)
-            return;
+        resultCountdown.Stop();
+        // The next auction may already be running while an online player still sees the last result.
+        if (releaseResult == null || match.IsGameOver) return;
         dismissed = presented;
         binding = null;
         auctionView.SetVisible(false);

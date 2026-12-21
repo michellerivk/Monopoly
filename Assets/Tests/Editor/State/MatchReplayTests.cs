@@ -28,8 +28,9 @@ namespace Monopoly.Tests
             yield return Restore(match.Start, TurnPhase.WaitingForRoll);
             foreach ((string state, MatchUpdate update) in match.Steps)
             {
-                MatchSnapshot snapshot = RecordedMatch.Decode(state);
-                Game.ApplySnapshot(snapshot, update);
+                byte[] content = JsonMatchStateCodec.Write(RecordedMatch.Decode(state), update);
+                Assert.That(JsonMatchStateCodec.TryRead(content, out MatchSnapshot snapshot, out MatchUpdate received), Is.True);
+                Game.ApplySnapshot(snapshot, received);
                 Assert.That(RecordedMatch.Encode(Game.CaptureSnapshot()), Is.EqualTo(state), $"Revision {update.Revision}");
                 yield return WaitUntilShown(snapshot);
             }

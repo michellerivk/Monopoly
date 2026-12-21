@@ -13,8 +13,6 @@ internal static class OnlineMatchPresenter
             Heading = migrating ? "THE HOST LEFT" : "WAITING FOR PLAYERS",
             Players = lobby == null ? string.Empty : string.Join("\n", lobby.Seats.Select(Describe)),
             Status = migrating ? "Finding a new host. Everyone returns to the lobby."
-                // Milestone 7 replaces this text with the first online turn.
-                : playing ? "Everyone is here. Online turns are not available yet."
                 : "The match starts when everyone is ready.",
             CanLeave = connection == NetworkConnectionState.Connected
         };

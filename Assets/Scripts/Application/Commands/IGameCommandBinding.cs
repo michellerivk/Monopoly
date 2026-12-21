@@ -3,6 +3,8 @@ using System;
 public interface IGameCommandBinding
 {
     Guid DecisionId { get; }
-    GameCommandResult Submit(GameCommandKind kind, int? propertyIndex = null,
-        int? bid = null, TradeCommandTerms trade = null);
+
+    // A local game answers before this returns. An online match answers later.
+    void Submit(GameCommandKind kind, int? propertyIndex = null, int? bid = null, TradeCommandTerms trade = null,
+        Action<GameCommandResult> completed = null);
 }

@@ -29,6 +29,8 @@ public class TurnController : MonoBehaviour, ITurnPresentationState
     IGameCommandBinding ITurnPresentationState.DisplayedTurnBinding => DisplayedTurnBinding;
     public TurnPhase Phase => PresentedTurn.Phase;
     public LogicalTurnPhase LogicalPhase => turn?.Phase ?? LogicalTurnPhase.Idle;
+    // Whether the player on this computer may act on the turn that is shown.
+    internal bool CanAct => DisplayedTurnBinding != null;
     public PlayerState ActivePlayer => activePawn != null ? activePawn.PlayerState : null;
     public bool CanPayJailFine => IsJailChoiceReady && jailChoices.CanPay(ActivePlayer);
     public bool CanUseJailCard => IsJailChoiceReady && jailChoices.CanUseCard(ActivePlayer);
@@ -44,7 +46,7 @@ public class TurnController : MonoBehaviour, ITurnPresentationState
     }
 
     private bool IsJailChoiceReady =>
-        Phase == TurnPhase.WaitingForJailChoice && LogicalPhase == LogicalTurnPhase.WaitingForJailChoice;
+        CanAct && Phase == TurnPhase.WaitingForJailChoice && LogicalPhase == LogicalTurnPhase.WaitingForJailChoice;
 
     private void Awake()
     {
@@ -142,7 +144,13 @@ public class TurnController : MonoBehaviour, ITurnPresentationState
         if (CanRollDice()) SubmitForcedRoll(GameCommandKind.RollDice, roll);
     }
 
-    private bool Submit(GameCommandKind kind) => DisplayedTurnBinding?.Submit(kind).IsAccepted == true;
+    // An online answer arrives after this returns, so only a local game can report success here.
+    private bool Submit(GameCommandKind kind)
+    {
+        bool accepted = false;
+        DisplayedTurnBinding?.Submit(kind, completed: result => accepted = result.IsAccepted);
+        return accepted;
+    }
 
     private bool SubmitForcedRoll(GameCommandKind kind, DiceRoll roll) =>
         DisplayedTurnBinding != null && commandHandler.SubmitForcedRoll(DisplayedTurnBinding, kind, roll);

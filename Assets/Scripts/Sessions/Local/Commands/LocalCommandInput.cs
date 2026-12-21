@@ -4,25 +4,36 @@ internal sealed class LocalCommandInput
 {
     private readonly GameCommandDispatcher dispatcher;
     private readonly LocalTurnPresentation presentation;
-    private readonly bool isOnline;
+    private readonly IMatchLink link;
 
     public LocalCommandInput(GameCommandDispatcher dispatcher, LocalTurnPresentation presentation,
-        LocalCommandCatalog catalog, bool isOnline)
+        LocalCommandCatalog catalog, IMatchLink link)
     {
         this.dispatcher = dispatcher;
         this.presentation = presentation;
-        this.isOnline = isOnline;
+        this.link = link;
         Catalog = catalog;
     }
 
     public LocalCommandCatalog Catalog { get; }
     public long Revision => dispatcher.Revision;
 
-    // Nobody can act in an online match until Milestone 7 sends the moves to the host.
+    // In a local game everyone shares this computer. Online it can only act for its own player.
     public LocalCommandBinding Bind(PlayerState player, Guid decisionId) =>
-        isOnline || player == null || decisionId == Guid.Empty
+        player == null || decisionId == Guid.Empty || (link != null && link.LocalSeat != player.PlayerId)
             ? null
             : new LocalCommandBinding(this, new GameCommandActor(player.PlayerId), decisionId);
+
+    // A guest only asks. The answer and the new state come from the host.
+    internal void Submit(GameCommandActor actor, GameCommand command, Action<GameCommandResult> completed)
+    {
+        if (link?.IsHost == false) link.Send(command, completed);
+        else
+        {
+            GameCommandResult result = Dispatch(actor, command);
+            completed?.Invoke(result);
+        }
+    }
 
     internal GameCommandResult Dispatch(GameCommandActor actor, GameCommand command)
     {

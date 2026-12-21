@@ -35,7 +35,7 @@ public sealed class PropertyUIController : MonoBehaviour
         boardSpaceResolver.PurchaseOffered -= HandlePurchaseOffered;
         boardSpaceResolver.PurchaseClosed -= QueueCurrentPurchase;
         // Without an open offer there is nothing to hide, and the scene may already be closing.
-        if (pendingDecision != null) ClosePanel();
+        if (pendingProperty != null) ClosePanel();
     }
 
     private void HandlePurchaseOffered(PlayerState player, PropertyDefinitionSO property, Guid id) =>
@@ -54,6 +54,7 @@ public sealed class PropertyUIController : MonoBehaviour
 
         if (pendingDecision?.DecisionId == id) return;
 
+        // Online, the others see the offer but cannot answer it.
         pendingDecision = boardSpaceResolver.BindPurchase(buyer, id);
         pendingProperty = property;
         propertyUITextChanger.SetHeadlineColor(property.PropertyColor);
@@ -83,14 +84,17 @@ public sealed class PropertyUIController : MonoBehaviour
         ClosePanel();
         if (boardSpaceResolver.Presentation.IsMatchOver) return;
 
-        // A refused answer leaves the offer open, so it is shown again.
-        if (!decision.Submit(kind, property).IsAccepted) ShowCurrentPurchase();
+        decision.Submit(kind, property, completed: result =>
+        {
+            // A refused answer leaves the offer open, so it is shown again.
+            if (!result.IsAccepted) ShowCurrentPurchase();
+        });
     }
 
     private void EnableDecisionControls(bool canBuy)
     {
-        buyButton.interactable = canBuy;
-        declineButton.interactable = true;
+        buyButton.interactable = canBuy && pendingDecision != null;
+        declineButton.interactable = pendingDecision != null;
     }
 
     private void DisableDecisionControls()

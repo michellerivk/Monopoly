@@ -69,6 +69,7 @@ public sealed class PropertyAuctionView : MonoBehaviour, IPropertyAuctionView
         status.text = model.Status;
         bidButton.interactable = model.CanBid;
         withdrawButton.interactable = model.CanWithdraw;
+        bidAmount.interactable = model.CanWithdraw;
         bidAmount.gameObject.SetActive(!model.ShowResult);
         bidButton.gameObject.SetActive(!model.ShowResult);
         withdrawButton.gameObject.SetActive(!model.ShowResult);

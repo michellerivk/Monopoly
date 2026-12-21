@@ -27,7 +27,13 @@ public class LocalGameSession : MonoBehaviour, ILocalMatchView
     public Guid MatchId { get; private set; }
     internal string RestoreNotice { get; private set; }
     internal bool AutosaveEnabled { get; private set; }
-    internal bool IsOnline { get; private set; }
+    internal IMatchLink Link { get; private set; }
+    internal bool IsOnline => Link != null;
+
+    // Empty in a local game, where everyone shares this computer.
+    internal PlayerState LocalPlayer => Link != null && Link.LocalSeat >= 0 && Link.LocalSeat < pawnControllers.Length
+        ? pawnControllers[Link.LocalSeat].PlayerState
+        : null;
     internal bool HasStarted { get; private set; }
     public IGameStateReader StateReader => snapshots;
     internal MatchSnapshot RestoreCandidate { get; private set; }
@@ -35,6 +41,7 @@ public class LocalGameSession : MonoBehaviour, ILocalMatchView
         pawn => pawn.GetComponent<PlayerRuntime>().PawnId);
     private LocalMatchSnapshotAdapter snapshots;
     private MatchStateUpdater stateUpdater;
+    private LocalCommandInput commands;
     private bool waitsForState;
 
     public event Action<PlayerState> GameEnded;
@@ -49,6 +56,14 @@ public class LocalGameSession : MonoBehaviour, ILocalMatchView
         snapshots = adapter;
         stateUpdater = updater;
     }
+
+    internal void InitializeCommands(LocalCommandInput input) => commands = input;
+
+    // Decides a move that came from another player of an online match.
+    internal GameCommandResult Execute(int seat, GameCommand move) => commands.Dispatch(new GameCommandActor(seat), move);
+
+    // Whether the person at this computer plays as this player.
+    internal bool IsLocal(PlayerState player) => !IsOnline || LocalPlayer == player;
 
     internal void ReportUpdate(MatchUpdate update) => Updated?.Invoke(update);
 
@@ -78,7 +93,7 @@ public class LocalGameSession : MonoBehaviour, ILocalMatchView
         RestoreCandidate = launch.Snapshot;
         RestoreNotice = launch.Notice;
         AutosaveEnabled = launch.Autosave;
-        IsOnline = launch.IsOnline;
+        Link = launch.Link;
         waitsForState = launch.WaitsForState;
         MatchId = launch.MatchId;
         SetupData = RestoreCandidate != null

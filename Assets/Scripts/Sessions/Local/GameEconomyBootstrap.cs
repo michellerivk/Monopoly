@@ -82,7 +82,8 @@ public sealed class GameEconomyBootstrap : MonoBehaviour
         snapshots.Connect(dispatcher);
         CommandDispatcher = dispatcher;
         transaction.Published += events => session.ReportUpdate(new MatchUpdate(dispatcher.Revision, events));
-        LocalCommandInput input = new(dispatcher, resolver.Presentation, catalog, session.IsOnline);
+        LocalCommandInput input = new(dispatcher, resolver.Presentation, catalog, session.Link);
+        session.InitializeCommands(input);
         eventPresenter = new MatchEventPresenter(resolver.Presentation, turns.PresentedTurn, session, input);
         turns.InitializeCommands(turn);
         resolver.InitializeCommands(input, landing,

@@ -11,10 +11,14 @@ public sealed class TradeBootstrap : MonoBehaviour
     [SerializeField] private TradeView view;
     [SerializeField] private CanvasGroup[] gameplayCanvases;
     [SerializeField] private BoardSpaceInteractionRouter boardInteraction;
+    [Tooltip("Seconds until the result of a trade closes by itself in an online match.")]
+    [SerializeField, Min(1f)] private float onlineResultSeconds = 4f;
     private TradeController controller;
     private ITradeDecisionView trade;
     private TradePresenter presenter;
     private ITradePropertyRules properties;
+
+    internal ITradeDecisionView Trade => trade;
 
     internal void Initialize(ITradeDecisionView trade, TradePresenter presenter, ITradePropertyRules properties)
     {
@@ -35,10 +39,11 @@ public sealed class TradeBootstrap : MonoBehaviour
         controller = new TradeController(view, presenter, trade, properties, game, turns,
             resolver.Payments, resolver.BoardState, resolver.Presentation,
             new FinanceInputGate(gameplayCanvases, boardInteraction),
-            () => boardInteraction.isActiveAndEnabled);
+            () => boardInteraction.isActiveAndEnabled,
+            game.IsOnline ? new ResultCountdown(onlineResultSeconds) : null);
     }
     // Finance panels can change input availability without changing the turn phase.
-    private void Update() => controller?.RefreshAvailability();
+    private void Update() => controller?.Tick(Time.unscaledTime);
     private void OnDestroy()
     {
         controller?.Dispose();

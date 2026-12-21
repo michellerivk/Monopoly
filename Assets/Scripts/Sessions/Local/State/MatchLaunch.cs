@@ -12,18 +12,17 @@ public sealed class MatchLaunch
 
     // Empty for a local game, which reads the players from the setup screen.
     public PlayerSetupData Players { get; private set; }
-    public bool IsOnline { get; private set; }
+    public IMatchLink Link { get; private set; }
 
     // A guest never deals cards or starts a turn. The host's state decides everything.
-    public bool WaitsForState { get; private set; }
+    public bool WaitsForState => Link?.IsHost == false;
 
     public static MatchLaunch Local(MatchSnapshot snapshot = null, string notice = null, bool autosave = false) =>
         new(snapshot?.MatchId ?? Guid.NewGuid()) { Snapshot = snapshot, Notice = notice, Autosave = autosave };
 
-    public static MatchLaunch Online(Guid matchId, PlayerSetupData players, bool isHost) => new(matchId)
+    public static MatchLaunch Online(Guid matchId, PlayerSetupData players, IMatchLink link) => new(matchId)
     {
         Players = players ?? throw new ArgumentNullException(nameof(players)),
-        IsOnline = true,
-        WaitsForState = !isHost
+        Link = link ?? throw new ArgumentNullException(nameof(link))
     };
 }

@@ -22,7 +22,6 @@ namespace Monopoly.Tests
             now = 0;
             room = new SimulatedRoom();
             host = new SimulatedPlayer(OnlineLobby.Host(room.Host, Rules, "host", "Dana", ReturnSeconds), room.Host, StepSeconds);
-            host.Scene.State = new byte[] { 1, 2, 3 };
             alex = Join("a", "Alex");
             noa = Join("b", "Noa");
             Run(host, alex, noa);
@@ -65,7 +64,7 @@ namespace Monopoly.Tests
             }
             foreach (SimulatedPlayer guest in new[] { alex, noa })
             {
-                Assert.That(guest.Scene.Shown, Is.EqualTo(host.Scene.State));
+                Assert.That(guest.Scene.IsShown, Is.True);
                 Assert.That(guest.Scene.TimesShown, Is.EqualTo(1));
             }
         }
@@ -77,7 +76,7 @@ namespace Monopoly.Tests
             host.Lobby.Start();
             RunFor(StepSeconds - 1, host, alex, noa);
             Assert.That(host.Phase, Is.EqualTo(LobbyPhase.Loading));
-            Assert.That(alex.Scene.Shown, Is.Null, "The match is sent once everyone can show it.");
+            Assert.That(alex.Scene.IsShown, Is.False, "The match is sent once everyone can show it.");
             Assert.That(alex.Lobby.State.Find("b").Step, Is.EqualTo(StartStep.PlayersKnown));
 
             noa.OpensScenes = true;
@@ -181,9 +180,10 @@ namespace Monopoly.Tests
             Assert.That(host.Lobby.State.Find("b").Step, Is.EqualTo(StartStep.PlayersKnown));
             Assert.That(host.Phase, Is.EqualTo(LobbyPhase.Loading));
 
-            room.Deliver(RoomPeer.Host, alex.Transport.Id, LobbyMessages.Encode(Guid.NewGuid(), new byte[] { 9 }));
+            room.Deliver(RoomPeer.Host, alex.Transport.Id, MatchMessages.Encode(Guid.NewGuid(),
+                new SharedMatchState(0, new byte[] { 9 })));
             Run(host, alex, noa);
-            Assert.That(alex.Scene.Shown, Is.Null, "The state of another match must be ignored.");
+            Assert.That(alex.Scene.IsShown, Is.False, "The state of another match must be ignored.");
         }
 
         [Test]
