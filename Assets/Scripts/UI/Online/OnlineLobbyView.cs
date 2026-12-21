@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -7,7 +5,6 @@ using UnityEngine.UI;
 [DisallowMultipleComponent]
 public sealed class OnlineLobbyView : MonoBehaviour
 {
-    [SerializeField] private NetworkGameSession session;
     [SerializeField] private GameObject roomForm;
     [SerializeField] private GameObject connectedRoom;
     [SerializeField] private TMP_InputField nameInput;
@@ -24,51 +21,47 @@ public sealed class OnlineLobbyView : MonoBehaviour
 
     private bool inRoom;
 
-    internal NetworkGameSession Session => session;
     internal string PlayerName => nameInput.text;
     internal string EnteredCode => codeInput.text;
     internal PhotonRegion SelectedRegion => region.SelectedRegion;
     internal Button SubmitButton => submitButton;
     internal Button CloseButton => closeButton;
 
-    internal void Open(bool hosting)
+    internal void Open()
     {
         inRoom = false;
         codeInput.SetTextWithoutNotify(string.Empty);
         region.ResetSelection();
         gameObject.SetActive(true);
-        Render(hosting, NetworkConnectionState.Idle, string.Empty, null, null, Array.Empty<string>());
     }
 
-    internal void Render(bool hosting, NetworkConnectionState state, string message, string code, string regionName,
-        IReadOnlyList<string> players)
+    internal void Render(OnlineLobbyModel model)
     {
-        bool connected = state == NetworkConnectionState.Connected;
-        bool busy = state is NetworkConnectionState.Connecting or NetworkConnectionState.Leaving;
-        inRoom = connected || (inRoom && state == NetworkConnectionState.Leaving);
+        bool connected = model.State == NetworkConnectionState.Connected;
+        inRoom = connected || (inRoom && model.State == NetworkConnectionState.Leaving);
 
         roomForm.SetActive(!inRoom);
-        codeInput.gameObject.SetActive(!hosting);
+        codeInput.gameObject.SetActive(!model.Hosting);
         connectedRoom.SetActive(inRoom);
-        heading.text = inRoom ? "ONLINE ROOM" : hosting ? "HOST GAME" : "JOIN GAME";
+        heading.text = inRoom ? "ONLINE ROOM" : model.Hosting ? "HOST GAME" : "JOIN GAME";
 
         if (connected)
         {
-            roomInfo.text = $"Room code · {regionName}";
-            if (roomCode.text != code) roomCode.SetTextWithoutNotify(code);
+            roomInfo.text = $"Room code · {model.RegionName}";
+            if (roomCode.text != model.Code) roomCode.SetTextWithoutNotify(model.Code);
             for (int index = 0; index < rosterRows.Length; index++)
-                rosterRows[index].Render(index < players.Count ? players[index] : null);
+                rosterRows[index].Render(index < model.Players.Count ? model.Players[index] : null);
         }
 
-        status.text = string.IsNullOrEmpty(message) && !hosting ? "Use the region shown in the host’s room." : message;
-        submitLabel.text = inRoom ? "LEAVE ROOM" : hosting ? "CREATE ROOM" : "JOIN ROOM";
-        if (!NetworkGameSession.IsAvailable)
-            status.text = "Online rooms are available in development builds.";
+        status.text = string.IsNullOrEmpty(model.Status) && !model.Hosting
+            ? "Use the region shown in the host’s room."
+            : model.Status;
+        submitLabel.text = inRoom ? "LEAVE ROOM" : model.Hosting ? "CREATE ROOM" : "JOIN ROOM";
 
-        submitButton.interactable = !busy && (connected || NetworkGameSession.IsAvailable);
-        closeButton.interactable = !busy;
-        region.SetInteractable(!busy);
-        nameInput.interactable = !busy;
-        codeInput.interactable = !busy;
+        submitButton.interactable = model.RoomReady && !model.Busy && (connected || NetworkGameSession.IsAvailable);
+        closeButton.interactable = !model.Busy;
+        region.SetInteractable(!model.Busy);
+        nameInput.interactable = !model.Busy;
+        codeInput.interactable = !model.Busy;
     }
 }

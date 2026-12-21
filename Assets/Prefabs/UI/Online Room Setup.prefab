@@ -10,7 +10,6 @@ GameObject:
   m_Component:
   - component: {fileID: 400000}
   - component: {fileID: 40009004}
-  - component: {fileID: 40009005}
   m_Layer: 5
   m_Name: Online Room Setup
   m_TagString: Untagged
@@ -51,7 +50,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 52648c1157244dec89c20cf182b9e7e5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OnlineLobbyView
-  session: {fileID: 40009005}
   roomForm: {fileID: 50000000}
   connectedRoom: {fileID: 50000002}
   nameInput: {fileID: 50000008}
@@ -74,19 +72,6 @@ MonoBehaviour:
   submitButton: {fileID: 250060}
   submitLabel: {fileID: 240060}
   closeButton: {fileID: 3771250400598633102}
---- !u!114 &40009005
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 100000}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7a055d8c4d481f84ea8b6065219de8e9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Monopoly.Fusion::NetworkGameSession
-  networkProjectConfig: {fileID: -755480892457977500, guid: 4af75f78ae02a7d4da8234af033b7082, type: 3}
 --- !u!1 &100001
 GameObject:
   m_ObjectHideFlags: 0
