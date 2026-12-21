@@ -1,6 +1,6 @@
 # Monopoly architecture
 
-**Status, 21 December 2026.** Local Hotseat is complete. The online lobby can host, join and list names. Gameplay is not networked. Milestone 2 is implemented. The Milestone 3 test is complete: host migration works with reliable messages and client copies. Milestone 4 is next, and each milestone needs its own approval before implementation.
+**Status, 21 December 2026.** Local Hotseat is complete. The online lobby handles pawns, names, Ready, Kick, Start and a change of host. Gameplay is not networked. Milestones 2 and 3 are done. Milestone 4, the full lobby, is implemented and waiting for a check with real players. Each later milestone needs its own approval before implementation.
 
 | Label | Meaning |
 | --- | --- |
@@ -32,9 +32,9 @@ Limits are configuration values, not constants spread through the code.
 | Assembly | Contents | References |
 | --- | --- | --- |
 | `Monopoly.Domain` | Dice, board movement, payment reasons, card kinds. No Unity. | None |
-| `Monopoly.Application` | Commands, dispatcher, turn state machine, snapshots, validator, save contract, session failure codes. No Unity. | Domain |
+| `Monopoly.Application` | Commands, dispatcher, turn state machine, snapshots, validator, save contract, lobby rules and messages, transport contract, session failure codes. No Unity. | Domain |
 | `Monopoly.Infrastructure` | JSON snapshot codec and local file store. No Unity. | Application, Domain |
-| `Monopoly.Fusion` | Room session, runner attempts, region, room code, name roster. | Application, Fusion, Photon Realtime |
+| `Monopoly.Fusion` | Room session, runner attempts, message transport, host migration, region, room code. | Application, Fusion, Photon Realtime |
 | `Assembly-CSharp` | Scene composition, property/trade/auction/debt rules, UI, animation. | All of the above |
 
 ### Main systems
@@ -47,9 +47,12 @@ Limits are configuration values, not constants spread through the code.
 | [`GameCommandDispatcher`](Assets/Scripts/Application/Commands/GameCommandDispatcher.cs) | Single entry point for actions. Checks actor, duplicate, revision and decision, then commits or rolls back. |
 | [`LocalMatchSnapshotAdapter`](Assets/Scripts/Sessions/Local/State/LocalMatchSnapshotAdapter.cs) | Captures and restores the whole match. |
 | [`LocalTurnPresentation`](Assets/Scripts/Sessions/Local/LocalTurnPresentation.cs) | Plays animations and UI updates in order, after the rules have committed. |
-| [`NetworkGameSession`](Assets/Scripts/Sessions/Network/NetworkGameSession.cs) | Hosts, joins and leaves a room, and reports its state and failure code. Survives scene changes. |
+| [`NetworkGameSession`](Assets/Scripts/Sessions/Network/NetworkGameSession.cs) | Hosts, joins and leaves a room, moves it to a new host, and reports its state and failure code. Survives scene changes. |
 | [`FusionRunnerAttempt`](Assets/Scripts/Sessions/Network/FusionRunnerAttempt.cs) | Owns one authored runner from load to shutdown. |
 | [`OnlineRoomLoader`](Assets/Scripts/Sessions/Network/OnlineRoomLoader.cs) | Finds the open room or loads a new one. |
+| [`LobbyRoster`](Assets/Scripts/Application/Lobby/LobbyRoster.cs) | The host's lobby rules: seats, pawns, names, Ready, Kick and Start. |
+| [`OnlineLobby`](Assets/Scripts/Application/Lobby/OnlineLobby.cs) | Runs the rules on the host. Sends requests and shows the latest state on guests. |
+| [`FusionRoomTransport`](Assets/Scripts/Sessions/Network/FusionRoomTransport.cs) | Sends and receives messages through Fusion and identifies players by a hash of their secret. |
 
 ### Known gaps
 
@@ -82,12 +85,12 @@ flowchart TD
 
 | Assembly | Added responsibility |
 | --- | --- |
-| Application | Lobby rules, session state machine, typed match events, transport contract |
-| Infrastructure | Network message encoding, reconnect file |
-| `Monopoly.Fusion` | Sending and receiving bytes through the transport contract. No game rules. |
+| Application | Session state machine, typed match events |
+| Infrastructure | Reconnect file, encoded match snapshots |
+| `Monopoly.Fusion` | Match messages over the same transport. No game rules. |
 | `Assembly-CSharp` | Host and client composition, online UI, failure messages |
 
-One new main interface is planned: `IRoomTransport`, which sends and receives messages and reports peers joining or leaving. It keeps Fusion out of session logic and allows tests without Photon. It arrives with the first code that needs it, in Milestone 4.
+`IRoomTransport` keeps Fusion out of session logic and allows tests with simulated players. Session code reads it once per frame, so nothing runs inside a network callback. Lobby messages use a small binary format in Application, which needs no extra library or interface.
 
 | Shared | Local only | Online only |
 | --- | --- | --- |
@@ -171,6 +174,7 @@ Rules:
 - Every joining player gets a free pawn automatically. A selected pawn is unavailable to others. Leaving frees it immediately.
 - The host processes lobby requests one at a time, which makes pawn allocation atomic.
 - Duplicate names are allowed. Screens show the pawn color next to the name.
+- The room holds up to nine players, limited by the pawns in `PawnCatalog`. It lists four until Milestone 6.
 - Changing name or pawn clears that player's Ready. Players can also cancel Ready.
 - The host does not need to be Ready. Only the host can Start, and only with enough players and every guest Ready.
 - The host can kick a guest. Without accounts this is a soft block, because a kicked player can return with a new credential.
@@ -229,6 +233,8 @@ If a player disconnects during startup, the start is cancelled immediately, ever
 | Online players | 2–9 |
 | Local players | 2–4 |
 | Startup confirmation timeout | 15 s |
+| Wait for a new host after an unexpected disconnect | 5 s |
+| Wait for players to return after a lobby migration | 10 s |
 | Seat held after a cancelled start | 15 s |
 | Automatic action for a disconnected player | 30 s |
 | Extra time for an unpayable debt | 180 s |
@@ -307,8 +313,8 @@ A later camera reads events and the pawn lookup. It is local to each client and 
 | --- | --- | --- |
 | 1 | Connection and basic lobby | **Done** |
 | 2 | Session lifecycle: **implemented, two-player check not recorded** | A room survives scene changes, can be left and reopened, and Hotseat never starts Photon |
-| 3 | Host migration proof of concept: **complete, migration works** | Section 8's questions have recorded answers |
-| 4 | Full lobby, including lobby migration if Milestone 3 passes | Lobby rules pass unit tests and peers agree on the lobby |
+| 3 | Host migration proof of concept: **accepted, migration works** | Section 8's questions have recorded answers |
+| 4 | Full lobby, including lobby migration: **implemented, check with real players pending** | Lobby rules pass unit tests and peers agree on the lobby |
 | 5 | Shared state and presentation foundation, Hotseat only | Rules run without UI panels, snapshots apply repeatedly and Hotseat behaves the same |
 | 6 | Lobby to Gameplay | All peers show the same match and enter Playing after everyone confirms |
 | 7 | Online commands and UI | A full match can be finished online, with duplicate and out-of-order messages tested |
@@ -335,7 +341,7 @@ Before each milestone, present the current implementation, what must keep workin
 
 ### Milestone 3 record: host migration proof of concept
 
-**Complete, 21 December 2026.** Host migration works with Fusion 2.1.4 using reliable messages and each client's own copy of the state. The test code lives in `Assets/MigrationTest` and `Tools`, apart from the game. Delete it when Milestone 4 starts.
+**Complete, 21 December 2026.** Host migration works with Fusion 2.1.4 using reliable messages and each client's own copy of the state. The test code lived in `Assets/MigrationTest` and `Tools`, apart from the game. It was deleted when Milestone 4 started and remains in Git history.
 
 #### Results
 
@@ -362,9 +368,9 @@ Eight cases, three peers each, one run per case.
 
 #### What the game must do
 
-1. **Wait before giving up on a lost host.** After one crash, guests got a `Timeout` disconnect 0.7 s before the migration callback. `NetworkGameSession` currently closes the room on the first disconnect, which would prevent migration. Milestone 4 must fix this.
+1. **Wait before giving up on a lost host.** After one crash, guests got a `Timeout` disconnect 0.7 s before the migration callback. Fixed in Milestone 4.
 2. **Show a waiting message.** A crash takes about 8 to 11 seconds to recover.
-3. **Turn on Fusion's automatic migration snapshot.** It is still off in the project settings. Calling `PushHostMigrationSnapshot` by hand returned false in every case, so do not rely on it.
+3. **Use Fusion's automatic migration snapshot.** It is on since Milestone 4. Calling `PushHostMigrationSnapshot` by hand returned false in every case, so do not rely on it.
 4. **Start a new epoch from the last complete state,** then send it to everyone. The last move can be undone.
 5. **Set up the new host after `StartGame` returns.** Fusion's resume callback ran slightly later than that.
 
@@ -399,16 +405,35 @@ The decision rules agreed before the test:
 
 Limits of the test: all peers run on one computer, so real network conditions are not covered. The cloud case calls a private Fusion method, because there is no public way to drop only that connection. Migration is enabled only inside the test, not in the project's Fusion settings.
 
+### Milestone 4 record: full lobby
+
+**Implemented on 21 December 2026.** It compiles, and simulated players pass every lobby rule, including a change of host. No check with real Photon connections is recorded yet.
+
+- The host runs `LobbyRoster` and publishes the whole lobby after every change. Guests send requests and get a result back.
+- Each player creates a random 32-byte secret per room and sends it in Fusion's connection token. Lobby messages contain only its hash.
+- A guest sends their name after the first lobby state arrives, so it cannot get lost while the seat is being created.
+- Every message starts with a protocol version. Different versions are reported on both sides. This replaces the planned room property, whose arrival time Fusion does not document.
+- The host removes a player with a reason code that the player sees: kicked, room full, already starting or incompatible version.
+- After an unexpected disconnect, the session waits 5 seconds for Fusion to offer a new host. The new host continues from its own copy of the lobby. Ready flags stay, a pending Start is cancelled, and players have 10 seconds to return.
+- Fusion's automatic migration snapshot is now on in the project settings, every 2 seconds.
+- `PawnCatalog.asset` is shared by local setup, online setup and Continue. `OnlineLobbySettings.asset` holds player limits and waiting times.
+- The pawn dialog is authored in both setup screens and no longer created at runtime.
+- The row artwork was split into `PlayerRow.png` and `ReadyTick.png`, so the tick appears only for ready players. The original file is unchanged.
+- Start locks the lobby until Milestone 6 can load the match. F9 and F10 remain until then.
+
 ## 13. Tests
 
 Tests live in [`Assets/Tests/Editor`](Assets/Tests/Editor). They include rule tests and scene flows that enter Play Mode and load Gameplay. The last recorded full run passed 212 cases in Stage 3. Stages 5 and 6 were compiled but have no recorded full run. Online tests cover failure mapping, messages, room codes, player names and the room lifecycle without a Photon connection.
 
-**Run of 21 December 2026:** 268 tests, 208 passed, 60 failed. No game check failed. Every failure came from an unexpected log message, and 38 of the 60 were stopped before finishing, so they prove nothing yet.
+**Run of 21 December 2026:** 268 tests, 208 passed, 60 failed. No game check failed. Every failure came from an unexpected log message. A second run repeated only those 60: 14 passed and 46 failed, and all 46 finished their own game checks first.
 
 | Source of the message | Tests | Fix |
 | --- | --- | --- |
-| AI Game Dev plugin with a rejected login | 50 | Signed in again on the same day. Not re-run yet. |
-| Two audio listeners in Gameplay, on `Main Camera` and `Follow Camera` | 10 | Remove the listener from `Follow Camera`. |
+| AI Game Dev plugin with a rejected login | 50 in the first run, 0 in the second | Signed in again. |
+| The same plugin logging an exception when leaving Play Mode interrupts its connection | 16 in the second run | `AiGameDevLogSilencer` silences only that plugin's own logger during test runs. |
+| Two audio listeners in Gameplay, on `Main Camera` and `Follow Camera` | 10, then 36 | Removed from `Follow Camera`. Keep exactly one when the camera work starts. |
+
+These fixes have not been confirmed by a full run yet.
 
 **Editor crash, fixed.** Two earlier runs crashed Unity in URP's GPU Resident Drawer while entering Play Mode. The drawer is now off in `PC_RPAsset`, and the full run then entered Play Mode 63 times without a crash. Keep it off unless a later Unity version fixes it.
 

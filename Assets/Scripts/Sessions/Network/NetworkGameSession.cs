@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Fusion;
@@ -12,38 +10,49 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public sealed class NetworkGameSession : MonoBehaviour
 {
-    public const int RoomCapacity = 9;
-    public const int MaximumPlayerNameLength = RoomPlayerNames.MaximumLength;
     private const int MaxRoomCodeAttempts = 5;
     private const string GameplayScene = "Gameplay";
 
     [SerializeField] private NetworkProjectConfigAsset networkProjectConfig;
 
+    private LobbyRules rules;
+    private SessionTimeouts timeouts;
     private FusionRunnerAttempt attempt;
-    private FusionRoomRoster roster;
+    private FusionRoomTransport transport;
     private CancellationTokenSource pendingStart;
+    private FusionAppSettings settings;
+    private NetworkProjectConfig config;
+    private byte[] secret;
+    private string localKey;
+    private string localName;
     private string selectedRegionCode;
     private string connectedRegionCode;
     private SessionFailure connectionLoss;
-    private bool peersChanged;
+    private bool canMigrate;
+    private double deadline;
     private bool destroyed;
 
     public static bool IsAvailable => Application.isEditor || Debug.isDebugBuild;
     public NetworkConnectionState State { get; private set; }
     public SessionFailure Failure { get; private set; }
+    public OnlineLobby Lobby { get; private set; }
     public string Invite { get; private set; }
-    public PhotonRegion? SelectedRegion => PhotonRegionCatalog.FromCode(selectedRegionCode);
     public string RegionDisplayName => PhotonRegionCatalog.FromCode(connectedRegionCode ?? selectedRegionCode) is PhotonRegion region
         ? PhotonRegionCatalog.DisplayName(region)
         : connectedRegionCode;
-    public IReadOnlyList<string> PlayerNames => roster?.PlayerNames ?? Array.Empty<string>();
-    public int PeerCount => State == NetworkConnectionState.Connected && attempt.Runner != null
-        ? attempt.Runner.CommittedPlayers.Count()
-        : 0;
 
     public event Action Changed;
 
     private bool CanStart => !destroyed && State == NetworkConnectionState.Idle;
+    private static double Now => Time.realtimeSinceStartupAsDouble;
+
+    public void Configure(LobbyRules lobbyRules, SessionTimeouts sessionTimeouts)
+    {
+        if (State != NetworkConnectionState.Idle) return;
+
+        rules = lobbyRules ?? throw new ArgumentNullException(nameof(lobbyRules));
+        timeouts = sessionTimeouts ?? throw new ArgumentNullException(nameof(sessionTimeouts));
+    }
 
     public bool TrySelectRegion(PhotonRegion region)
     {
@@ -54,11 +63,7 @@ public sealed class NetworkGameSession : MonoBehaviour
         return true;
     }
 
-    public Task HostAsync() => HostAsync(null);
-
     public Task HostAsync(string playerName) => StartAsync(GameMode.Host, null, playerName);
-
-    public Task JoinAsync(string roomCode) => JoinAsync(roomCode, null);
 
     public Task JoinAsync(string roomCode, string playerName)
     {
@@ -88,31 +93,82 @@ public sealed class NetworkGameSession : MonoBehaviour
     {
         if (!CanStart) return;
 
-        SessionFailure failure = ReadConfiguration(out FusionAppSettings settings, out NetworkProjectConfig config);
+        SessionFailure failure = ReadConfiguration();
         if (failure != SessionFailure.None)
         {
             SetState(NetworkConnectionState.Idle, failure);
             return;
         }
 
-        using CancellationTokenSource cancellation = new();
-        pendingStart = cancellation;
+        secret = ConnectionSecret.Create();
+        localKey = ConnectionSecret.Hash(secret);
+        localName = playerName;
         SetState(NetworkConnectionState.Connecting);
+        failure = await RunAsync(cancellation => ConnectAsync(mode, room, cancellation), SessionFailure.ConnectionFailed);
+        if (failure == SessionFailure.None)
+            OpenLobby(attempt.Runner.IsServer
+                ? OnlineLobby.Host(transport, rules, localKey, localName)
+                : OnlineLobby.Join(transport, localKey, localName));
+        await FinishStartAsync(failure);
+    }
+
+    private async Task MigrateAsync(HostMigrationToken migration)
+    {
+        LobbyState last = Lobby?.State;
+        FusionRunnerAttempt lostAttempt = attempt;
+        attempt = null;
+        transport = null;
+        connectionLoss = SessionFailure.None;
+        deadline = double.PositiveInfinity;
+        SetState(NetworkConnectionState.Migrating);
+
+        SessionFailure failure = await RunAsync(async cancellation =>
+        {
+            await lostAttempt.CloseAsync(ShutdownReason.HostMigration);
+            StartGameResult result = await StartRunnerAsync(new StartGameArgs
+            {
+                HostMigrationToken = migration,
+                // The lobby continues from its own copy, so Fusion has no objects to restore.
+                HostMigrationResume = _ => { }
+            }, cancellation);
+            return result.Ok && attempt.Runner.IsRunning ? SessionFailure.None : SessionFailure.HostMigrationFailed;
+        }, SessionFailure.HostMigrationFailed, TimeSpan.FromSeconds(timeouts.Migration));
+
+        if (failure == SessionFailure.None)
+            OpenLobby(last != null ? OnlineLobby.Resume(transport, rules, localKey, last, timeouts.LobbyReturn)
+                : attempt.Runner.IsServer ? OnlineLobby.Host(transport, rules, localKey, localName)
+                : OnlineLobby.Join(transport, localKey, localName));
+        await FinishStartAsync(failure);
+    }
+
+    // Runs one connection attempt and turns every way it can end into a failure code.
+    private async Task<SessionFailure> RunAsync(Func<CancellationToken, Task<SessionFailure>> connect,
+        SessionFailure unexpected, TimeSpan? limit = null)
+    {
+        using CancellationTokenSource cancellation = limit is TimeSpan time ? new(time) : new();
+        pendingStart = cancellation;
         try
         {
-            failure = await ConnectAsync(mode, room, playerName, settings, config, cancellation.Token);
+            SessionFailure failure = await connect(cancellation.Token);
+            return destroyed ? SessionFailure.ConnectionLost : failure;
         }
-        catch (OperationCanceledException) when (destroyed) { }
+        catch (OperationCanceledException)
+        {
+            return unexpected;
+        }
         catch (Exception error)
         {
             Debug.LogException(error);
-            failure = SessionFailure.ConnectionFailed;
+            return unexpected;
         }
         finally
         {
             pendingStart = null;
         }
+    }
 
+    private async Task FinishStartAsync(SessionFailure failure)
+    {
         if (!destroyed && failure == SessionFailure.None)
         {
             SetState(NetworkConnectionState.Connected);
@@ -123,12 +179,10 @@ public sealed class NetworkGameSession : MonoBehaviour
         SetState(NetworkConnectionState.Idle, failure);
     }
 
-    private SessionFailure ReadConfiguration(out FusionAppSettings settings, out NetworkProjectConfig config)
+    private SessionFailure ReadConfiguration()
     {
-        settings = null;
-        config = null;
         if (!IsAvailable) return SessionFailure.OnlineUnavailable;
-        if (!PhotonAppSettings.TryGetGlobal(out PhotonAppSettings photon) ||
+        if (rules == null || !PhotonAppSettings.TryGetGlobal(out PhotonAppSettings photon) ||
             string.IsNullOrWhiteSpace(photon.AppSettings?.AppIdFusion))
             return SessionFailure.ConfigurationMissing;
 
@@ -143,29 +197,21 @@ public sealed class NetworkGameSession : MonoBehaviour
         return SessionFailure.None;
     }
 
-    private async Task<SessionFailure> ConnectAsync(GameMode mode, string room, string playerName,
-        FusionAppSettings settings, NetworkProjectConfig config, CancellationToken cancellation)
+    private async Task<SessionFailure> ConnectAsync(GameMode mode, string room, CancellationToken cancellation)
     {
         bool hosting = mode == GameMode.Host;
         for (int attemptNumber = 1; ; attemptNumber++)
         {
             string code = hosting ? RoomCode.Generate() : room;
-            attempt = await FusionRunnerAttempt.LoadAsync(new FusionRunnerCallbacks(this), cancellation);
-            roster = new FusionRoomRoster(attempt.Runner, playerName, RoomCapacity);
-            StartGameResult result = await attempt.StartAsync(new StartGameArgs
+            StartGameResult result = await StartRunnerAsync(new StartGameArgs
             {
                 GameMode = mode,
-                Config = config,
                 SessionName = code,
-                PlayerCount = hosting ? RoomCapacity : null,
+                PlayerCount = hosting ? rules.Capacity : null,
                 IsOpen = hosting ? true : null,
                 IsVisible = hosting ? false : null,
-                EnableClientSessionCreation = false,
-                ConnectionToken = hosting ? null : RoomPlayerNames.EncodeToken(playerName),
-                CustomPhotonAppSettings = settings,
-                StartGameCancellationToken = cancellation
-            });
-            cancellation.ThrowIfCancellationRequested();
+                EnableClientSessionCreation = false
+            }, cancellation);
 
             if (hosting && !result.Ok && result.ShutdownReason == ShutdownReason.GameIdAlreadyExists &&
                 attemptNumber < MaxRoomCodeAttempts)
@@ -174,27 +220,49 @@ public sealed class NetworkGameSession : MonoBehaviour
                 continue;
             }
 
-            return CompleteStart(result, code, hosting);
+            if (!result.Ok)
+            {
+                Debug.LogWarning($"Fusion could not start the room: {result.ShutdownReason}.");
+                return FusionFailureMapper.Map(result.ShutdownReason, SessionFailure.ConnectionFailed);
+            }
+
+            if (!attempt.Runner.IsRunning) return SessionFailure.ConnectionLost;
+
+            string region = attempt.Runner.SessionInfo.Region;
+            if (string.IsNullOrWhiteSpace(region)) return SessionFailure.RegionUnavailable;
+
+            connectedRegionCode = region.Trim();
+            Invite = code;
+            return SessionFailure.None;
         }
     }
 
-    private SessionFailure CompleteStart(StartGameResult result, string code, bool hosting)
+    private async Task<StartGameResult> StartRunnerAsync(StartGameArgs arguments, CancellationToken cancellation)
     {
-        if (!result.Ok)
-        {
-            Debug.LogWarning($"Fusion could not start the room: {result.ShutdownReason}.");
-            return FusionFailureMapper.Map(result.ShutdownReason, SessionFailure.ConnectionFailed);
-        }
+        attempt = await FusionRunnerAttempt.LoadAsync(new FusionRunnerCallbacks(this), cancellation);
+        transport = new FusionRoomTransport(attempt.Runner);
+        arguments.Config = config;
+        arguments.ConnectionToken = secret;
+        arguments.CustomPhotonAppSettings = settings;
+        arguments.StartGameCancellationToken = cancellation;
+        StartGameResult result = await attempt.StartAsync(arguments);
+        cancellation.ThrowIfCancellationRequested();
+        return result;
+    }
 
-        if (!attempt.Runner.IsRunning) return SessionFailure.ConnectionLost;
+    private void OpenLobby(OnlineLobby lobby)
+    {
+        CloseLobby();
+        Lobby = lobby;
+        Lobby.Changed += NotifyChanged;
+        connectionLoss = SessionFailure.None;
+        deadline = Now + timeouts.FirstState;
+    }
 
-        string region = attempt.Runner.SessionInfo.Region;
-        if (string.IsNullOrWhiteSpace(region)) return SessionFailure.RegionUnavailable;
-
-        connectedRegionCode = region.Trim();
-        Invite = code;
-        if (hosting) roster.RefreshHost();
-        return SessionFailure.None;
+    private void CloseLobby()
+    {
+        if (Lobby != null) Lobby.Changed -= NotifyChanged;
+        Lobby = null;
     }
 
     private async Task StopAsync(SessionFailure failure)
@@ -209,11 +277,11 @@ public sealed class NetworkGameSession : MonoBehaviour
     {
         FusionRunnerAttempt closing = attempt;
         attempt = null;
-        roster = null;
+        transport = null;
         Invite = null;
         connectedRegionCode = null;
         connectionLoss = SessionFailure.None;
-        peersChanged = false;
+        CloseLobby();
         if (closing == null) return true;
 
         try
@@ -230,50 +298,71 @@ public sealed class NetworkGameSession : MonoBehaviour
 
     private bool IsCurrent(NetworkRunner source) => attempt != null && ReferenceEquals(attempt.Runner, source);
 
+    // A connection that is still starting reports its own outcome, so its callbacks do not count.
+    private bool IsInRoom(NetworkRunner source) => !destroyed && pendingStart == null && IsCurrent(source) &&
+        State is NetworkConnectionState.Connected or NetworkConnectionState.Migrating;
+
     internal void PeersChanged(NetworkRunner source)
     {
-        if (IsCurrent(source)) peersChanged = true;
+        if (IsCurrent(source)) transport.PlayersChanged();
     }
 
-    internal void ReceiveRoster(NetworkRunner source, ReliableKey key, ReadOnlySpan<byte> data)
+    internal void ReceiveMessage(NetworkRunner source, PlayerRef sender, ReliableKey key, ReadOnlySpan<byte> data)
     {
-        if (IsCurrent(source) && !source.IsServer && roster.Receive(key, data)) peersChanged = true;
+        if (IsCurrent(source)) transport.Enqueue(sender, key, data);
     }
 
     internal void RunnerDisconnected(NetworkRunner source, NetDisconnectReason reason)
     {
-        if (destroyed || !IsCurrent(source) || State != NetworkConnectionState.Connected) return;
+        if (!IsInRoom(source)) return;
 
         Debug.LogWarning($"Fusion disconnected from the room: {reason}.");
-        if (connectionLoss == SessionFailure.None) connectionLoss = SessionFailure.ConnectionLost;
+        SessionFailure removal = FusionRoomTransport.ReadRemoval(source);
+        connectionLoss = removal == SessionFailure.None ? SessionFailure.ConnectionLost : removal;
+        canMigrate = removal == SessionFailure.None;
     }
 
     internal void RunnerShutdown(NetworkRunner source, ShutdownReason reason)
     {
-        if (destroyed || !IsCurrent(source) || State != NetworkConnectionState.Connected) return;
+        if (!IsInRoom(source)) return;
 
         Debug.LogWarning($"Fusion shut down the room: {reason}.");
         if (reason != ShutdownReason.Ok || connectionLoss == SessionFailure.None)
             connectionLoss = FusionFailureMapper.Map(reason, SessionFailure.ConnectionLost);
+        canMigrate = false;
     }
 
+    internal void HostMigrationOffered(NetworkRunner source, HostMigrationToken migration)
+    {
+        if (IsInRoom(source)) _ = MigrateAsync(migration);
+    }
+
+    // Fusion finishes its callbacks before this runs, so stopping or replacing the runner is safe here.
     private void LateUpdate()
     {
-        if (State != NetworkConnectionState.Connected) return;
+        if (State is not (NetworkConnectionState.Connected or NetworkConnectionState.Migrating)) return;
 
-        // Let Fusion finish invoking its callbacks before detaching them or stopping the runner.
         if (connectionLoss != SessionFailure.None)
         {
-            _ = StopAsync(connectionLoss);
+            WaitForNewHost();
             return;
         }
 
-        // Fusion can invoke a player callback before CommittedPlayers reflects the change.
-        bool rosterChanged = attempt.Runner.IsServer && roster.RefreshHost();
-        if (!peersChanged && !rosterChanged) return;
+        if (State != NetworkConnectionState.Connected) return;
 
-        peersChanged = false;
-        Changed?.Invoke();
+        Lobby.Tick(Now);
+        if (Lobby.Failure != SessionFailure.None) _ = StopAsync(Lobby.Failure);
+        else if (Lobby.State == null && Now > deadline) _ = StopAsync(SessionFailure.TimedOut);
+    }
+
+    private void WaitForNewHost()
+    {
+        if (canMigrate && State == NetworkConnectionState.Connected)
+        {
+            deadline = Now + timeouts.HostLoss;
+            SetState(NetworkConnectionState.Migrating);
+        }
+        else if (!canMigrate || Now > deadline) _ = StopAsync(connectionLoss);
     }
 
     private void OnDestroy()
@@ -283,6 +372,8 @@ public sealed class NetworkGameSession : MonoBehaviour
         if (pendingStart != null) pendingStart.Cancel();
         else _ = CloseAttemptAsync();
     }
+
+    private void NotifyChanged() => Changed?.Invoke();
 
     private void SetState(NetworkConnectionState state, SessionFailure failure = SessionFailure.None)
     {

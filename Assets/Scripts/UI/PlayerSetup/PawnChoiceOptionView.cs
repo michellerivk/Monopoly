@@ -25,15 +25,15 @@ public sealed class PawnChoiceOptionView : MonoBehaviour
         }
     }
 
-    public void Render(PawnSelectionOption option, string status)
+    public void Render(PawnSelectionOption option, PawnChoiceStatus status)
     {
         preview.sprite = option.PreviewSprite;
         preview.preserveAspect = option.PreviewSprite != null;
         preview.color = option.PreviewColor;
         label.text =
             $"<b>{option.DisplayName.ToUpperInvariant()}</b>\n" +
-            $"<size=65%>{status}</size>";
-        button.interactable = true;
+            $"<size=65%>{status.Text}</size>";
+        button.interactable = status.IsAvailable;
     }
 
     private void HandleSelected()

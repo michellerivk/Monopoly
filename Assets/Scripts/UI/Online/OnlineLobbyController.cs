@@ -4,6 +4,7 @@ using UnityEngine;
 internal sealed class OnlineLobbyController : IDisposable
 {
     private readonly OnlineLobbyView view;
+    private readonly OnlineLobbyPresenter presenter;
     private readonly Action<bool> setModalOpen;
     private NetworkGameSession session;
     private bool hosting;
@@ -15,9 +16,18 @@ internal sealed class OnlineLobbyController : IDisposable
     {
         this.view = view;
         this.setModalOpen = setModalOpen;
-        view.SubmitButton.onClick.AddListener(Submit);
-        view.CloseButton.onClick.AddListener(Close);
+        presenter = new OnlineLobbyPresenter(view.Settings.Pawns);
+        view.PrimaryRequested += UsePrimary;
+        view.LeaveRequested += Close;
+        view.PawnRequested += ChoosePawn;
+        view.KickRequested += Kick;
+        view.NameChanged += Rename;
     }
+
+    // Lobby actions only make sense while the room is connected.
+    private OnlineLobby Lobby => !disposed && session != null && session.State == NetworkConnectionState.Connected
+        ? session.Lobby
+        : null;
 
     public async void Open(bool hostGame)
     {
@@ -38,6 +48,7 @@ internal sealed class OnlineLobbyController : IDisposable
                 return;
             }
 
+            room.Configure(view.Settings.CreateRules(), view.Settings.CreateTimeouts());
             Attach(room);
         }
         catch (Exception error)
@@ -52,19 +63,42 @@ internal sealed class OnlineLobbyController : IDisposable
         if (!disposed) Refresh();
     }
 
-    private void Submit()
+    private void UsePrimary()
     {
         if (disposed || opening || closing || session == null) return;
 
-        if (session.State == NetworkConnectionState.Connected)
-        {
-            Close();
-            return;
-        }
+        if (session.State == NetworkConnectionState.Idle) Connect();
+        else if (Lobby is { State: not null } lobby) UseLobbyPrimary(lobby);
+    }
 
+    private void Connect()
+    {
         if (!session.TrySelectRegion(view.SelectedRegion)) return;
 
         _ = hosting ? session.HostAsync(view.PlayerName) : session.JoinAsync(view.EnteredCode, view.PlayerName);
+    }
+
+    private static void UseLobbyPrimary(OnlineLobby lobby)
+    {
+        if (!lobby.IsHost) lobby.Submit(LobbyRequest.SetReady(lobby.LocalSeat?.IsReady != true));
+        else if (lobby.State.IsStarting) lobby.CancelStart();
+        else lobby.Start();
+    }
+
+    private void ChoosePawn()
+    {
+        if (Lobby is not { LocalSeat: not null } lobby) return;
+
+        view.PawnDialog.Show(view.Settings.Pawns.Pawns, presenter.PresentPawns(lobby.State, lobby.LocalSeat),
+            index => Lobby?.Submit(LobbyRequest.ChoosePawn(view.Settings.Pawns.Pawns[index].PawnId)));
+    }
+
+    private void Kick(string key) => Lobby?.Kick(key);
+
+    private void Rename(string name)
+    {
+        if (Lobby is { LocalSeat: not null } lobby && lobby.LocalSeat.Name != name)
+            lobby.Submit(LobbyRequest.Rename(name));
     }
 
     private async void Close()
@@ -78,7 +112,7 @@ internal sealed class OnlineLobbyController : IDisposable
             Attach(null);
             if (disposed) return;
 
-            view.gameObject.SetActive(false);
+            view.Close();
             setModalOpen(false);
         }
         finally
@@ -87,8 +121,8 @@ internal sealed class OnlineLobbyController : IDisposable
         }
     }
 
-    private bool IsChangingConnection =>
-        session != null && session.State is NetworkConnectionState.Connecting or NetworkConnectionState.Leaving;
+    private bool IsChangingConnection => session != null &&
+        session.State is NetworkConnectionState.Connecting or NetworkConnectionState.Migrating or NetworkConnectionState.Leaving;
 
     private void Attach(NetworkGameSession room)
     {
@@ -97,35 +131,7 @@ internal sealed class OnlineLobbyController : IDisposable
         if (session is not null) session.Changed += Refresh;
     }
 
-    private void Refresh()
-    {
-        bool ready = session != null;
-        view.Render(new OnlineLobbyModel
-        {
-            Hosting = hosting,
-            RoomReady = ready,
-            Busy = opening || IsChangingConnection,
-            State = ready ? session.State : NetworkConnectionState.Idle,
-            Status = StatusText(ready),
-            Code = ready ? session.Invite : null,
-            RegionName = ready ? session.RegionDisplayName : null,
-            Players = ready ? session.PlayerNames : Array.Empty<string>()
-        });
-    }
-
-    private string StatusText(bool ready)
-    {
-        if (!NetworkGameSession.IsAvailable) return OnlineFailureMessages.For(SessionFailure.OnlineUnavailable);
-        if (!ready) return opening ? string.Empty : OnlineFailureMessages.For(SessionFailure.ConfigurationMissing);
-
-        return session.State switch
-        {
-            NetworkConnectionState.Connecting => hosting ? "Creating room..." : "Joining room...",
-            NetworkConnectionState.Connected => hosting ? "Room ready. Share the code and region." : "Joined the room.",
-            NetworkConnectionState.Leaving => "Leaving room...",
-            _ => OnlineFailureMessages.For(session.Failure)
-        };
-    }
+    private void Refresh() => view.Render(presenter.Present(session, hosting, opening));
 
     // Closing the menu does not close the room, so an online match can continue in another scene.
     public void Dispose()
@@ -134,9 +140,10 @@ internal sealed class OnlineLobbyController : IDisposable
 
         disposed = true;
         Attach(null);
-        if (view == null) return;
-
-        view.SubmitButton.onClick.RemoveListener(Submit);
-        view.CloseButton.onClick.RemoveListener(Close);
+        view.PrimaryRequested -= UsePrimary;
+        view.LeaveRequested -= Close;
+        view.PawnRequested -= ChoosePawn;
+        view.KickRequested -= Kick;
+        view.NameChanged -= Rename;
     }
 }

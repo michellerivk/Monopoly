@@ -3,12 +3,16 @@ using System.Collections.Generic;
 
 internal sealed class OnlineLobbyModel
 {
-    public bool Hosting { get; set; }
-    public bool RoomReady { get; set; }
+    public bool InRoom { get; set; }
+    public bool Joining { get; set; }
     public bool Busy { get; set; }
-    public NetworkConnectionState State { get; set; }
-    public string Status { get; set; } = string.Empty;
+    public bool CanEditName { get; set; }
+    public string Heading { get; set; }
+    public string Status { get; set; }
+    public string PrimaryText { get; set; }
+    public bool CanUsePrimary { get; set; }
     public string Code { get; set; }
     public string RegionName { get; set; }
-    public IReadOnlyList<string> Players { get; set; } = Array.Empty<string>();
+    public string LocalName { get; set; }
+    public IReadOnlyList<OnlineLobbyRowModel> Rows { get; set; } = Array.Empty<OnlineLobbyRowModel>();
 }

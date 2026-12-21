@@ -66,16 +66,14 @@ public class MainMenuButtons : MonoBehaviour
     public void ContinueLocalGame()
     {
         SceneSwitcher sceneSwitcher = FindAnyObjectByType<SceneSwitcher>();
-        PawnSelectionController pawns = playerSetupScreen == null ? null :
-            playerSetupScreen.GetComponentInChildren<PawnSelectionController>(true);
-        if (sceneSwitcher == null || pawns == null || checkpointContent == null)
+        if (sceneSwitcher == null || checkpointContent == null)
         {
             ShowCheckpointStatus("Local checkpoint loading is unavailable.");
             return;
         }
 
         IMatchContentCatalog catalog;
-        try { catalog = checkpointContent.CreateCatalog(pawns.AvailablePawnIds); }
+        try { catalog = checkpointContent.CreateCatalog(); }
         catch (InvalidOperationException)
         {
             ShowCheckpointStatus("Local checkpoint content is invalid.");

@@ -72,7 +72,7 @@ namespace Monopoly.Tests
             Task<NetworkGameSession> loading = OnlineRoomLoader.GetOrLoadAsync();
             yield return Complete(loading);
 
-            yield return Complete(loading.Result.JoinAsync("nope"));
+            yield return Complete(loading.Result.JoinAsync("nope", "Dana"));
             Assert.That(loading.Result.State, Is.EqualTo(NetworkConnectionState.Idle));
             Assert.That(loading.Result.Failure, Is.EqualTo(SessionFailure.InvalidRoomCode));
             Assert.That(Count<NetworkRunner>(), Is.Zero);

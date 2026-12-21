@@ -12,10 +12,13 @@ public static class OnlineFailureMessages
         SessionFailure.RoomCodeUnavailable => "Could not reserve a room code. Try hosting again.",
         SessionFailure.RegionUnavailable => "This region is unavailable. Try another one.",
         SessionFailure.AuthenticationRejected => "The online service rejected the connection.",
-        SessionFailure.IncompatibleConfiguration => "This version of the game cannot join that room.",
+        SessionFailure.IncompatibleConfiguration => "This game's online settings do not match the room.",
         SessionFailure.ServiceFull => "The online service is full. Try again later.",
         SessionFailure.TimedOut => "The connection timed out. Try again.",
         SessionFailure.ConnectionLost => "The connection to the room was lost.",
+        SessionFailure.Kicked => "The host removed you from the room.",
+        SessionFailure.IncompatibleVersion => "You and the host have different versions of the game.",
+        SessionFailure.HostMigrationFailed => "The host left and no one else could take over the room.",
         SessionFailure.CleanupFailed => "The room did not close cleanly. Restart the game if you cannot reconnect.",
         _ => "Could not connect. Try again."
     };

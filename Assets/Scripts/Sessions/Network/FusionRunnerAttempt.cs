@@ -46,7 +46,7 @@ internal sealed class FusionRunnerAttempt
         return true;
     }
 
-    public async Task CloseAsync()
+    public async Task CloseAsync(ShutdownReason reason = ShutdownReason.Ok)
     {
         if (closed) return;
 
@@ -55,7 +55,7 @@ internal sealed class FusionRunnerAttempt
         {
             if (Runner == null) return;
             Runner.RemoveCallbacks(callbacks);
-            if (!Runner.IsShutdown) await Runner.Shutdown(destroyGameObject: false);
+            if (!Runner.IsShutdown) await Runner.Shutdown(destroyGameObject: false, shutdownReason: reason);
         }
         finally
         {

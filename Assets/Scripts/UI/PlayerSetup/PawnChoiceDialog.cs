@@ -61,11 +61,10 @@ public sealed class PawnChoiceDialog : MonoBehaviour
 
     public void Show(
         IReadOnlyList<PawnSelectionOption> options,
-        int selectedOptionIndex,
-        IReadOnlyList<int> optionOwners,
+        IReadOnlyList<PawnChoiceStatus> statuses,
         Action<int> onSelected)
     {
-        if (options.Count > optionViews.Length || optionOwners.Count != options.Count)
+        if (options.Count > optionViews.Length || statuses.Count != options.Count)
         {
             throw new InvalidOperationException(
                 $"{name} cannot display the supplied pawn choices.");
@@ -82,15 +81,7 @@ public sealed class PawnChoiceDialog : MonoBehaviour
                 continue;
             }
 
-            bool isSelected = optionIndex == selectedOptionIndex;
-            int ownerIndex = optionOwners[optionIndex];
-            string status = isSelected
-                ? "SELECTED"
-                : ownerIndex >= 0
-                    ? $"SWAP WITH PLAYER {ownerIndex + 1}"
-                    : "AVAILABLE";
-
-            optionViews[optionIndex].Render(options[optionIndex], status);
+            optionViews[optionIndex].Render(options[optionIndex], statuses[optionIndex]);
         }
 
         gameObject.SetActive(true);

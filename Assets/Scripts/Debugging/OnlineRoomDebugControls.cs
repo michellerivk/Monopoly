@@ -48,6 +48,7 @@ public sealed class OnlineRoomDebugControls : MonoBehaviour
         if (IsInMenu && action.Length == 0) return;
 
         string status = session.Failure == SessionFailure.None ? session.State.ToString() : session.Failure.ToString();
-        GUI.Label(new Rect(12f, 12f, 600f, 24f), $"Online room: {status}, {session.PeerCount} connected. {action}");
+        int players = session.Lobby?.State?.Seats.Count ?? 0;
+        GUI.Label(new Rect(12f, 12f, 600f, 24f), $"Online room: {status}, {players} players. {action}");
     }
 }

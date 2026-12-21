@@ -15,3 +15,4 @@ MonoBehaviour:
   board: {fileID: 11400000, guid: 29f88571d164da14295109e06936686b, type: 2}
   chance: {fileID: 11400000, guid: d1100000000000000000000000000001, type: 2}
   communityChest: {fileID: 11400000, guid: d1100000000000000000000000000002, type: 2}
+  pawns: {fileID: 11400000, guid: f7150033ad20ee6f7dfe7dbfbc23ef6a, type: 2}

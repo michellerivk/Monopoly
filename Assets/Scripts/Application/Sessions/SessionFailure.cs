@@ -15,5 +15,8 @@ public enum SessionFailure
     TimedOut,
     ConnectionFailed,
     ConnectionLost,
+    Kicked,
+    IncompatibleVersion,
+    HostMigrationFailed,
     CleanupFailed
 }
