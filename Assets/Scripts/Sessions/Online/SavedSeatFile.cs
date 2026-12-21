@@ -9,8 +9,6 @@ internal static class SavedSeatFile
 
     public static SavedSeat Load() => Open().Load(DateTime.UtcNow);
 
-    // Several editors on one computer share the same folder, so each gets a file of its own.
-    private static string FileName => Application.isEditor
-        ? $"online-seat-{Hash128.Compute(Application.dataPath)}.json"
-        : "online-seat.json";
+    // Several copies of the game on one computer share this folder, so each gets a file of its own.
+    private static string FileName => $"online-seat-{Hash128.Compute(Application.dataPath)}.json";
 }

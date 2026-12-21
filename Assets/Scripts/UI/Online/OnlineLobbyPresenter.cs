@@ -42,13 +42,12 @@ internal sealed class OnlineLobbyPresenter
             Heading = hosting ? "HOST GAME" : "JOIN GAME",
             Status = status,
             PrimaryText = hosting ? "CREATE ROOM" : "JOIN ROOM",
-            CanUsePrimary = !opening && idle && session != null && NetworkGameSession.IsAvailable
+            CanUsePrimary = !opening && idle && session != null
         };
     }
 
     private static string IdleStatus(NetworkGameSession session, bool hosting, bool opening)
     {
-        if (!NetworkGameSession.IsAvailable) return OnlineFailureMessages.For(SessionFailure.OnlineUnavailable);
         if (opening) return string.Empty;
         if (session == null) return OnlineFailureMessages.For(SessionFailure.ConfigurationMissing);
         if (session.Failure != SessionFailure.None) return OnlineFailureMessages.For(session.Failure);

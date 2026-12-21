@@ -33,9 +33,12 @@ internal sealed class LocalTurnPresentation : IGameplayPresentationQueue
         Drain();
     });
 
-    public void Play(IEnumerator animation) => Show(() =>
+    public void Play(IEnumerator animation) => Play(() => animation);
+
+    // For an animation that depends on what is on screen when it starts.
+    public void Play(Func<IEnumerator> startAnimation) => Show(() =>
     {
-        playback = animation;
+        playback = startAnimation();
         AdvancePlayback();
     });
 

@@ -2,7 +2,7 @@ using System;
 
 namespace Monopoly.Tests
 {
-    // The second player of a connection check. It reads the real messages but draws nothing.
+    // Another player of a connection check. It reads the real messages but draws nothing.
     internal sealed class RemoteMatchScene : IMatchScene
     {
         private readonly NetworkGameSession session;
@@ -13,7 +13,8 @@ namespace Monopoly.Tests
         public int EventsPlayed { get; private set; }
         public int LargestState { get; private set; }
 
-        public bool IsReady(Guid matchId) => session.Lobby?.State?.MatchId == matchId;
+        // A guest who becomes the host needs a board that knows the rules.
+        public bool IsReady(Guid matchId) => session.Lobby is { IsHost: false, State: not null } && session.Lobby.State.MatchId == matchId;
 
         public bool TryShow(SharedMatchState state)
         {

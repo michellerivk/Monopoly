@@ -7,6 +7,7 @@ internal sealed class MatchEventPresenter : IDisposable
     private readonly PresentedTurn turn;
     private readonly LocalGameSession game;
     private readonly LocalCommandInput commands;
+    private readonly SharedSpaces spaces;
 
     public MatchEventPresenter(LocalTurnPresentation queue, PresentedTurn turn, LocalGameSession game,
         LocalCommandInput commands)
@@ -15,8 +16,12 @@ internal sealed class MatchEventPresenter : IDisposable
         this.turn = turn;
         this.game = game;
         this.commands = commands;
+        spaces = new SharedSpaces(game.PawnControllers);
         queue.Notifications.EventPublished += Present;
     }
+
+    // The scene places all pawns roughly on GO.
+    public void ShowPawns() => spaces.ShowAll();
 
     // Shows the current state at once, without playing how it came about.
     public void ShowCurrentState(TurnPhaseChangedEvent phase)
@@ -25,11 +30,8 @@ internal sealed class MatchEventPresenter : IDisposable
         if (phase.Phase == TurnPhase.GameOver) queue.MarkMatchOver();
         turn.QueueRestored(phase.Phase, Bind(phase));
 
-        foreach (PawnController pawn in game.PawnControllers)
-        {
-            pawn.gameObject.SetActive(!pawn.PlayerState.IsBankrupt);
-            pawn.SnapToCurrentSpace();
-        }
+        foreach (PawnController pawn in game.PawnControllers) pawn.gameObject.SetActive(!pawn.PlayerState.IsBankrupt);
+        spaces.ShowAll();
     }
 
     private void Present(MatchEvent matchEvent)
@@ -50,21 +52,28 @@ internal sealed class MatchEventPresenter : IDisposable
                 turn.QueueRoll(rolled.Roll);
                 break;
             case PawnMovedEvent moved:
-                foreach (int space in moved.Path) queue.Play(PawnOf(moved.PlayerId).PlayStep(space));
+                QueueSteps(moved);
                 break;
             case GoPassedEvent passed:
                 queue.Show(PawnOf(passed.PlayerId).ShowPassGo);
                 break;
             case PlayerEliminatedEvent eliminated:
-                PawnController pawn = PawnOf(eliminated.PlayerId);
-                queue.Show(() =>
-                {
-                    if (pawn != null) pawn.gameObject.SetActive(false);
-                });
+                queue.Show(() => spaces.Remove(eliminated.PlayerId));
                 break;
             case MatchEndedEvent:
                 game.AnnounceEnd();
                 break;
+        }
+    }
+
+    // Each step starts from what is on screen by then, so it is prepared only when its turn comes.
+    private void QueueSteps(PawnMovedEvent moved)
+    {
+        for (int step = 0; step < moved.Path.Count; step++)
+        {
+            int space = moved.Path[step];
+            bool isLast = step == moved.Path.Count - 1;
+            queue.Play(() => spaces.Step(moved.PlayerId, space, isLast));
         }
     }
 

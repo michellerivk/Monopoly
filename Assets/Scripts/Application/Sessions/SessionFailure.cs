@@ -1,7 +1,6 @@
 public enum SessionFailure
 {
     None,
-    OnlineUnavailable,
     ConfigurationMissing,
     InvalidRoomCode,
     RoomNotFound,

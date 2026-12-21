@@ -33,6 +33,11 @@ public sealed class OnlineMatchDirector : MonoBehaviour, IMatchScene
         if (opened != Guid.Empty && panel == null) OpenPanel();
     }
 
+    private void OnDestroy()
+    {
+        if (game != null) game.Updated -= Share;
+    }
+
     // The way back is only worth keeping while a match runs and has no winner yet.
     private void RememberTheSeat()
     {

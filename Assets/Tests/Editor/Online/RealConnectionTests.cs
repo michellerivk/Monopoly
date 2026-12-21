@@ -2,14 +2,13 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Threading.Tasks;
 using NUnit.Framework;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using Assert = NUnit.Framework.Assert;
 using static Monopoly.Tests.MatchSnapshotTestDriver;
+using static Monopoly.Tests.RoomTestDriver;
 
 namespace Monopoly.Tests
 {
@@ -33,10 +32,7 @@ namespace Monopoly.Tests
             Application.logMessageReceived += KeepOwnErrors;
             yield return SceneManager.LoadSceneAsync("MainMenu");
 
-            Task<NetworkGameSession> loading = PersistentSceneObject.LoadAsync<NetworkGameSession>("OnlineRoom");
-            yield return Complete(loading, "The host's room did not load.");
-            host = loading.Result;
-            Configure(host);
+            yield return OpenRoom(room => host = room, showsGameplay: true);
             yield return OpenGuest();
 
             float startedAt = Time.realtimeSinceStartup;
@@ -74,20 +70,8 @@ namespace Monopoly.Tests
 
         private IEnumerator OpenGuest()
         {
-            Task<NetworkGameSession> loading = PersistentSceneObject.LoadAsync<NetworkGameSession>("OnlineRoom");
-            yield return Complete(loading, "The guest's room did not load.");
-            guest = loading.Result;
-            // One Unity has one Gameplay scene, and it belongs to the host.
-            guest.GetComponent<OnlineMatchDirector>().enabled = false;
+            yield return OpenRoom(room => guest = room, showsGameplay: false);
             guest.MatchScene = guestScene = new RemoteMatchScene(guest);
-            Configure(guest);
-        }
-
-        private static void Configure(NetworkGameSession room)
-        {
-            var settings = AssetDatabase.LoadAssetAtPath<OnlineLobbySettingsSO>("Assets/Data/Online/OnlineLobbySettings.asset");
-            room.Configure(settings.CreateRules(), settings.CreateTimeouts());
-            Assert.That(room.TrySelectRegion(PhotonRegion.Europe), Is.True);
         }
 
         // The guest closes the whole room, as if the game was closed, and comes back with nothing but the saved seat.
@@ -222,33 +206,12 @@ namespace Monopoly.Tests
         private void AssertSameMatch() => Assert.That(RecordedMatch.Encode(guestScene.Snapshot),
             Is.EqualTo(RecordedMatch.Encode(Game.CaptureSnapshot())), "The two players see different matches.");
 
-        private static string Names(NetworkGameSession room) => room.Lobby?.State == null ? string.Empty
-            : string.Join(", ", room.Lobby.State.Seats.Select(seat => seat.Name));
-
         private void KeepOwnErrors(string message, string stack, LogType type)
         {
             if (type == LogType.Exception && stack.Contains("Assets/Scripts")) ownErrors.Add($"{message}\n{stack}");
         }
 
-        private static void Report(string text) => TestContext.WriteLine(text);
-
-        private IEnumerator Until(Func<bool> reached, string failure, float seconds = 25f)
-        {
-            float deadline = Time.realtimeSinceStartup + seconds;
-            while (!reached() && Time.realtimeSinceStartup < deadline) yield return null;
-            Assert.That(reached(), Is.True, $"{failure} Host: {Describe(host)}. Guest: {Describe(guest)}.");
-        }
-
-        private static string Describe(NetworkGameSession room) => room == null ? "gone"
-            : $"{room.State}, {room.Failure}, phase {room.Lobby?.State?.Phase.ToString() ?? "none"}, " +
-              $"steps {string.Join("/", room.Lobby?.State?.Seats.Select(seat => seat.Step.ToString()) ?? Array.Empty<string>())}";
-
-        private static IEnumerator Complete(Task task, string failure)
-        {
-            float deadline = Time.realtimeSinceStartup + 45f;
-            while (!task.IsCompleted && Time.realtimeSinceStartup < deadline) yield return null;
-            Assert.That(task.IsCompleted, Is.True, failure);
-            if (task.IsFaulted) throw task.Exception;
-        }
+        private IEnumerator Until(Func<bool> reached, string failure, float seconds = 25f) =>
+            RoomTestDriver.Until(reached, () => $"{failure} Host: {Describe(host)}. Guest: {Describe(guest)}.", seconds);
     }
 }

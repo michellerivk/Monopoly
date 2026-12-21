@@ -97,6 +97,7 @@ public sealed class GameEconomyBootstrap : MonoBehaviour
 
     private void Start()
     {
+        eventPresenter.ShowPawns();
         BoardState board = resolver.BoardState;
         PropertyFinanceView view = new PropertyFinanceViewFactory().Create(canvasParent);
         finance = new PropertyFinanceController(view,

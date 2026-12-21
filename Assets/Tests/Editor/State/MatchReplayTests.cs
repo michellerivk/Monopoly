@@ -172,8 +172,9 @@ namespace Monopoly.Tests
             return ((GameObject)panel.FindProperty("purchasePanel").objectReferenceValue).activeSelf;
         }
 
+        // Several pawns on one space stand next to its middle.
         private static void AssertPawnStandsOn(int seat, int space) =>
-            Assert.That(Game.PawnControllers[seat].GetComponentInChildren<PawnView>().transform.position,
-                Is.EqualTo(Object.FindAnyObjectByType<BoardView>().GetSpaceViewAt(space).PawnAnchor.position));
+            Assert.That(Vector3.Distance(Game.PawnControllers[seat].GetComponentInChildren<PawnView>().transform.position,
+                Object.FindAnyObjectByType<BoardView>().GetSpaceViewAt(space).PawnAnchor.position), Is.LessThan(0.6f));
     }
 }

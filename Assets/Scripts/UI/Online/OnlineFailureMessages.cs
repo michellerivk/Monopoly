@@ -3,7 +3,6 @@ public static class OnlineFailureMessages
     public static string For(SessionFailure failure) => failure switch
     {
         SessionFailure.None => string.Empty,
-        SessionFailure.OnlineUnavailable => "Online rooms are available in development builds.",
         SessionFailure.ConfigurationMissing => "Online play is not set up correctly in this version of the game.",
         SessionFailure.InvalidRoomCode => "Enter a six-character room code using letters or digits.",
         SessionFailure.RoomNotFound => "Room not found. Check the room code and the host's region.",

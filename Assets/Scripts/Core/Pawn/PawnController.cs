@@ -29,12 +29,12 @@ public class PawnController : MonoBehaviour
         PlayerState = playerState ?? throw new ArgumentNullException(nameof(playerState));
     }
 
-    internal IEnumerator PlayStep(int spaceIndex)
+    internal IEnumerator MoveTo(int spaceIndex, PawnSpot spot, bool hops)
     {
         if (this == null || pawnView == null) yield break;
 
-        Vector3 destination = boardView.GetSpaceViewAt(spaceIndex).PawnAnchor.position;
-        IEnumerator animation = pawnView.AnimateTo(destination);
+        Vector3 destination = PositionOf(spaceIndex, spot);
+        IEnumerator animation = pawnView.AnimateTo(destination, spot.Size, hops);
         try
         {
             IsMoving = true;
@@ -44,13 +44,18 @@ public class PawnController : MonoBehaviour
         finally
         {
             (animation as IDisposable)?.Dispose();
-            if (pawnView != null) pawnView.transform.position = destination;
+            if (pawnView != null) pawnView.Place(destination, spot.Size);
             IsMoving = false;
         }
     }
 
     internal void ShowPassGo() => PassedGo?.Invoke(PlayerState, passGoReward);
 
-    internal void SnapToCurrentSpace() =>
-        pawnView.transform.position = boardView.GetSpaceViewAt(CurrentSpaceIndex).PawnAnchor.position;
+    internal void PlaceAt(int spaceIndex, PawnSpot spot) => pawnView.Place(PositionOf(spaceIndex, spot), spot.Size);
+
+    private Vector3 PositionOf(int spaceIndex, PawnSpot spot)
+    {
+        Transform anchor = boardView.GetSpaceViewAt(spaceIndex).PawnAnchor;
+        return anchor.position + anchor.rotation * spot.Offset;
+    }
 }

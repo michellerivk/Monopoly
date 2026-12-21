@@ -11,6 +11,13 @@ public sealed class ForcedDiceRollDebugButton : TurnPhaseButtonController
 
     protected override TurnPhase InteractablePhase => TurnPhase.WaitingForRoll;
 
+    // Players of a finished build must not choose their own dice.
+    protected override void Awake()
+    {
+        base.Awake();
+        if (!Debug.isDebugBuild) gameObject.SetActive(false);
+    }
+
     protected override void ExecuteCommand()
     {
         TurnController.RollDice(CreateRollWithTotal(forcedTotal));

@@ -35,7 +35,6 @@ public sealed class NetworkGameSession : MonoBehaviour
     private double deadline;
     private bool destroyed;
 
-    public static bool IsAvailable => Application.isEditor || Debug.isDebugBuild;
     public NetworkConnectionState State { get; private set; }
     public SessionFailure Failure { get; private set; }
     public OnlineLobby Lobby { get; private set; }
@@ -220,7 +219,6 @@ public sealed class NetworkGameSession : MonoBehaviour
 
     private SessionFailure ReadConfiguration()
     {
-        if (!IsAvailable) return SessionFailure.OnlineUnavailable;
         if (rules == null || !PhotonAppSettings.TryGetGlobal(out PhotonAppSettings photon) ||
             string.IsNullOrWhiteSpace(photon.AppSettings?.AppIdFusion))
             return SessionFailure.ConfigurationMissing;

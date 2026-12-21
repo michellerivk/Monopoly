@@ -1,6 +1,6 @@
 # Monopoly architecture
 
-**Status, 21 December 2026.** Local Hotseat is complete. Milestones 2 to 9 are done: the online lobby, playing online, coming back to a match, and a match that survives its host. All 348 tests and a connection check with two real connections passed. Only checks by hand are missing: two windows, two computers and a release build. The Milestone 10 design awaits approval.
+**Status, 21 December 2026.** Local Hotseat is complete. Milestones 2 to 9 are done: the online lobby, playing online, coming back to a match, and a match that survives its host. All 348 tests and a connection check with two real connections passed. Only checks by hand are missing: two windows, two computers and a release build. Milestone 10, nine players and a release build, is built: both connection checks passed, and one corrected test and the release build are still open.
 
 | Label | Meaning |
 | --- | --- |
@@ -61,7 +61,7 @@ Limits are configuration values, not constants spread through the code.
 
 | # | Finding | Fixed in |
 | --- | --- | --- |
-| 1 | Each board space has one pawn position, so pawns overlap. | Milestone 10 |
+| 1 | Each board space had one pawn position, so pawns overlapped. | Fixed in Milestone 10 |
 | 2 | Some screens still create UI at runtime: finance, notices, property details, the pawn dialog and list rows. | Fixed when multiplayer touches them. The rest is separate cleanup. |
 
 ## 3. Target architecture
@@ -319,7 +319,7 @@ A later camera reads events and the pawn lookup. It is local to each client and 
 | 7 | Online commands and UI: **done, all 329 tests and the real connection check passed** | A full match can be finished online, with duplicate and out-of-order messages tested |
 | 8 | Reconnection and automatic actions: **done, 337 tests and the connection check passed** | A player can close the game, reopen it and reclaim their seat |
 | 9 | Host migration in a match: **done, 348 tests and the connection check passed** | Play continues after the host leaves during each kind of decision |
-| 10 | 9-player layout, polish and release tests | A long 9-player match works in a release build |
+| 10 | 9-player layout, polish and release tests: **built, one corrected test and the release build are open** | A long 9-player match works in a release build |
 
 ### Workflow
 
@@ -531,15 +531,33 @@ Details worth knowing:
 - Photon chooses the new host. If it picks a player who is just loading the match again, the match ends in the lobby.
 - The connection check uses its own small board for the guest. `OnlineMatchDirector` taking over a real window has to be checked by hand.
 
-### Milestone 10 design: nine players and a release build
+### Milestone 10 record: nine players and a release build
 
-**Awaiting approval.**
+**Built.** On 21 December 2026 both connection checks passed, and 361 of 362 tests passed. The remaining test, `TheOverviewShowsEveryone`, rolled for a random player who does not sit at that computer. It is corrected and has to run again. The release build is still open.
 
 1. **Room for every pawn on a space.** A pawn is 0.58 wide and a space 1.00 by 1.45, so nine pawns hide each other today. One pawn stands in the middle at full size. Two to four stand in a square and five to nine in three rows, both slightly smaller. A plain class calculates the places, so it needs no scene to be tested.
 2. **An overview of all players.** Online everyone sees only their own money today. An authored panel with nine rows shows color, name, money, whose turn it is, and who is away or bankrupt. It also works in local games.
 3. **A whole match with nine players,** played by simple moves in the real scene, also measures the size of a late state.
 4. **A connection check with nine players** in one Unity, including a host that disappears without a goodbye.
 5. **A release build,** made by the user and tried in two windows and on two computers.
+
+#### How it is built
+
+- `PawnSpot` calculates the place and size of a pawn. `SharedSpaces` knows which pawns are shown on which space and lets them make room. Seat order decides the places, so everyone sees the same picture. A passing pawn still hops through the middle.
+- `PlayerOverviewPanel` and nine `PlayerOverviewRow` prefab instances are authored in Gameplay. Money changes when a move is shown, not when the rules decide it.
+- `FullTableTests` play up to 600 moves with nine players and check that no pawn hides another. `NinePlayerConnectionTests` fill a real room, play, and close the host's window without a goodbye.
+
+#### Found while preparing the release build
+
+| Finding | Fix |
+| --- | --- |
+| Online play was limited to the Editor and development builds, a lock from an early milestone | Removed, together with its failure code |
+| The Debug Roll button would have appeared in a finished build | Hidden unless it is a development build |
+| Every copy of a finished build shared one saved seat, so two windows on one computer would mix up their players | One file per copy of the game folder |
+
+#### Deviation
+
+One Unity cannot kill a single player, so the automatic check closes the host's window without a goodbye. A real crash is checked by hand with the finished build, by ending the task.
 
 ## 13. Tests
 
@@ -575,6 +593,10 @@ Tests live in [`Assets/Tests/Editor`](Assets/Tests/Editor). They include rule te
 
 **Milestone 9 run:** 348 tests, 348 passed, in 5 minutes 17 seconds.
 
+**Nine players, passed in 77 seconds.** All nine were in the room after 15.7 s and in the match 1.8 s after Start. A move reached everyone in 0.35 s on average and 0.4 s at most. When the host's window closed without a goodbye, a guest took over after 3.1 s and all eight played on after 3.9 s. The largest state was 9.9 KB. The two-player check passed again in 26 seconds.
+
+**Milestone 10 run:** 362 tests, 361 passed, in 5 minutes 39 seconds. 600 moves with nine players kept every pawn visible, and the largest state was 9.5 KB.
+
 | Area | Planned coverage |
 | --- | --- |
 | Session | Failure mapping, room codes, cleanup, repeated rooms |
@@ -590,8 +612,8 @@ Tests live in [`Assets/Tests/Editor`](Assets/Tests/Editor). They include rule te
 | --- | --- |
 | A room started without a network scene can later load Gameplay for everyone | Milestone 2 |
 | Two editors on one computer keep separate saved seats | Milestone 8, two-player check |
-| Real snapshot sizes match the estimate. Measured with 2 players: at most 6.9 KB as JSON over a 19-command match, and it no longer grows with the match. A long match with 9 players is still open. | Milestone 6 |
-| Migration also works on real networks and after a second host loss | Milestones 9 and 10 |
+| Real snapshot sizes match the estimate. Measured: at most 6.9 KB with 2 players and 9.9 KB with 9 players. It stayed at 9.5 KB over 600 moves with 9 players. | Milestone 6 |
+| Migration also works between separate computers and after a second host loss over a real connection | Release build check |
 | Photon supports Unity 6000.6 for release builds | Before Milestone 10 |
 
 ## 15. Risks

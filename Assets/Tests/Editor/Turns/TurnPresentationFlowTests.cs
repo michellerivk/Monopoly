@@ -83,7 +83,9 @@ namespace Monopoly.Tests
             yield return WaitForPhase(TurnPhase.WaitingForEndTurn);
             Assert.That(dice.IsRolling, Is.False);
             Assert.That(pawn.IsMoving, Is.False);
-            Assert.That(pawnView.transform.position, Is.EqualTo(board.GetSpaceViewAt(0).PawnAnchor.position));
+            // The other pawn is still on GO, so both stand next to the middle.
+            Vector3 fromMiddle = pawnView.transform.position - board.GetSpaceViewAt(0).PawnAnchor.position;
+            Assert.That(fromMiddle.magnitude, Is.EqualTo(PawnSpot.Of(0, 2).Offset.magnitude).Within(0.001f));
             Assert.That(goNotices, Is.EqualTo(1));
             Assert.That(player.Money, Is.EqualTo(originalMoney + goReward));
         }
