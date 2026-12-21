@@ -11,8 +11,23 @@ namespace Monopoly.Tests
     {
         public static IEnumerator Load(int playerCount)
         {
-            yield return SceneManager.LoadSceneAsync("Gameplay");
+            yield return ReplaceScene();
             yield return WaitUntilReady(playerCount);
+        }
+
+        // The test runner waits for a scene load only when the test itself yields it, not a helper.
+        // Without this wait, a check can still see the previous scene.
+        public static IEnumerator ReplaceScene()
+        {
+            AsyncOperation load = SceneManager.LoadSceneAsync("Gameplay");
+            double deadline = EditorApplication.timeSinceStartup + 15d;
+            while (!load.isDone && EditorApplication.timeSinceStartup < deadline)
+            {
+                EditorApplication.QueuePlayerLoopUpdate();
+                yield return null;
+            }
+
+            Assert.That(load.isDone, Is.True, "The Gameplay scene did not finish loading.");
         }
 
         public static IEnumerator WaitUntilReady(int playerCount, TurnPhase phase = TurnPhase.WaitingForRoll)

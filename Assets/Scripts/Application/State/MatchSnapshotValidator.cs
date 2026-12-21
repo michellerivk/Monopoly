@@ -250,17 +250,19 @@ public sealed class MatchSnapshotValidator
 
     private static bool HasValidReceipts(MatchSnapshot match)
     {
-        if (match.Revision != match.Receipts.Count) return false;
-        var seen = new HashSet<(int Seat, Guid Id)>();
-        long revision = 0;
+        var seats = new HashSet<int>();
+        long newest = 0;
         foreach (CommandReceiptSnapshot receipt in match.Receipts)
         {
-            if (receipt == null || !HasPlayer(match, receipt.ActorSeatId) || receipt.Command?.IsWellFormed != true ||
-                !Enum.IsDefined(typeof(GameCommandKind), receipt.Command.Kind) ||
-                !seen.Add((receipt.ActorSeatId, receipt.Command.CommandId)) || !receipt.Result.IsAccepted ||
-                receipt.Command.ExpectedRevision != revision || receipt.Result.Revision != ++revision) return false;
+            if (receipt == null || !HasPlayer(match, receipt.ActorSeatId) || !seats.Add(receipt.ActorSeatId) ||
+                receipt.Command?.IsWellFormed != true || !Enum.IsDefined(typeof(GameCommandKind), receipt.Command.Kind) ||
+                !receipt.Result.IsAccepted || receipt.Result.Revision != receipt.Command.ExpectedRevision + 1 ||
+                receipt.Result.Revision <= newest) return false;
+            newest = receipt.Result.Revision;
         }
-        return true;
+
+        // Someone's latest command always produced the current revision.
+        return newest == match.Revision;
     }
 
     private static bool HasPlayer(MatchSnapshot match, int id) => id >= 0 && id < match.Players.Count;

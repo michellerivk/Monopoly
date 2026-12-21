@@ -55,5 +55,7 @@ public sealed class MatchSnapshot
     public DebtSnapshot Debt { get; }
     public IReadOnlyList<CommandReceiptSnapshot> Receipts { get; }
 
-    public const int CurrentSchema = 1;
+    // Schema 1 kept a receipt for every command. Schema 2 keeps the latest one per seat.
+    public const int CurrentSchema = 2;
+    public const int FullHistorySchema = 1;
 }

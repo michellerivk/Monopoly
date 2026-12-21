@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 
@@ -29,6 +30,13 @@ public static class JsonCheckpointCodec
         writer.Flush();
     }
 
+    private static IEnumerable<CommandReceiptSnapshot> ReadReceipts(JsonElement snapshot, int schema)
+    {
+        IEnumerable<CommandReceiptSnapshot> receipts =
+            CheckpointReceiptsJson.Read(snapshot.GetProperty(nameof(MatchSnapshot.Receipts)));
+        return schema == MatchSnapshot.FullHistorySchema ? CommandReceiptSnapshot.LatestPerSeat(receipts) : receipts;
+    }
+
     public static CheckpointLoadResult Read(Stream stream)
     {
         try
@@ -40,10 +48,11 @@ public static class JsonCheckpointCodec
 
             JsonElement snapshot = envelope.GetProperty("snapshot");
             int schema = snapshot.GetProperty(nameof(MatchSnapshot.SchemaVersion)).GetInt32();
-            if (schema != MatchSnapshot.CurrentSchema)
+            if (schema is not (MatchSnapshot.CurrentSchema or MatchSnapshot.FullHistorySchema))
                 return new CheckpointLoadResult(CheckpointStatus.Incompatible, "Unsupported match schema.");
 
-            MatchSnapshot decoded = new(schema, snapshot.GetProperty(nameof(MatchSnapshot.ContentVersion)).GetString(),
+            // Older saves are read as the current schema.
+            MatchSnapshot decoded = new(MatchSnapshot.CurrentSchema, snapshot.GetProperty(nameof(MatchSnapshot.ContentVersion)).GetString(),
                 snapshot.GetProperty(nameof(MatchSnapshot.MatchId)).GetGuid(),
                 snapshot.GetProperty(nameof(MatchSnapshot.Revision)).GetInt64(),
                 snapshot.GetProperty(nameof(MatchSnapshot.ActiveSeatId)).GetInt32(),
@@ -59,11 +68,11 @@ public static class JsonCheckpointCodec
                 CheckpointDecisionsJson.ReadAuction(snapshot.GetProperty(nameof(MatchSnapshot.Auction))),
                 CheckpointDecisionsJson.ReadTrade(snapshot.GetProperty(nameof(MatchSnapshot.Trade))),
                 CheckpointDecisionsJson.ReadDebt(snapshot.GetProperty(nameof(MatchSnapshot.Debt))),
-                CheckpointReceiptsJson.Read(snapshot.GetProperty(nameof(MatchSnapshot.Receipts))));
+                ReadReceipts(snapshot, schema));
             return new CheckpointLoadResult(CheckpointStatus.Loaded, "Checkpoint loaded.", decoded);
         }
         catch (Exception error) when (error is JsonException or InvalidOperationException or FormatException
-            or System.Collections.Generic.KeyNotFoundException or ArgumentException)
+            or KeyNotFoundException or ArgumentException)
         {
             return new CheckpointLoadResult(CheckpointStatus.Invalid, "The checkpoint is malformed.");
         }

@@ -33,9 +33,6 @@ public class BoardSpaceResolver : MonoBehaviour
     public BoardState BoardState => boardState;
     internal LocalTurnPresentation Presentation { get; } = new();
     internal IAuctionDecisionView AuctionView { get; private set; }
-    internal bool AuctionPresentationAvailable { get; set; }
-    internal bool IsPreparingRestore { get; set; }
-    internal bool HasPurchasePresentation => PurchaseOffered != null;
     public RequiredPaymentService Payments => payments ??=
         new RequiredPaymentService(new BankruptcySettlementService(boardState));
     internal PropertySpaceResolver PropertyRules =>
@@ -58,6 +55,16 @@ public class BoardSpaceResolver : MonoBehaviour
     }
 
     internal bool IsPendingPurchase(Guid id) => landingCommands.IsPendingPurchase(id);
+
+    internal bool TryReadPurchase(out PlayerState buyer, out PropertyDefinitionSO property, out Guid id)
+    {
+        if (resolution != null) return resolution.TryReadPurchase(out buyer, out property, out id);
+
+        buyer = null;
+        property = null;
+        id = Guid.Empty;
+        return false;
+    }
 
     internal IGameCommandBinding BindPurchase(PlayerState buyer, Guid id) =>
         IsPendingPurchase(id) ? commandInput.Bind(buyer, id) : null;

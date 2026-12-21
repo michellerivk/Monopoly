@@ -93,6 +93,15 @@ internal sealed class LocalLandingResolution : IDisposable
             BeginAuction(buyer, property);
     }
 
+    public bool TryReadPurchase(out PlayerState buyer, out PropertyDefinitionSO property, out Guid id)
+    {
+        PurchaseDecision purchase = progress.Purchase;
+        buyer = purchase == null ? null : roster.FindPlayer(purchase.BuyerId);
+        property = purchase == null ? null : content.Find<PropertyDefinitionSO>(purchase.SpaceId);
+        id = purchase?.DecisionId ?? Guid.Empty;
+        return purchase != null;
+    }
+
     public void PublishPurchase()
     {
         if (progress.Purchase is PurchaseDecision purchase)
@@ -106,7 +115,7 @@ internal sealed class LocalLandingResolution : IDisposable
             landing.RentMultiplier, landing.UtilityDiceMultiplier);
         if (action.NeedsAcquisition)
         {
-            if (resolver.HasPurchasePresentation && resolver.PropertyRules.Acquisition.CanOffer(player, property))
+            if (resolver.PropertyRules.Acquisition.CanOffer(player, property))
             {
                 progress.Landing = landing.At(LandingProgressStage.AwaitingPurchase);
                 progress.Purchase = new PurchaseDecision(Guid.NewGuid(), landing.Id, player.PlayerId, landing.SpaceId);
@@ -123,7 +132,7 @@ internal sealed class LocalLandingResolution : IDisposable
     private void BeginAuction(PlayerState bidder, PropertyDefinitionSO property)
     {
         LandingProgress landing = progress.Landing;
-        if (!resolver.AuctionPresentationAvailable || resolver.BoardState.GetOwner(property) != null)
+        if (resolver.BoardState.GetOwner(property) != null)
         {
             Complete(landing.Id);
             return;

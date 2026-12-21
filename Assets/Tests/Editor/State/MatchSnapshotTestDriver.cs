@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
@@ -40,7 +39,7 @@ namespace Monopoly.Tests
 
             LocalGameSession source = Game;
             Assert.That(source.PrepareSnapshotRestore(decoded.Snapshot), Is.Null);
-            yield return SceneManager.LoadSceneAsync("Gameplay");
+            yield return GameplayFlowScene.ReplaceScene();
             yield return GameplayFlowScene.WaitUntilReady(snapshot.Players.Count, phase);
             Assert.That(Game, Is.Not.SameAs(source));
             Assert.That(Game.MatchId, Is.EqualTo(snapshot.MatchId));

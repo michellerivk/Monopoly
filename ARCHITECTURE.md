@@ -1,6 +1,6 @@
 # Monopoly architecture
 
-**Status, 21 December 2026.** Local Hotseat is complete. The online lobby handles pawns, names, Ready, Kick, Start and a change of host. Gameplay is not networked. Milestones 2 to 4 are done. Milestone 5, the shared state and presentation foundation, is next. Each later milestone needs its own approval before implementation.
+**Status, 21 December 2026.** Local Hotseat is complete. The online lobby handles pawns, names, Ready, Kick, Start and a change of host. Gameplay is not networked. Milestones 2 to 4 are done. The Milestone 5 design, the shared state and presentation foundation, awaits approval. Each later milestone needs its own approval before implementation.
 
 | Label | Meaning |
 | --- | --- |
@@ -421,6 +421,18 @@ Limits of the test: all peers run on one computer, so real network conditions ar
 - The row artwork was split into `PlayerRow.png` and `ReadyTick.png`, so the tick appears only for ready players. The original file is unchanged.
 - Start locks the lobby until Milestone 6 can load the match. F9 and F10 remain until then.
 
+### Milestone 5 design: shared state and presentation
+
+**Awaiting approval.** Hotseat only. No networking and no visible change.
+
+1. **Rules stop asking about the screen.** A purchase or an auction starts whenever the rules call for it. Disabling a panel only hides it and never submits a decision.
+2. **Receipts are limited** to the latest one per seat. Snapshot schema 2 stores them. Schema 1 saves are converted when loaded.
+3. **Rules record typed events.** Each accepted command produces a `MatchUpdate` with its revision and an ordered list of small event objects that use IDs instead of Unity objects. A rolled-back command produces none.
+4. **One presenter plays them.** It turns events into the existing animation queue, then refreshes the panels from the state. Movement, dice, jail, rent, tax, purchase, bankruptcy and game-end code no longer calls the screen.
+5. **A running match accepts a snapshot at any time.** If its events follow the last shown revision, they play. Otherwise pending animations are cleared, everything snaps to the current state and `StateRestored` is raised.
+
+The existing cue queue, the scene and its references stay. Rule code keeps no reference to animation, panels or a camera.
+
 ## 13. Tests
 
 Tests live in [`Assets/Tests/Editor`](Assets/Tests/Editor). They include rule tests and scene flows that enter Play Mode and load Gameplay. The last recorded full run passed 212 cases in Stage 3. Stages 5 and 6 were compiled but have no recorded full run. Online tests cover failure mapping, messages, room codes, player names and the room lifecycle without a Photon connection.
@@ -433,7 +445,7 @@ Tests live in [`Assets/Tests/Editor`](Assets/Tests/Editor). They include rule te
 | The same plugin logging an exception when leaving Play Mode interrupts its connection | 16 in the second run | `AiGameDevLogSilencer` silences only that plugin's own logger during test runs. |
 | Two audio listeners in Gameplay, on `Main Camera` and `Follow Camera` | 10, then 36 | Removed from `Follow Camera`. Keep exactly one when the camera work starts. |
 
-These fixes have not been confirmed by a full run yet.
+**Both fixes are confirmed.** After Milestone 4, the 46 failed tests and the 30 new lobby tests all passed. All 291 tests have now passed at least once, but the other 215 last ran before Milestone 4.
 
 **Editor crash, fixed.** Two earlier runs crashed Unity in URP's GPU Resident Drawer while entering Play Mode. The drawer is now off in `PC_RPAsset`, and the full run then entered Play Mode 63 times without a crash. Keep it off unless a later Unity version fixes it.
 

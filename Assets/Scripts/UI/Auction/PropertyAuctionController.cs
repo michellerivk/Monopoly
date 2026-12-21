@@ -33,7 +33,6 @@ public sealed class PropertyAuctionController : MonoBehaviour
 
     private void OnEnable()
     {
-        boardSpaceResolver.AuctionPresentationAvailable = true;
         match.GameEnded += HandleGameEnded;
         auctionView.BidRequested += Bid;
         auctionView.WithdrawRequested += Withdraw;
@@ -46,8 +45,6 @@ public sealed class PropertyAuctionController : MonoBehaviour
 
     private void OnDisable()
     {
-        if (boardSpaceResolver != null)
-            boardSpaceResolver.AuctionPresentationAvailable = false;
         if (match != null) match.GameEnded -= HandleGameEnded;
         if (auctionView == null) return;
 

@@ -10,18 +10,20 @@ namespace Monopoly.Tests
         private readonly Guid decision = Guid.NewGuid();
 
         [Test]
-        public void IdenticalRetryReturnsOriginalRevisionAfterLaterCommands()
+        public void OnlyTheLatestCommandOfASeatCanBeRepeated()
         {
             RecordingGameCommandHandler handler = new();
             GameCommandDispatcher dispatcher = Create(handler);
             GameCommand first = Roll(0);
+            GameCommand second = Roll(1);
             Assert.That(dispatcher.Dispatch(seat, first).Revision, Is.EqualTo(1));
-            Assert.That(dispatcher.Dispatch(seat, Roll(1)).Revision, Is.EqualTo(2));
+            Assert.That(dispatcher.Dispatch(seat, second).Revision, Is.EqualTo(2));
 
-            GameCommandResult replay = dispatcher.Dispatch(seat, first);
+            GameCommandResult replay = dispatcher.Dispatch(seat, second);
 
             Assert.That(replay.IsAccepted, Is.True);
-            Assert.That(replay.Revision, Is.EqualTo(1));
+            Assert.That(replay.Revision, Is.EqualTo(2));
+            Assert.That(dispatcher.Dispatch(seat, first).Status, Is.EqualTo(GameCommandStatus.StaleRevision));
             Assert.That(dispatcher.Revision, Is.EqualTo(2));
             Assert.That(handler.Executions, Is.EqualTo(2));
         }
