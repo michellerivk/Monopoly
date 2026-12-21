@@ -1,6 +1,6 @@
 # Monopoly architecture
 
-**Status, 21 December 2026.** Local Hotseat is complete. The online lobby handles pawns, names, Ready, Kick, Start and a change of host. Gameplay is not networked. Milestones 2 to 5 are done. Milestone 6, from the lobby into the match, is built and passes all tests, but has not been tried with two connected players. Milestone 7, playing online, is built and passes all 329 tests and a real connection check. Milestone 8, coming back to a match, is done: all 337 tests and the extended connection check passed. The Milestone 9 design awaits approval. Each later milestone needs its own approval before implementation.
+**Status, 21 December 2026.** Local Hotseat is complete. Milestones 2 to 9 are done: the online lobby, playing online, coming back to a match, and a match that survives its host. All 348 tests and a connection check with two real connections passed. Only checks by hand are missing: two windows, two computers and a release build. The Milestone 10 design awaits approval.
 
 | Label | Meaning |
 | --- | --- |
@@ -318,7 +318,7 @@ A later camera reads events and the pawn lookup. It is local to each client and 
 | 6 | Lobby to Gameplay | All peers show the same match and enter Playing after everyone confirms |
 | 7 | Online commands and UI: **done, all 329 tests and the real connection check passed** | A full match can be finished online, with duplicate and out-of-order messages tested |
 | 8 | Reconnection and automatic actions: **done, 337 tests and the connection check passed** | A player can close the game, reopen it and reclaim their seat |
-| 9 | Host migration in a match | Play continues after the host leaves during each kind of decision |
+| 9 | Host migration in a match: **done, 348 tests and the connection check passed** | Play continues after the host leaves during each kind of decision |
 | 10 | 9-player layout, polish and release tests | A long 9-player match works in a release build |
 
 ### Workflow
@@ -498,9 +498,9 @@ Details worth knowing:
 - The first state after coming back is always shown at once. Later ones are played.
 - Only guests get a way back until Milestone 9. The lobby protocol is version 4.
 
-### Milestone 9 design: the match survives its host
+### Milestone 9 record: the match survives its host
 
-**Awaiting approval.** Losing the host no longer ends the match.
+**Done.** On 21 December 2026 all 348 tests and the extended connection check passed. Closing the host's window by hand and playing on in the other one has not been recorded. Losing the host no longer ends the match.
 
 1. **The new host continues from its own board.** Every guest already holds the complete match and the full rules. Fusion chooses the new host, whose copy becomes the one that counts, with a new epoch.
 2. **Seats stay as they are,** because a seat number is the player's identity in the match. The former host is treated like any other missing player: automatic moves, a saved seat and a way back as a guest.
@@ -508,6 +508,38 @@ Details worth knowing:
 4. **The link of a running match can be replaced,** so the same Gameplay scene works for a guest who becomes the host.
 5. A host who leaves on purpose says goodbye first, so the others are not kept waiting for a crash to be noticed.
 6. If no new host is found within 60 s, the match ends with a message.
+
+#### How it is built
+
+- `LobbyRoster.Resume` keeps phase, match and every seat if the new host has the match on screen. Everyone else counts as away until they are back. During a start, or if the new host was still loading the match, everyone meets in the lobby.
+- `OnlineMatch.ShownMatch` remembers what the board shows across several lost hosts. `IsShown` only speaks about the current host.
+- `LocalGameSession.ContinueWith` replaces the connection of an open board. A new host shows its own state again, because a move on its way to the lost host never got an answer.
+- `OnlineMatchDirector` notices the new connection, tells the player who the host is now and whether a move was undone.
+- The host now also gets a saved seat, and says goodbye for 0.4 s before leaving.
+
+#### Found while reviewing, before any Unity run
+
+| Mistake | Effect | Fix |
+| --- | --- | --- |
+| A guest forgot its match if the new host was lost before its first message | Everyone in the lobby | `ShownMatch` |
+| Two guests can count the same number of lost hosts and know different states | A guest ignored the second new host | The first state on a connection always counts |
+| The board switched in `Update`, the connection learned its seat in `LateUpdate` | The new host had no buttons | The seat is known as soon as the connection exists |
+
+#### Limits
+
+- After a crash the others need about 10 s to notice.
+- Photon chooses the new host. If it picks a player who is just loading the match again, the match ends in the lobby.
+- The connection check uses its own small board for the guest. `OnlineMatchDirector` taking over a real window has to be checked by hand.
+
+### Milestone 10 design: nine players and a release build
+
+**Awaiting approval.**
+
+1. **Room for every pawn on a space.** A pawn is 0.58 wide and a space 1.00 by 1.45, so nine pawns hide each other today. One pawn stands in the middle at full size. Two to four stand in a square and five to nine in three rows, both slightly smaller. A plain class calculates the places, so it needs no scene to be tested.
+2. **An overview of all players.** Online everyone sees only their own money today. An authored panel with nine rows shows color, name, money, whose turn it is, and who is away or bankrupt. It also works in local games.
+3. **A whole match with nine players,** played by simple moves in the real scene, also measures the size of a late state.
+4. **A connection check with nine players** in one Unity, including a host that disappears without a goodbye.
+5. **A release build,** made by the user and tried in two windows and on two computers.
 
 ## 13. Tests
 
@@ -533,11 +565,15 @@ Tests live in [`Assets/Tests/Editor`](Assets/Tests/Editor). They include rule te
 
 **Editor crash, fixed.** Two earlier runs crashed Unity in URP's GPU Resident Drawer while entering Play Mode. The drawer is now off in `PC_RPAsset`, and the full run then entered Play Mode 63 times without a crash. Keep it off unless a later Unity version fixes it.
 
-**Real connection check.** `RealConnectionTests` connects two players through Photon inside one Unity: connect, start a match, play 24 moves, leave, let the host play alone, come back with only the saved seat, play on, end the match, start again and lose the host. After every move both players must hold the same state. The host uses the real Gameplay scene, the guest reads the real messages. It is marked Explicit, so Run All leaves it out.
+**Real connection check.** `RealConnectionTests` connects two players through Photon inside one Unity: connect, start a match, play 24 moves, leave, let the host play alone, come back with only the saved seat, play on, end the match, start again, lose the host, let the guest take over the running match, and bring the former host back as a guest. After every move both players must hold the same state. The host uses the real Gameplay scene, the guest reads the real messages. It is marked Explicit, so Run All leaves it out.
 
 **First run, 21 December 2026: passed in 21 seconds.** Both players connected after 4.4 s. 24 moves, 12 by each player, took 236 ms each on average, and the largest state was 6.8 KB. The guest got the seat back after leaving and took over the room 1.2 s after the host left. It does not cover how the second screen looks, separate computers, slow networks or more than two players.
 
 **Second run, with leaving and coming back: passed in 24 seconds.** The host played for the missing guest, who was back in the running match after 2.3 s with only the saved seat. The host ended the match for both, and the guest took over the room 1.3 s after the host left.
+
+**Third run, with a match that survives its host: passed in 31 seconds.** The host left on purpose. The guest took over the running match after 1.1 s and played for the former host, who then came back as a guest and made three moves. Moves took 186 to 243 ms on average. A crash of the host was not part of this run.
+
+**Milestone 9 run:** 348 tests, 348 passed, in 5 minutes 17 seconds.
 
 | Area | Planned coverage |
 | --- | --- |

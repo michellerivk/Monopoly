@@ -15,10 +15,14 @@ public sealed class OnlineMatch : IMatchLink
     private Action<GameCommandResult> completeMove;
     private MoveAnswer answer;
 
-    public OnlineMatch(OnlineLobby lobby)
+    // The board stays open when the host is lost, so a new connection has to know what it shows.
+    public OnlineMatch(OnlineLobby lobby, Guid shownMatch = default)
     {
         this.lobby = lobby ?? throw new ArgumentNullException(nameof(lobby));
+        ShownMatch = shownMatch;
         lobby.MatchMessageReceived += Receive;
+        // A board that is already open asks for its seat at once, before the first Tick.
+        FollowTheLobby();
     }
 
     public bool IsHost => lobby.IsHost;
@@ -27,14 +31,22 @@ public sealed class OnlineMatch : IMatchLink
     public bool IsAway(int seat) => seat >= 0 && lobby.State != null && seat < lobby.State.Seats.Count &&
         lobby.State.Seats[seat].Presence != PlayerPresence.Connected;
 
+    // Whether this host has sent a state that is on screen now.
     public bool IsShown => shownRevision != NothingShown;
+
+    // The match on this board, whichever host it came from.
+    public Guid ShownMatch { get; private set; }
 
     public void Tick(IMatchScene scene)
     {
         FollowTheLobby();
         if (matchId == Guid.Empty || scene?.IsReady(matchId) != true) return;
 
-        if (IsHost) DecideMoves(scene);
+        if (IsHost)
+        {
+            ShownMatch = matchId;
+            DecideMoves(scene);
+        }
         else
         {
             ShowStates(scene);
@@ -113,7 +125,12 @@ public sealed class OnlineMatch : IMatchLink
     private void ShowStates(IMatchScene scene)
     {
         while (states.TryDequeue(out SharedMatchState state))
-            if (state.Revision > shownRevision && scene.TryShow(state)) shownRevision = state.Revision;
+        {
+            if (state.Revision <= shownRevision || !scene.TryShow(state)) continue;
+
+            shownRevision = state.Revision;
+            ShownMatch = matchId;
+        }
     }
 
     // The answer can arrive before the state it belongs to.

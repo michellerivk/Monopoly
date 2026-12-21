@@ -7,11 +7,10 @@ namespace Monopoly.Tests
     // Stands in for the Gameplay scene of one player. The "rules" only write down who made which move.
     internal sealed class SimulatedMatchScene : IMatchScene
     {
-        private readonly OnlineMatch match;
         private List<byte> moves = new();
 
-        public SimulatedMatchScene(OnlineMatch match) => this.match = match;
-
+        // The connection this board uses. It changes when the host is lost.
+        public OnlineMatch Match { get; set; }
         public Guid Opened { get; set; }
         public bool IsShown { get; private set; }
         public int TimesShown { get; private set; }
@@ -36,7 +35,7 @@ namespace Monopoly.Tests
 
             moves.Add((byte)seat);
             moves.Add((byte)move.Kind);
-            match.Share(Capture());
+            Match.Share(Capture());
             return new GameCommandResult(GameCommandStatus.Accepted, revision + 1);
         }
 

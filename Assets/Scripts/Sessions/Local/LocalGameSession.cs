@@ -59,6 +59,16 @@ public class LocalGameSession : MonoBehaviour, ILocalMatchView
 
     internal void InitializeCommands(LocalCommandInput input) => commands = input;
 
+    // The host was lost. The same board goes on with a new connection, or decides the moves itself from now on.
+    public void ContinueWith(IMatchLink link)
+    {
+        if (!IsOnline) throw new InvalidOperationException("A local game has no connection to replace.");
+        Link = link ?? throw new ArgumentNullException(nameof(link));
+
+        // A move on its way to the lost host never got an answer, so a new host shows its own state again.
+        if (link.IsHost && CurrentPlayer != null) ApplySnapshot(CaptureSnapshot());
+    }
+
     // Decides a move that came from another player of an online match.
     internal GameCommandResult Execute(int seat, GameCommand move) => commands.Dispatch(new GameCommandActor(seat), move);
 

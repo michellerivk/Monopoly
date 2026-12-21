@@ -4,14 +4,14 @@ internal sealed class LocalCommandInput
 {
     private readonly GameCommandDispatcher dispatcher;
     private readonly LocalTurnPresentation presentation;
-    private readonly IMatchLink link;
+    private readonly Func<IMatchLink> findLink;
 
     public LocalCommandInput(GameCommandDispatcher dispatcher, LocalTurnPresentation presentation,
-        LocalCommandCatalog catalog, IMatchLink link)
+        LocalCommandCatalog catalog, Func<IMatchLink> findLink)
     {
         this.dispatcher = dispatcher;
         this.presentation = presentation;
-        this.link = link;
+        this.findLink = findLink;
         Catalog = catalog;
     }
 
@@ -20,14 +20,14 @@ internal sealed class LocalCommandInput
 
     // In a local game everyone shares this computer. Online it can only act for its own player.
     public LocalCommandBinding Bind(PlayerState player, Guid decisionId) =>
-        player == null || decisionId == Guid.Empty || (link != null && link.LocalSeat != player.PlayerId)
+        player == null || decisionId == Guid.Empty || (findLink() is IMatchLink link && link.LocalSeat != player.PlayerId)
             ? null
             : new LocalCommandBinding(this, new GameCommandActor(player.PlayerId), decisionId);
 
-    // A guest only asks. The answer and the new state come from the host.
+    // A guest only asks. The answer and the new state come from the host. A guest can become the host meanwhile.
     internal void Submit(GameCommandActor actor, GameCommand command, Action<GameCommandResult> completed)
     {
-        if (link?.IsHost == false) link.Send(command, completed);
+        if (findLink() is { IsHost: false } link) link.Send(command, completed);
         else
         {
             GameCommandResult result = Dispatch(actor, command);

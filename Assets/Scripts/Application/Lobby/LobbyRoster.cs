@@ -21,23 +21,39 @@ public sealed class LobbyRoster
         Commit();
     }
 
-    private LobbyRoster(LobbyRules rules, LobbyState last, string newHostKey)
+    private LobbyRoster(LobbyRules rules, LobbyState last, string newHostKey, bool keepMatch)
     {
         this.rules = rules ?? throw new ArgumentNullException(nameof(rules));
+        if (last.Find(newHostKey) == null)
+            throw new ArgumentException("The new host has no seat in this lobby.", nameof(newHostKey));
         epoch = last.Epoch + 1;
         revision = last.Revision;
-        seats.AddRange(last.Seats.Where(seat => !seat.IsHost || seat.Key == newHostKey)
-            .Select(seat => seat.WithHost(seat.Key == newHostKey)));
-        if (seats.All(seat => !seat.IsHost))
-            throw new ArgumentException("The new host has no seat in this lobby.", nameof(newHostKey));
+        if (keepMatch)
+        {
+            phase = last.Phase;
+            matchId = last.MatchId;
+            seats.AddRange(last.Seats.Select(seat => KeepInMatch(seat, seat.Key == newHostKey)));
+        }
+        else
+        {
+            seats.AddRange(last.Seats.Where(seat => !seat.IsHost || seat.Key == newHostKey)
+                .Select(seat => seat.WithHost(seat.Key == newHostKey)));
+        }
         Commit();
     }
 
+    // The seat number is the player's identity in the match, so even the lost host keeps it.
+    // Everyone else counts as away until they are back on the board of the new host.
+    private static LobbySeat KeepInMatch(LobbySeat seat, bool isNewHost) => isNewHost
+        ? seat.WithHost(true).WithStep(StartStep.MatchShown)
+        : seat.WithHost(false).WithPresence(seat.Presence == PlayerPresence.Left ? PlayerPresence.Left : PlayerPresence.Away);
+
     public LobbyState State { get; private set; }
 
-    // Continues a lobby after its host was lost. Ready flags stay and a pending start is dropped.
-    public static LobbyRoster Resume(LobbyRules rules, LobbyState last, string newHostKey) =>
-        new(rules, last, newHostKey);
+    // Continues after the host was lost. A running match goes on if the new host has it on screen.
+    // Otherwise everyone meets in the lobby: Ready flags stay and a pending start is dropped.
+    public static LobbyRoster Resume(LobbyRules rules, LobbyState last, string newHostKey, Guid shownMatch = default) =>
+        new(rules, last, newHostKey, last.Phase == LobbyPhase.Playing && last.MatchId == shownMatch);
 
     public LobbyResult CanStart =>
         phase != LobbyPhase.Open ? LobbyResult.AlreadyStarting :

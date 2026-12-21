@@ -13,7 +13,8 @@ internal static class OnlineMatchPresenter
             IsWaiting = !playing,
             Heading = migrating ? "THE HOST LEFT" : running ? "ONE MOMENT" : "WAITING FOR PLAYERS",
             Players = lobby == null || running ? string.Empty : string.Join("\n", lobby.Seats.Select(Describe)),
-            Status = migrating ? "Finding a new host. Everyone returns to the lobby."
+            Status = migrating ? running ? "Finding a new host. The match goes on in a moment."
+                    : "Finding a new host. Everyone returns to the lobby."
                 : running ? "Connecting you with the running match."
                 : "The match starts when everyone is ready.",
             CanLeave = connection == NetworkConnectionState.Connected,

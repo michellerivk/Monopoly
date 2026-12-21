@@ -39,7 +39,8 @@ public sealed class AbsentPlayers
     {
         foreach (LobbySeat seat in state.Seats)
         {
-            if (seat.Presence == PlayerPresence.Connected) awaySince.Remove(seat.Key);
+            // The host is only marked as away for a moment while leaving.
+            if (seat.Presence == PlayerPresence.Connected || seat.IsHost) awaySince.Remove(seat.Key);
             else if (!awaySince.ContainsKey(seat.Key)) awaySince.Add(seat.Key, now);
         }
     }
@@ -48,7 +49,7 @@ public sealed class AbsentPlayers
     {
         for (int seat = 0; seat < state.Seats.Count; seat++)
         {
-            if (!HasWaitedLongEnough(state.Seats[seat], now)) continue;
+            if (!awaySince.ContainsKey(state.Seats[seat].Key) || !HasWaitedLongEnough(state.Seats[seat], now)) continue;
             GameCommand move = scene.ChooseMoveFor(seat);
             if (move == null) continue;
 

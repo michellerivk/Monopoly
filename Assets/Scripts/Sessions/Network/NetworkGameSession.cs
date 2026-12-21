@@ -12,6 +12,7 @@ public sealed class NetworkGameSession : MonoBehaviour
 {
     private const int MaxRoomCodeAttempts = 5;
     private const double GoodbyeSeconds = 1;
+    private const double HostGoodbyeSeconds = 0.4;
 
     [SerializeField] private NetworkProjectConfigAsset networkProjectConfig;
 
@@ -105,14 +106,16 @@ public sealed class NetworkGameSession : MonoBehaviour
         if (State == NetworkConnectionState.Connected) await StopAsync(SessionFailure.None);
     }
 
-    // Tells the host that this is no lost connection, so the others do not wait for nothing.
+    // Tells the others that this is no lost connection, so they do not wait for nothing.
     private async Task SayGoodbyeAsync()
     {
-        if (Lobby?.IsHost != false || Lobby.State?.Phase != LobbyPhase.Playing) return;
+        if (Lobby?.State?.Phase != LobbyPhase.Playing) return;
 
-        Lobby.Submit(LobbyRequest.LeaveMatch());
-        double until = Now + GoodbyeSeconds;
-        while (!destroyed && Now < until && Lobby?.LocalSeat?.Presence == PlayerPresence.Connected)
+        // A guest waits for the answer. Nobody answers the host, so its message just gets time to go out.
+        bool isHost = Lobby.IsHost;
+        Lobby.SayGoodbye();
+        double until = Now + (isHost ? HostGoodbyeSeconds : GoodbyeSeconds);
+        while (!destroyed && Now < until && (isHost || Lobby?.LocalSeat?.Presence == PlayerPresence.Connected))
             await Awaitable.NextFrameAsync();
     }
 
@@ -150,6 +153,7 @@ public sealed class NetworkGameSession : MonoBehaviour
     private async Task MigrateAsync(HostMigrationToken migration)
     {
         LobbyState last = Lobby?.State;
+        Guid shownMatch = Match?.ShownMatch ?? Guid.Empty;
         FusionRunnerAttempt lostAttempt = attempt;
         attempt = null;
         transport = null;
@@ -170,9 +174,9 @@ public sealed class NetworkGameSession : MonoBehaviour
         }, SessionFailure.HostMigrationFailed, TimeSpan.FromSeconds(timeouts.Migration));
 
         if (failure == SessionFailure.None)
-            OpenLobby(last != null ? OnlineLobby.Resume(transport, rules, localKey, last, timeouts.LobbyReturn)
+            OpenLobby(last != null ? OnlineLobby.Resume(transport, rules, localKey, last, timeouts.LobbyReturn, shownMatch)
                 : attempt.Runner.IsServer ? OnlineLobby.Host(transport, rules, localKey, localName, timeouts.LobbyReturn)
-                : OnlineLobby.Join(transport, localKey, localName));
+                : OnlineLobby.Join(transport, localKey, localName), shownMatch);
         await FinishStartAsync(failure);
     }
 
@@ -286,12 +290,12 @@ public sealed class NetworkGameSession : MonoBehaviour
         return result;
     }
 
-    private void OpenLobby(OnlineLobby lobby)
+    private void OpenLobby(OnlineLobby lobby, Guid shownMatch = default)
     {
         CloseLobby();
         Lobby = lobby;
         Lobby.Changed += NotifyChanged;
-        Match = new OnlineMatch(lobby);
+        Match = new OnlineMatch(lobby, shownMatch);
         matchStart = new MatchStart(lobby, Match, timeouts.StartStep);
         absentPlayers = new AbsentPlayers(lobby, timeouts.Absence);
         connectionLoss = SessionFailure.None;

@@ -87,6 +87,35 @@ namespace Monopoly.Tests
             yield return WaitFor(() => ActivityText() == null);
         }
 
+        [UnityTest]
+        public IEnumerator AGuestsBoardGoesOnAsTheHost()
+        {
+            yield return Load(3);
+            int active = Game.ActivePlayerIndex;
+            Turns.RollDice(new DiceRoll(1, 2));
+            yield return WaitFor(() => Turns.Phase == TurnPhase.ResolvingSpace);
+            MatchSnapshot offered = Game.CaptureSnapshot();
+
+            var guest = new RecordingMatchLink { LocalSeat = active };
+            var players = new PlayerSetupData(offered.Players.Select(player => new PlayerSetupEntry(player.DisplayName, player.PawnId)));
+            MatchLaunchInput.Stage(MatchLaunch.Online(offered.MatchId, players, guest));
+            yield return GameplayFlowScene.ReplaceScene();
+            yield return null;
+            Show(JsonMatchStateCodec.Write(offered));
+            Object.FindAnyObjectByType<PropertyUIController>().Buy();
+            Assert.That(guest.Sent.Count, Is.EqualTo(1));
+            Assert.That(Board.BoardState.GetOwner(PropertyAt(3)), Is.Null, "The host was lost before it answered.");
+
+            MatchUpdate shared = null;
+            Game.Updated += update => shared = update;
+            Game.ContinueWith(new RecordingMatchLink { IsHost = true, LocalSeat = active });
+            Object.FindAnyObjectByType<PropertyUIController>().Buy();
+            Assert.That(Board.BoardState.GetOwner(PropertyAt(3)), Is.SameAs(Player(active)));
+            Assert.That(shared?.Revision, Is.EqualTo(offered.Revision + 1), "The others have to hear about it.");
+            Turns.EndTurn();
+            Assert.That(Game.ActivePlayerIndex, Is.EqualTo((active + 1) % 3));
+        }
+
         // Three players who are all away: the rules must accept every simple move, whatever happens.
         [UnityTest]
         public IEnumerator SimpleMovesKeepARealMatchGoing()

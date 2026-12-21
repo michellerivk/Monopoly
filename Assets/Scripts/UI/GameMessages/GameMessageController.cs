@@ -51,6 +51,9 @@ public sealed class GameMessageController : MonoBehaviour
         messageQueue?.Clear();
     }
 
+    // For news that is not part of the match itself.
+    internal void ShowNotice(string message) => QueueMessage(message);
+
     private void HandleEvent(MatchEvent matchEvent)
     {
         string message = Describe(matchEvent);

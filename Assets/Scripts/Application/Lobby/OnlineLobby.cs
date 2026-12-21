@@ -25,12 +25,16 @@ public sealed class OnlineLobby
         this.roster = roster;
         this.returnSeconds = returnSeconds;
         State = state;
+        IsInContact = roster != null;
     }
 
     public LobbyState State { get; private set; }
     public LobbyResult LastResult { get; private set; }
     public SessionFailure Failure { get; private set; }
     public bool IsHost => roster != null;
+
+    // A guest's first state proves that the host knows this connection. Earlier messages could get lost.
+    public bool IsInContact { get; private set; }
     public LobbySeat LocalSeat => State?.Find(localKey);
     public LobbyResult CanStart => !IsHost ? LobbyResult.HostOnly
         : away.Count > 0 ? LobbyResult.PlayersNotReady : roster.CanStart;
@@ -51,15 +55,19 @@ public sealed class OnlineLobby
 
     // Continues after the host was lost. The new host gives everyone else some time to come back.
     public static OnlineLobby Resume(IRoomTransport transport, LobbyRules rules, string localKey, LobbyState last,
-        double returnSeconds)
+        double returnSeconds, Guid shownMatch = default)
     {
         if (!transport.IsHost)
             return new OnlineLobby(transport, localKey, null, last, 0) { wantedName = last.Find(localKey)?.Name };
 
-        LobbyRoster roster = LobbyRoster.Resume(rules, last, localKey);
+        LobbyRoster roster = LobbyRoster.Resume(rules, last, localKey, shownMatch);
         var lobby = new OnlineLobby(transport, localKey, roster, roster.State, returnSeconds);
-        foreach (LobbySeat seat in roster.State.Seats)
-            if (seat.Key != localKey) lobby.away.Add(seat.Key, null);
+        // A running match keeps every seat anyway. In the lobby they are only held for a while.
+        if (roster.State.Phase == LobbyPhase.Open)
+        {
+            foreach (LobbySeat seat in roster.State.Seats)
+                if (seat.Key != localKey) lobby.away.Add(seat.Key, null);
+        }
         return lobby;
     }
 
@@ -95,6 +103,13 @@ public sealed class OnlineLobby
     public void CancelStart()
     {
         if (IsHost) Report(roster.CancelStart());
+    }
+
+    // A player who leaves a running match on purpose says so, and nobody waits for them. The match itself goes on.
+    public void SayGoodbye()
+    {
+        if (IsHost) roster.MarkAway(localKey, PlayerPresence.Left);
+        else Submit(LobbyRequest.LeaveMatch());
     }
 
     public void SendToHost(byte[] data)
@@ -219,7 +234,9 @@ public sealed class OnlineLobby
                 Failure = SessionFailure.IncompatibleVersion;
             else if (LobbyMessages.TryDecode(message.Data, out LobbyState state))
             {
-                if (!state.IsNewerThan(State)) continue;
+                // The first state on a connection always counts. After two lost hosts in a row the second one can know less.
+                if (IsInContact && !state.IsNewerThan(State)) continue;
+                IsInContact = true;
                 State = state;
                 SendWantedName();
             }

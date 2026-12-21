@@ -11,6 +11,7 @@ public sealed class OnlineMatchDirector : MonoBehaviour, IMatchScene
     private Guid opened;
     private LocalGameSession game;
     private OnlineMatchPanel panel;
+    private OnlineMatch connection;
     private JsonSavedSeatStore savedSeat;
     private bool isSeatSaved;
     private bool leaving;
@@ -28,17 +29,16 @@ public sealed class OnlineMatchDirector : MonoBehaviour, IMatchScene
 
         RememberTheSeat();
         FollowTheRoom();
+        FollowTheHost();
         if (opened != Guid.Empty && panel == null) OpenPanel();
     }
 
     // The way back is only worth keeping while a match runs and has no winner yet.
-    // A host has none: until Milestone 9 the match ends when the host leaves.
     private void RememberTheSeat()
     {
         if (session.State != NetworkConnectionState.Connected || session.Lobby?.State == null) return;
 
-        bool isPlaying = session.Lobby.State.Phase == LobbyPhase.Playing && !session.Lobby.IsHost &&
-            (game == null || !game.IsGameOver);
+        bool isPlaying = session.Lobby.State.Phase == LobbyPhase.Playing && (game == null || !game.IsGameOver);
         if (isPlaying == isSeatSaved) return;
 
         isSeatSaved = isPlaying;
@@ -69,6 +69,33 @@ public sealed class OnlineMatchDirector : MonoBehaviour, IMatchScene
         scenes.LoadMainMenu();
     }
 
+    // After the host was lost the board stays open and goes on with the new connection.
+    private void FollowTheHost()
+    {
+        if (game == null || session.Match == null || ReferenceEquals(session.Match, connection)) return;
+
+        connection = session.Match;
+        game.ContinueWith(connection);
+        ConnectExits();
+        if (connection.IsHost && session.Lobby.State.Phase == LobbyPhase.Playing)
+            Announce("The host left. You are the host now.");
+    }
+
+    private void ConnectExits() => FindAnyObjectByType<GameFinishedController>(FindObjectsInactive.Include)
+        ?.UseOnlineExits(session.Lobby?.IsHost == true ? EndMatch : null, Leave);
+
+    private void EndMatch() => session.Lobby?.CancelStart();
+
+    private void AnnounceNewHost(bool isUndone)
+    {
+        string name = session.Lobby?.State?.Seats.FirstOrDefault(seat => seat.IsHost)?.Name;
+        Announce(isUndone
+            ? $"The host left. {name} is the host now. The last move was undone."
+            : $"The host left. {name} is the host now.");
+    }
+
+    private static void Announce(string message) => FindAnyObjectByType<GameMessageController>()?.ShowNotice(message);
+
     private Guid MatchToShow()
     {
         if (session.State is not (NetworkConnectionState.Connected or NetworkConnectionState.Migrating)) return Guid.Empty;
@@ -89,9 +116,8 @@ public sealed class OnlineMatchDirector : MonoBehaviour, IMatchScene
         if (!IsReady(opened)) return;
 
         panel = FindAnyObjectByType<OnlineMatchPanel>(FindObjectsInactive.Include);
-        if (panel != null) panel.Open(session, Leave, session.Lobby.CancelStart);
-        FindAnyObjectByType<GameFinishedController>(FindObjectsInactive.Include)
-            ?.UseOnlineExits(session.Lobby.IsHost ? session.Lobby.CancelStart : null, Leave);
+        if (panel != null) panel.Open(session, Leave, EndMatch);
+        ConnectExits();
     }
 
     private async void Leave()
@@ -116,11 +142,17 @@ public sealed class OnlineMatchDirector : MonoBehaviour, IMatchScene
     private void FindGame()
     {
         game = FindAnyObjectByType<LocalGameSession>();
-        if (game != null && session.Match.IsHost) game.Updated += Share;
+        if (game == null) return;
+
+        connection = session.Match;
+        game.Updated += Share;
     }
 
-    // Runs after every move the host has accepted, whoever made it.
-    private void Share(MatchUpdate update) => session.Match?.Share(Pack(update));
+    // Runs after every move this board has decided, whoever made it. A guest's board never decides one.
+    private void Share(MatchUpdate update)
+    {
+        if (session.Match?.IsHost == true) session.Match.Share(Pack(update));
+    }
 
     public SharedMatchState Capture() => Pack(null);
 
@@ -147,8 +179,16 @@ public sealed class OnlineMatchDirector : MonoBehaviour, IMatchScene
 
         try
         {
-            // Someone who comes back has no earlier state on screen that a move could continue.
-            game.ApplySnapshot(snapshot, session.Match.IsShown ? update : null);
+            if (session.Match.IsShown)
+            {
+                game.ApplySnapshot(snapshot, update);
+                return true;
+            }
+
+            // The first state from this host does not continue what is on screen, so it is shown at once.
+            long before = game.CurrentPlayer == null ? -1 : game.CaptureSnapshot().Revision;
+            game.ApplySnapshot(snapshot);
+            if (before >= 0) AnnounceNewHost(isUndone: before > snapshot.Revision);
             return true;
         }
         catch (InvalidOperationException error)

@@ -23,6 +23,7 @@ namespace Monopoly.Tests
         private NetworkGameSession host;
         private NetworkGameSession guest;
         private RemoteMatchScene guestScene;
+        private SavedSeat formerSeat;
 
         [UnityTest, Timeout(280000)]
         public IEnumerator TwoPlayersPlayLeaveReturnAndSurviveTheHost()
@@ -56,13 +57,9 @@ namespace Monopoly.Tests
             Report("The host ended the match for both.");
 
             yield return StartMatch();
-            float lostAt = Time.realtimeSinceStartup;
-            yield return Complete(host.LeaveAsync(), "The host did not leave.");
-            yield return Until(() => guest.State == NetworkConnectionState.Connected && guest.Lobby?.IsHost == true,
-                "The guest did not become the new host.", 60f);
-            Assert.That(guest.Lobby.State.Phase, Is.EqualTo(LobbyPhase.Open));
-            Assert.That(guest.Lobby.LocalSeat.Name, Is.EqualTo("Noa"));
-            Report($"The guest took over the room after {Time.realtimeSinceStartup - lostAt:F1} s.");
+            yield return PlayMoves(4);
+            yield return LoseTheHostAndGoOn();
+            yield return BringTheFormerHostBack();
             Assert.That(ownErrors, Is.Empty);
         }
 
@@ -102,12 +99,7 @@ namespace Monopoly.Tests
             Assert.That(host.Lobby.State.Phase, Is.EqualTo(LobbyPhase.Playing), "The match must go on.");
 
             // Play until the match waits for the guest. From there the host has to continue alone.
-            for (MatchSnapshot now = Game.CaptureSnapshot(); ; now = Game.CaptureSnapshot())
-            {
-                (int player, GameCommand command) = SimpleMatchPlayer.Choose(now, other => Player(other).CurrentSpaceIndex);
-                if (player == 1) break;
-                Assert.That(LocalCommandFlowTests.DispatcherFor(Game).Dispatch(new GameCommandActor(0), command).IsAccepted, Is.True);
-            }
+            PlayUntilItIsUpTo(1);
             long waiting = Game.CaptureSnapshot().Revision;
             yield return Until(() => Game.CaptureSnapshot().Revision > waiting, "Nobody played for the missing guest.");
 
@@ -121,6 +113,63 @@ namespace Monopoly.Tests
             yield return Until(() => guestScene.Snapshot.Revision == Game.CaptureSnapshot().Revision, "The guest is behind.");
             AssertSameMatch();
             Report($"The host played for the missing guest, who was back after {Time.realtimeSinceStartup - returnedAt:F1} s.");
+        }
+
+        // The board of this one Unity changes hands with the host. The host's director would close it.
+        private IEnumerator LoseTheHostAndGoOn()
+        {
+            formerSeat = host.DescribeSeat();
+            host.GetComponent<OnlineMatchDirector>().enabled = false;
+            Guid match = guest.Lobby.State.MatchId;
+            float lostAt = Time.realtimeSinceStartup;
+            yield return Complete(host.LeaveAsync(), "The host did not leave.");
+            yield return Until(() => guest.State == NetworkConnectionState.Connected && guest.Lobby?.IsHost == true,
+                "The guest did not become the new host.", 60f);
+            Assert.That(guest.Lobby.State.Phase, Is.EqualTo(LobbyPhase.Playing), "The match must go on.");
+            Assert.That(guest.Lobby.State.MatchId, Is.EqualTo(match));
+            Assert.That(Names(guest), Is.EqualTo("Dana, Noa"), "Every seat must stay where it was.");
+            Assert.That(guest.Lobby.State.Seats[0].Presence, Is.EqualTo(PlayerPresence.Left));
+            guest.MatchScene = new TakenOverBoard(Game, guest, guestScene.Snapshot);
+            Report($"The guest took over the running match after {Time.realtimeSinceStartup - lostAt:F1} s.");
+
+            PlayUntilItIsUpTo(0);
+            long waiting = Game.CaptureSnapshot().Revision;
+            yield return Until(() => Game.CaptureSnapshot().Revision > waiting, "Nobody played for the former host.");
+        }
+
+        private IEnumerator BringTheFormerHostBack()
+        {
+            var formerHostScene = new RemoteMatchScene(host);
+            host.MatchScene = formerHostScene;
+            yield return Complete(host.RejoinAsync(formerSeat), "The former host did not reconnect.");
+            Assert.That(host.State, Is.EqualTo(NetworkConnectionState.Connected), $"Rejoining failed: {host.Failure}");
+            yield return Until(() => guest.Lobby.State.Seats[0].Presence == PlayerPresence.Connected && formerHostScene.Snapshot != null,
+                "The former host did not get back into the match.");
+            Assert.That(host.Lobby.IsHost, Is.False);
+
+            for (int move = 0; move < 3; move++)
+            {
+                PlayUntilItIsUpTo(0);
+                MatchSnapshot now = Game.CaptureSnapshot();
+                yield return Until(() => formerHostScene.Snapshot.Revision == now.Revision, "The former host is behind.");
+                Assert.That(RecordedMatch.Encode(formerHostScene.Snapshot), Is.EqualTo(RecordedMatch.Encode(now)));
+                GameCommandResult? answer = null;
+                host.Match.Send(SimpleMatchPlayer.Choose(now, player => Player(player).CurrentSpaceIndex).Move, result => answer = result);
+                yield return Until(() => answer.HasValue, "The former host got no answer.");
+                Assert.That(answer.Value.IsAccepted, Is.True, $"Move of the former host: {answer.Value.Status}");
+            }
+            Report("The former host came back as a guest and played on.");
+        }
+
+        private static void PlayUntilItIsUpTo(int seat)
+        {
+            while (true)
+            {
+                (int player, GameCommand move) = SimpleMatchPlayer.Choose(Game.CaptureSnapshot(), other => Player(other).CurrentSpaceIndex);
+                if (player == seat) return;
+                GameCommandResult result = LocalCommandFlowTests.DispatcherFor(Game).Dispatch(new GameCommandActor(player), move);
+                Assert.That(result.IsAccepted, Is.True, $"{move.Kind} by seat {player}: {result.Status}");
+            }
         }
 
         private IEnumerator Join(string code)

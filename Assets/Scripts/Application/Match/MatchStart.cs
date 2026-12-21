@@ -25,7 +25,7 @@ public sealed class MatchStart
     public void Tick(double now, IMatchScene scene)
     {
         LobbyState state = lobby.State;
-        if (state == null || state.Phase == LobbyPhase.Open) return;
+        if (state == null || state.Phase == LobbyPhase.Open || !lobby.IsInContact) return;
 
         if (state.MatchId != matchId) Begin(state.MatchId);
         if (lobby.IsHost && state.IsStarting && IsLate(state, now))

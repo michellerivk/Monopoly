@@ -172,15 +172,16 @@ namespace Monopoly.Tests
         }
 
         [Test]
-        public void LosingTheHostDuringAMatchReopensTheLobby()
+        public void LosingTheHostWhileStartingReopensTheLobby()
         {
+            noa.OpensScenes = false;
             host.Lobby.Start();
             Run(host, alex, noa);
+            Assert.That(alex.Phase, Is.EqualTo(LobbyPhase.Loading));
 
-            SimulatedTransport newHost = room.Migrate("a");
-            alex = new SimulatedPlayer(OnlineLobby.Resume(newHost, Rules, "a", alex.Lobby.State, ReturnSeconds), newHost, StepSeconds);
-            SimulatedTransport returned = room.Connect("b");
-            noa = new SimulatedPlayer(OnlineLobby.Resume(returned, Rules, "b", noa.Lobby.State, ReturnSeconds), returned, StepSeconds);
+            alex.ContinueWith(room.Migrate("a"), Rules, ReturnSeconds);
+            noa.OpensScenes = true;
+            noa.ContinueWith(room.Connect("b"), Rules, ReturnSeconds);
             Run(alex, noa);
 
             Assert.That(alex.Lobby.IsHost, Is.True);
