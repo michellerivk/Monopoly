@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ece4c9e3f5576b6768b5ec36aa813bc, type: 3}
+  m_Name: Control Icons
+  m_EditorClassIdentifier: GameControls::GameControls.ControlIconsSO
+  icons:
+  - buttons:
+    - "A"
+    - "Button South"
+    picture: {fileID: 21300000, guid: 700565ef305a9c4f84568fff8f47dae8, type: 3}
+  - buttons:
+    - "B"
+    - "Button East"
+    picture: {fileID: 21300000, guid: ded80715351480dba162e7258f5af9ce, type: 3}
+  - buttons:
+    - "X"
+    - "Button West"
+    picture: {fileID: 21300000, guid: 40d32d4fb4d0d1c7faeb188ab5aa58d1, type: 3}
+  - buttons:
+    - "Y"
+    - "Button North"
+    picture: {fileID: 21300000, guid: 77789063429a9c871d4750cffaebd048, type: 3}
+  - buttons:
+    - "Cross"
+    picture: {fileID: 21300000, guid: 2be37141e3d760f57a6cddf59fba588c, type: 3}
+  - buttons:
+    - "Circle"
+    picture: {fileID: 21300000, guid: 8aa4e8e9c12af0c20f2682c22048ed90, type: 3}
+  - buttons:
+    - "Square"
+    picture: {fileID: 21300000, guid: 47cc6a9e0cee906be847cde43612e049, type: 3}
+  - buttons:
+    - "Triangle"
+    picture: {fileID: 21300000, guid: bc8ac12f7bc7a65767a7c22762022b4d, type: 3}
+  - buttons:
+    - "Menu"
+    - "Options"
+    - "Start"
+    picture: {fileID: 21300000, guid: 270236f046c0c527ba9b853259b9961e, type: 3}
+  - buttons:
+    - "Plus"
+    picture: {fileID: 21300000, guid: 90763ac15e82d0a6bdab352c4f441895, type: 3}

@@ -228,20 +228,20 @@ All players ran on one computer, connected through Photon.
 
 **[GameFeedback](Assets/GameFeedback)** moves UI elements: buttons that react to the pointer, windows that pop in, amounts that count up, and particles. The motion maths is in plain classes that can be tested without a scene.
 
-**[GameControls](Assets/GameControls)** makes windows usable with a controller. Unity's own navigation looks at every button on the screen, including those behind an open window. Here each window is a [`ControlArea`](Assets/GameControls/Runtime/ControlArea.cs) with a starting button and a back button, and the selection stays inside the one that opened last. A single frame shows the selected button and disappears when the mouse is used. The right stick scrolls lists, and a number pad opens for amounts. On the board, [`BoardCursor`](Assets/Scripts/UI/Controls/BoardCursor.cs) moves a marker from space to space. It belongs to the game, not to the module.
+**[GameControls](Assets/GameControls)** makes windows usable with a controller. Unity's own navigation looks at every button on the screen, including those behind an open window. Here each window is a [`ControlArea`](Assets/GameControls/Runtime/ControlArea.cs) with a starting button and a back button, and the selection stays inside the one that opened last. A single frame shows the selected button and disappears when the mouse is used. The right stick scrolls lists, and keys on the screen open for amounts, names and room codes. Hints show the symbols of the controller in use. They are found by the name that Unity gives each button, so [one asset](Assets/GameControls/Runtime/ControlIconsSO.cs) covers Xbox, PlayStation and Nintendo, where A and B are swapped. On the board, [`BoardCursor`](Assets/Scripts/UI/Controls/BoardCursor.cs) moves a marker from space to space. It belongs to the game, not to the module.
 
 None of these modules references the game or Photon, so the folders can be copied into another project.
 
 ## 11. Tests
 
-The project has 599 tests in [Assets/Tests/Editor](Assets/Tests/Editor).
+The project has 630 tests in [Assets/Tests/Editor](Assets/Tests/Editor).
 
 | Kind | What it covers |
 | --- | --- |
 | Rules | Rent, auctions, trades, jail, debts, rollbacks and saves. Most need no scene. |
 | Simulated rooms | Lobby, starting, reconnecting and host loss with [simulated players](Assets/Tests/Editor/Online/SimulatedTransport.cs), including late, repeated and damaged messages |
 | Scene flows | Play Mode in the real scenes, up to [600 moves with nine players](Assets/Tests/Editor/Online/FullTableTests.cs) |
-| Simulated controller | [Starting a local game](Assets/Tests/Editor/Controls/ControllerMenuTests.cs) from the main menu, and [a turn with a purchase, looking at the board, and typing an amount](Assets/Tests/Editor/Controls/ControllerMatchTests.cs), all without a mouse |
+| Simulated controller | [Starting a local game](Assets/Tests/Editor/Controls/ControllerMenuTests.cs) from the main menu, and [a turn with a purchase, looking at the board, and typing an amount](Assets/Tests/Editor/Controls/ControllerMatchTests.cs), and [typing a name](Assets/Tests/Editor/Controls/ControllerTypingTests.cs), all without a mouse |
 | Prefab checks | Every button has its sound and feedback, a controller can reach every button in the menus and match windows, every property has a row in the trading window, and the How to Play amounts match the rules |
 | Real connections | [Two](Assets/Tests/Editor/Online/RealConnectionTests.cs) and [nine](Assets/Tests/Editor/Online/NinePlayerConnectionTests.cs) players over Photon. They need the internet, so they are started by hand. |
 

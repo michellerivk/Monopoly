@@ -52,6 +52,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "Erase",
+                    "type": "Button",
+                    "id": "a438abd8-509e-4bde-a54b-27041dab46db",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "Menu",
                     "type": "Button",
                     "id": "c5a4b328-8bb1-4e07-a04a-dd0c7c4f4e69",
@@ -313,6 +322,17 @@
                     "processors": "",
                     "groups": "Gamepad",
                     "action": "Look",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "4120b878-f3ff-4ed3-a57d-13abb0e989b1",
+                    "path": "<Gamepad>/buttonWest",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Erase",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

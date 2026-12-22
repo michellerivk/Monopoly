@@ -109,6 +109,33 @@ namespace Monopoly.Tests
             Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Gameplay"));
         }
 
+        [UnityTest]
+        public IEnumerator TheCornerOfAnOnlineMatchIsVisited()
+        {
+            Object.FindAnyObjectByType<LocalMatchExit>().gameObject.SetActive(false);
+            OnlineMatchPanel panel = Object.FindAnyObjectByType<OnlineMatchPanel>(FindObjectsInactive.Include);
+            panel.transform.Find("Waiting").gameObject.SetActive(false);
+            panel.gameObject.SetActive(true);
+            yield return null;
+            Assert.That(Selected, Is.EqualTo("RollDice"));
+
+            yield return Tap(GamepadButton.Start);
+            Assert.That(Selected, Is.EqualTo("Leave Match Button"));
+            yield return Tap(GamepadButton.DpadDown);
+            Assert.That(Selected, Is.EqualTo("End Match Button"));
+
+            yield return Tap(GamepadButton.East);
+            Assert.That(Selected, Is.EqualTo("RollDice"));
+
+            yield return Tap(GamepadButton.Start);
+            panel.transform.Find("Waiting").gameObject.SetActive(true);
+            yield return null;
+            panel.transform.Find("Waiting").gameObject.SetActive(false);
+            yield return null;
+            yield return null;
+            Assert.That(Selected, Is.EqualTo("RollDice"), "Nobody should return to Leave by surprise.");
+        }
+
         private static string ShownProperty
         {
             get

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace GameControls
 {
@@ -13,23 +14,30 @@ namespace GameControls
         [NonSerialized] private readonly AreaStack<ControlArea> areas = new AreaStack<ControlArea>();
         [NonSerialized] private readonly List<ITextKeys> textKeys = new List<ITextKeys>();
         [NonSerialized] private bool usesController;
+        [NonSerialized] private InputDevice controller;
 
         public event Action ModeChanged;
 
         // True as well while the arrow keys are used.
-        public bool UsesController
-        {
-            get => usesController;
-            internal set
-            {
-                if (usesController == value) return;
+        public bool UsesController => usesController;
 
-                usesController = value;
-                ModeChanged?.Invoke();
-            }
-        }
+        // The one that was used last. None while the player uses the mouse or the arrow keys.
+        public InputDevice Controller => controller;
 
         public ControlArea TopArea => areas.Top;
+
+        internal void Use(bool selection, InputDevice device)
+        {
+            if (usesController == selection && controller == device) return;
+
+            usesController = selection;
+            controller = device;
+            ModeChanged?.Invoke();
+        }
+
+        // Whether the window on top lies over this part of the screen.
+        internal bool IsCovered(Component part) => TopArea != null && !part.transform.IsChildOf(TopArea.transform) &&
+            TopArea.Layer >= CanvasLayer.Of(part);
 
         internal void Open(ControlArea area, int layer) => areas.Open(area, layer);
 

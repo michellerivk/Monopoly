@@ -8,8 +8,12 @@ namespace GameControls.Editor
     // A controller without hardware. The game cannot tell it from a real one.
     public sealed class VirtualController : IDisposable
     {
-        private readonly Gamepad device = InputSystem.AddDevice<Gamepad>();
+        private readonly Gamepad device;
         private GamepadState state;
+
+        public VirtualController(string layout = "Gamepad") => device = (Gamepad)InputSystem.AddDevice(layout);
+
+        public InputDevice Device => device;
 
         public void Press(GamepadButton button) => Send(state.WithButton(button));
 

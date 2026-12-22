@@ -36,7 +36,8 @@ namespace GameControls
             TMP_InputField field = FindOpenTextField();
             bool isTyping = field != null || wasTyping;
 
-            state.UsesController = use.ShowsSelection(state.UsesController, isTyping);
+            bool showsSelection = use.ShowsSelection(state.UsesController, isTyping);
+            state.Use(showsSelection, showsSelection ? input.Controller : null);
             if (field != null) HelpTyping(field, use);
             else if (!isTyping && input.WentBack && state.TopArea != null) state.TopArea.GoBack();
 
@@ -49,7 +50,7 @@ namespace GameControls
         // Enter and Escape are handled by the text field itself.
         private void HelpTyping(TMP_InputField field, InputUse use)
         {
-            ITextKeys keys = input.IsGamepad && !wasTyping ? state.FindKeys(field) : null;
+            ITextKeys keys = input.Controller != null && !wasTyping ? state.FindKeys(field) : null;
             if (keys != null)
             {
                 field.DeactivateInputField();

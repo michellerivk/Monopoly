@@ -1169,7 +1169,7 @@ Xbox, PlayStation and Switch Pro controllers on PC. Unity's Input System already
 | --- | --- | --- |
 | 1. Menus | A local game can be started with only a controller | Built on 22 December 2026, the user tries it |
 | 2. Match | A whole local match, including the board, trades and bids | Built on 22 December 2026, the user tries it |
-| 3. Typing and hints | Names, room codes, online play and button icons | Open |
+| 3. Typing and hints | Names, room codes, online play and button icons | Built on 22 December 2026, the user tries it |
 
 ### Part 1: menus
 
@@ -1207,4 +1207,23 @@ Xbox, PlayStation and Switch Pro controllers on PC. Unity's Input System already
 | `ControlReachTests`, `ControllerMenuTests`, `ControllerMatchTests` | Need Unity, not run yet |
 | Playing a match with the on-screen controller or a real one | Not seen yet, the user tries it |
 
-**Open for part 3:** nothing on the screen says yet that Y goes to the board, and the How to Play page only mentions the mouse. Online windows, names and room codes still need a mouse and keyboard.
+### Part 3: typing and hints
+
+- **`Keyboard.prefab`** opens when a controller presses A on a name or room code. A new word starts with a capital, and Shift changes one letter. B closes it and keeps the text. For room codes, `ControlTextField` allows only capitals.
+- **X deletes** the last letter on the keyboard and the number pad.
+- **Online match:** the Menu button goes to Leave and End Match in the corner, and B or Menu returns. If a window opens in the meantime, the visit ends, so nobody returns to Leave by surprise. While players are still loading, nothing is selected, because the only button there leaves the room.
+- **The board marker** starts at the player of this computer in an online match.
+- **Hints:** a bar in the bottom right corner explains Select and Back whenever they do something. The match also shows how to get to the board. Small symbols mark the buttons for Menu and Delete. All of them disappear when the mouse or the keyboard is used.
+- **Symbols:** `Control Icons.asset` finds the picture by the name that Unity gives the button. The ten pictures were drawn for this project.
+- **How to Play** mentions the controller. A typo in the online window ("host?s room") is corrected.
+- **Scenes:** `MainMenu` holds the keyboard and `Gameplay` the number pad, because names are only typed in the menu and amounts only in a match.
+- **On-Screen Controller:** a list switches between Xbox, PlayStation and Nintendo.
+
+| Check, 22 December 2026 | Result |
+| --- | --- |
+| Every key can be reached, all ten menu views, and both views of the online corner | Checked in the Editor on copies of the scenes. The stick jumped past the space bar, which is fixed |
+| Symbols for Xbox, PlayStation and Nintendo | Checked in the Editor with simulated controllers, all fifteen are right |
+| Pictures of the keyboard, hints, online corner and How to Play | Checked. The selection frame covered a symbol, which is fixed |
+| Tests that run without Unity | 69 of 69 |
+| `ControlIconsTests`, `ControllerTypingTests`, `ControlReachTests`, `ControllerMenuTests`, `ControllerMatchTests` | Need Unity, not run yet |
+| An online match with a controller, and any real controller | Not tried yet |

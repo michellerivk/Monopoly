@@ -27,8 +27,9 @@ namespace GameControls
 
         public bool Submitted => module.submit.action.WasPerformedThisFrame();
 
-        // What was used last. The arrow keys move through the menus too, but they come with a whole keyboard.
-        public bool IsGamepad { get; private set; }
+        // Null if the mouse or the keyboard was used last. The arrow keys move through the menus too, but they come
+        // with a whole keyboard.
+        public InputDevice Controller { get; private set; }
 
         private InputAction[] OwnActions => shortcuts.Append(back).Append(scroll).Select(own => own.action).ToArray();
 
@@ -51,10 +52,12 @@ namespace GameControls
         public InputUse Read()
         {
             InputAction used = FindUsedAction();
-            bool byKeyboard = used?.activeControl?.device is Keyboard;
+            InputDevice device = used?.activeControl?.device;
+            bool byKeyboard = device is Keyboard;
             var use = new InputUse(used != null && !byKeyboard, byKeyboard, IsMouseUsed());
-            if (use.Controller) IsGamepad = true;
-            else if (use.Keyboard || use.Mouse) IsGamepad = false;
+            // A very short press has already ended here, so Unity no longer knows where it came from.
+            if (use.Controller) Controller = device ?? Controller ?? Gamepad.current;
+            else if (use.Keyboard || use.Mouse) Controller = null;
             return use;
         }
 

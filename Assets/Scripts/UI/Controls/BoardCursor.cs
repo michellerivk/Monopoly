@@ -115,8 +115,9 @@ public sealed class BoardCursor : MonoBehaviour
 
     private int FindNearPlayer()
     {
-        int player = game.CurrentPlayer == null ? 0 : game.CurrentPlayer.CurrentSpaceIndex;
-        return Mathf.Max(0, properties.FindIndex(space => space.BoardIndex >= player));
+        PlayerState player = game.LocalPlayer ?? game.CurrentPlayer;
+        int place = player == null ? 0 : player.CurrentSpaceIndex;
+        return Mathf.Max(0, properties.FindIndex(space => space.BoardIndex >= place));
     }
 
     // Up on the stick is away from the camera.

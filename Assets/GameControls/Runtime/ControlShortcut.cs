@@ -13,8 +13,6 @@ namespace GameControls
         [SerializeField] private InputActionReference action;
         [SerializeField] private Button button;
 
-        private bool IsCovered => state.TopArea != null && state.TopArea.Layer >= CanvasLayer.Of(this);
-
         private void Awake()
         {
             if (state == null || action == null || button == null)
@@ -23,7 +21,7 @@ namespace GameControls
 
         private void Update()
         {
-            if (action.action.WasPerformedThisFrame() && !IsCovered && ButtonPress.CanPress(button)) ButtonPress.Press(button);
+            if (action.action.WasPerformedThisFrame() && !state.IsCovered(this) && ButtonPress.CanPress(button)) ButtonPress.Press(button);
         }
     }
 }

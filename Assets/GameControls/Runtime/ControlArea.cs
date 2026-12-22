@@ -27,6 +27,9 @@ namespace GameControls
         // Off while going back would lose something, such as the place in an online room.
         public bool CanGoBack { get; set; } = true;
 
+        // Whether the Back button does anything here.
+        public bool OffersBack => CanGoBack && (WentBack != null || ButtonPress.CanPress(backButton));
+
         public bool IsOnTop => state.TopArea == this;
 
         internal int Layer => CanvasLayer.Of(this);

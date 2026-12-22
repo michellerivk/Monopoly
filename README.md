@@ -16,6 +16,7 @@ A 3D Monopoly game for 2–9 players, made in Unity as a portfolio project. Play
 - **The full game:** auctions, trades, mortgages, houses and hotels, jail, Chance and Community Chest, debts and bankruptcy.
 - **Local play** for 2–4 players, with autosave and continue.
 - **Online play** for 2–9 players with room codes, a lobby, reconnection and host migration.
+- **Controller support** for Xbox, PlayStation and Nintendo controllers, with an on-screen keyboard and matching button symbols.
 - **One set of rules for both modes.** Local and online matches run the same commands, validation and state.
 - **500+ automated tests**, from single rules to whole matches over a real connection.
 
@@ -54,7 +55,7 @@ flowchart TD
     Game["Game<br/>scenes, UI, animation, property rules"] --> App["Application<br/>commands, turns, snapshots, lobby"]
     Game --> Infra["Infrastructure<br/>JSON and save files"]
     Game --> Net["Fusion<br/>rooms and messages"]
-    Game --> Kits["GameAudio and GameFeedback<br/>reusable in other projects"]
+    Game --> Kits["GameAudio, GameFeedback, GameControls<br/>reusable in other projects"]
     Infra --> App
     Net --> App
     App --> Domain["Domain<br/>dice, movement"]

@@ -22,12 +22,14 @@ namespace Monopoly.Tests
 
         [TestCase("MenuCard"), TestCase("HostOrJoin"), TestCase("Settings Window"), TestCase("How To Play Window")]
         [TestCase("Player Setup Screen"), TestCase("Pawn Choice Dialog"), TestCase("Online Room Setup"), TestCase("Region Options")]
+        [TestCase("Keyboard/Window")]
         public void EveryButtonOfAMenuCanBeReached(string window) => CheckReach("MainMenu", window);
 
         [TestCase("PlayerHUD/Canvas"), TestCase("PropertiesPanel"), TestCase("PurchaseUI/Canvas"), TestCase("ChanceCardPopup Variant")]
         [TestCase("CommunityChestCardPopup Variant"), TestCase("Jail Choice Panel"), TestCase("Property Auction Panel")]
         [TestCase("Property Finance Panel"), TestCase("Property Development Window"), TestCase("Property Details Card")]
         [TestCase("Trade Window"), TestCase("Game Finished Screen"), TestCase("Local Match Exit/Window"), TestCase("Number Pad/Window")]
+        [TestCase("Online Match Panel")]
         public void EveryButtonOfAMatchWindowCanBeReached(string window) => CheckReach("Gameplay", window);
 
         [TestCase("PurchaseUI/Canvas"), TestCase("Jail Choice Panel"), TestCase("Property Auction Panel")]
@@ -36,6 +38,17 @@ namespace Monopoly.Tests
             OpenACopy("Gameplay");
             var area = new SerializedObject(Find<ControlArea>(window));
             Assert.That(area.FindProperty("backButton").objectReferenceValue, Is.Null);
+        }
+
+        [Test]
+        public void NobodyLeavesByAccidentWhileWaitingForPlayers()
+        {
+            OpenACopy("Gameplay");
+            ControlArea area = Find<ControlArea>("Online Match Panel/Waiting");
+            area.transform.parent.gameObject.SetActive(true);
+
+            Assert.That(area.FindSelected(), Is.Null);
+            Assert.That(area.FindFirst().name, Is.EqualTo("Leave Button"));
         }
 
         private void OpenACopy(string name)

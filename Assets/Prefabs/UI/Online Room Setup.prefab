@@ -788,7 +788,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Use the region shown in the host?s room.
+  m_text: Use the region shown in the host's room.
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 303ce4ba053ee0140b9b01f5c08fe459, type: 2}
   m_sharedMaterial: {fileID: 4268321466485964262, guid: 303ce4ba053ee0140b9b01f5c08fe459, type: 2}
@@ -1541,6 +1541,7 @@ GameObject:
   - component: {fileID: 50000019}
   - component: {fileID: 50000020}
   - component: {fileID: 50000021}
+  - component: {fileID: 940393592947451666}
   m_Layer: 5
   m_Name: Room Code
   m_TagString: Untagged
@@ -19192,3 +19193,17 @@ MonoBehaviour:
   - {fileID: 50000063}
   backButton: {fileID: 50000054}
   remembersChoice: 0
+--- !u!114 &940393592947451666
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 50000017}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59a580a70231be5fb01f275127daa305, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameControls::GameControls.ControlTextField
+  title: ROOM CODE
+  onlyCapitals: 1

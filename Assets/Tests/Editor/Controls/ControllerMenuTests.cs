@@ -23,9 +23,11 @@ namespace Monopoly.Tests
         public IEnumerator ALocalGameStartsWithoutAMouse()
         {
             Assert.That(Selected, Is.Null, "Nothing is selected before the controller is touched.");
+            Assert.That(GameObject.Find("Hints"), Is.Null, "Nobody needs hints for a controller yet.");
 
             yield return Tap(GamepadButton.South);
             Assert.That(Selected, Is.EqualTo("Play Local Button"));
+            Assert.That(GameObject.Find("Hints"), Is.Not.Null);
 
             yield return Tap(GamepadButton.South);
             Assert.That(Selected, Is.EqualTo("Player Count Slider"));

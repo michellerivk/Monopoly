@@ -17,11 +17,18 @@ namespace GameControls
         [SerializeField] private ControlKey[] keys;
         [SerializeField] private Button eraseButton;
         [SerializeField] private Button doneButton;
-        [Tooltip("For number fields only.")]
+        [Tooltip("For number fields only. Otherwise for all other fields.")]
         [SerializeField] private bool onlyNumbers;
+
+        [Header("Letters")]
+        [Tooltip("Empty if there are only numbers.")]
+        [SerializeField] private ControlShift shift;
+        [Tooltip("Empty if it is the same for every field.")]
+        [SerializeField] private TMP_Text title;
 
         private TMP_InputField field;
         private KeyText text;
+        private string usualTitle;
 
         private void Awake()
         {
@@ -31,7 +38,8 @@ namespace GameControls
 
             foreach (ControlKey key in keys) key.Pressed += Type;
             eraseButton.onClick.AddListener(Erase);
-            doneButton.onClick.AddListener(Close);
+            doneButton.onClick.AddListener(Finish);
+            if (title != null) usualTitle = title.text;
             window.SetActive(false);
         }
 
@@ -45,15 +53,22 @@ namespace GameControls
             if (text != null && (field == null || !field.isActiveAndEnabled || !field.IsInteractable())) Close();
         }
 
-        bool ITextKeys.Fits(TMP_InputField candidate) =>
-            !onlyNumbers || candidate.contentType == TMP_InputField.ContentType.IntegerNumber;
+        bool ITextKeys.Fits(TMP_InputField candidate) => !candidate.readOnly &&
+            onlyNumbers == (candidate.contentType == TMP_InputField.ContentType.IntegerNumber);
 
         void ITextKeys.Open(TMP_InputField target)
         {
             field = target;
             text = new KeyText(target.text, target.characterLimit);
             display.text = text.Value;
+            Prepare(target.GetComponent<ControlTextField>());
             window.SetActive(true);
+        }
+
+        private void Prepare(ControlTextField special)
+        {
+            if (shift != null) shift.Begin(special != null && special.OnlyCapitals);
+            if (title != null) title.text = special == null || string.IsNullOrEmpty(special.Title) ? usualTitle : special.Title;
         }
 
         private void Type(string key)
@@ -72,6 +87,15 @@ namespace GameControls
         {
             display.text = text.Value;
             field.text = text.Value;
+            if (shift != null) shift.Follow(text.Value);
+        }
+
+        // The game may have written something else into the field in the meantime.
+        private void Finish()
+        {
+            field.text = text.Value;
+            field.onEndEdit.Invoke(text.Value);
+            Close();
         }
 
         private void Close()
