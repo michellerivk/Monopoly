@@ -600,11 +600,12 @@ The user decided on 22 December 2026 to do this once the whole game is finished.
 | Close the host's window | The other window goes on after a few seconds, and moves for the missing player after 30 seconds |
 | Start the closed game again and press **RETURN TO YOUR MATCH** | The same player is back |
 | End the current host in Task Manager | The other window takes over after about 10 seconds |
+| Play a few turns online with a controller, if one is at hand | The symbols match the controller, and every window can be used without the mouse |
 | Repeat the first three on two computers | The same results. Leave out folders with "DontShip" in their name when copying the build. |
 
 ## 13. Tests
 
-**No full test runs until the last part of the game** (the user's decision on 22 December 2026). The last one passed with 457 tests, at the end of audio Milestone A6. The final run has to cover everything built after that, together with the two Photon checks and the release build. The project now has 522 tests. Run All leaves out the two Photon checks, so the final run has to end with 520 passed, 0 failed and 2 skipped.
+**No full test runs until the last part of the game** (the user's decision on 22 December 2026). The last one passed with 457 tests, at the end of audio Milestone A6. The final run has to cover everything built after that, together with the two Photon checks and the release build. The project now has 630 tests. Run All leaves out the two Photon checks, so the final run has to end with 628 passed, 0 failed and 2 skipped.
 
 Tests live in [`Assets/Tests/Editor`](../Assets/Tests/Editor). They include rule tests and scene flows that enter Play Mode and load Gameplay. Online tests cover failure mapping, messages, room codes, player names and the room lifecycle without a Photon connection.
 
@@ -1169,7 +1170,7 @@ Xbox, PlayStation and Switch Pro controllers on PC. Unity's Input System already
 | --- | --- | --- |
 | 1. Menus | A local game can be started with only a controller | Built on 22 December 2026, the user tries it |
 | 2. Match | A whole local match, including the board, trades and bids | Built on 22 December 2026, the user tries it |
-| 3. Typing and hints | Names, room codes, online play and button icons | Built on 22 December 2026, the user tries it |
+| 3. Typing and hints | Names, room codes, online play and button icons | Built and tried on 22 December 2026 |
 
 ### Part 1: menus
 
@@ -1226,4 +1227,5 @@ Xbox, PlayStation and Switch Pro controllers on PC. Unity's Input System already
 | Pictures of the keyboard, hints, online corner and How to Play | Checked. The selection frame covered a symbol, which is fixed |
 | Tests that run without Unity | 69 of 69 |
 | `ControlIconsTests`, `ControllerTypingTests`, `ControlReachTests`, `ControllerMenuTests`, `ControllerMatchTests` | Need Unity, not run yet |
+| Typing and playing with the on-screen controller | Tried by the user on 22 December 2026, feels right |
 | An online match with a controller, and any real controller | Not tried yet |
