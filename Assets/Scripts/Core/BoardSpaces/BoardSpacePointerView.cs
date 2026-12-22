@@ -3,7 +3,7 @@ using UnityEngine.EventSystems;
 
 [RequireComponent(typeof(Collider))]
 public sealed class BoardSpacePointerView : MonoBehaviour,
-    IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
+    IPointerEnterHandler, IPointerMoveHandler, IPointerExitHandler, IPointerClickHandler
 {
     private PropertyDefinitionSO property;
     private IBoardSpaceInteractionSink interactionSink;
@@ -19,6 +19,14 @@ public sealed class BoardSpacePointerView : MonoBehaviour,
         if (property != null)
         {
             interactionSink?.Enter(property);
+        }
+    }
+
+    public void OnPointerMove(PointerEventData eventData)
+    {
+        if (property != null)
+        {
+            interactionSink?.Move(property);
         }
     }
 

@@ -23,7 +23,8 @@ public class BoardSpaceResolver : MonoBehaviour
     public RequiredPaymentService Payments => payments ??=
         new RequiredPaymentService(new BankruptcySettlementService(boardState));
     internal PropertySpaceResolver PropertyRules =>
-        propertyResolver ??= new PropertySpaceResolver(boardState, payments: Payments);
+        propertyResolver ??= new PropertySpaceResolver(boardState,
+            PropertyRentCalculatorFactory.Create(boardDefinition, boardState), payments: Payments);
 
     public void InitializePayments(RequiredPaymentService service)
     {

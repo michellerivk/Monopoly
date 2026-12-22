@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32379b69eec31df1d73998042ff17d6c, type: 3}
+  m_Name: Board Camera Feel
+  m_EditorClassIdentifier: Assembly-CSharp::BoardCameraFeelSO
+  feel:
+    reach: 0.7
+    closeness: 0.69
+    followSeconds: 0.3
+    returnSeconds: 0.35
+    waitSeconds: 1.2

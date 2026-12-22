@@ -5,11 +5,13 @@ public sealed class PropertyDevelopmentPresenter
     private readonly BoardState boardState;
     private readonly PropertyDevelopmentService developmentService;
     private readonly PropertyDevelopmentSaleService saleService;
+    private readonly PropertyRentCalculator rents;
 
     public PropertyDevelopmentPresenter(
         BoardState boardState,
         PropertyDevelopmentService developmentService,
-        PropertyDevelopmentSaleService saleService)
+        PropertyDevelopmentSaleService saleService,
+        PropertyRentCalculator rents)
     {
         this.boardState = boardState ??
             throw new ArgumentNullException(nameof(boardState));
@@ -17,6 +19,8 @@ public sealed class PropertyDevelopmentPresenter
             throw new ArgumentNullException(nameof(developmentService));
         this.saleService = saleService ??
             throw new ArgumentNullException(nameof(saleService));
+        this.rents = rents ??
+            throw new ArgumentNullException(nameof(rents));
     }
 
     public PropertyDevelopmentModel Present(
@@ -47,7 +51,7 @@ public sealed class PropertyDevelopmentPresenter
             level >= PropertyDevelopmentValidator.HotelDevelopmentLevel
                 ? "Development complete"
                 : $"Development cost: ${property.DevelopmentCost}",
-            $"Current rent: ${(boardState.Mortgages.IsMortgaged(property) ? 0 : property.GetRent(level))}",
+            $"Current rent: ${rents.Calculate(property, diceTotal: 0)}",
             FormatNextRent(property, level),
             FormatStatus(check, saleCheck, property, level),
             FormatAction(property, level),

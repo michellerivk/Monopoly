@@ -4,6 +4,7 @@ using UnityEngine;
 public sealed class PropertySpaceResolver
 {
     private readonly BoardState boardState;
+    private readonly PropertyRentCalculator rents;
     private readonly IPropertyAcquisitionResolver acquisition;
     private readonly IRequiredPaymentService payments;
 
@@ -24,10 +25,11 @@ public sealed class PropertySpaceResolver
 
     public event Action<PlayerState, PlayerState, PropertyDefinitionSO, int, bool> RentResolved;
 
-    public PropertySpaceResolver(BoardState boardState, IPropertyAcquisitionResolver acquisition = null,
-        IRequiredPaymentService payments = null)
+    public PropertySpaceResolver(BoardState boardState, PropertyRentCalculator rents,
+        IPropertyAcquisitionResolver acquisition = null, IRequiredPaymentService payments = null)
     {
         this.boardState = boardState ?? throw new ArgumentNullException(nameof(boardState));
+        this.rents = rents ?? throw new ArgumentNullException(nameof(rents));
         this.acquisition = acquisition ?? new PropertyAcquisitionResolver(this.boardState);
         this.payments = payments ?? new RequiredPaymentService(new BankruptcySettlementService(boardState));
     }
@@ -80,7 +82,7 @@ public sealed class PropertySpaceResolver
             return default;
         }
 
-        int rent = CalculateRent(property, owner, diceTotal, rentMultiplier, utilityDiceMultiplier);
+        int rent = checked(rents.Calculate(property, diceTotal, utilityDiceMultiplier) * rentMultiplier);
         return new PropertyLandingAction(false, new PaymentRequest(player, owner, rent, PaymentReason.Rent));
     }
 
@@ -95,45 +97,5 @@ public sealed class PropertySpaceResolver
             Debug.Log($"[Property] {payer.DisplayName} could not pay ${rent} rent for " +
                 $"{property.DisplayName} and was declared bankrupt.");
         boardState.Notifications.Notify(RentResolved, handler => handler(payer, owner, property, rent, result.PaidInFull));
-    }
-
-    private int CalculateRent(
-        PropertyDefinitionSO property,
-        PlayerState owner,
-        int diceTotal,
-        int rentMultiplier,
-        int utilityDiceMultiplier)
-    {
-        int baseRent;
-        switch (property.RentCalculation)
-        {
-            case RentCalculation.FixedByDevelopment:
-                int developmentLevel = boardState.GetDevelopmentLevel(property);
-                baseRent = property.GetRent(developmentLevel);
-                break;
-
-            case RentCalculation.RailroadOwnedCount:
-            {
-                int ownedRailroads = boardState.CountOwnedInGroup(owner, PropertyGroup.Railroad);
-                baseRent = checked(property.GetRent(0) * ownedRailroads);
-                break;
-            }
-
-            case RentCalculation.UtilityDiceMultiplier:
-            {
-                int ownedUtilities = boardState.CountOwnedInGroup(owner, PropertyGroup.Utility);
-                int multiplier = utilityDiceMultiplier > 0
-                    ? utilityDiceMultiplier
-                    : property.GetRent(ownedUtilities - 1);
-                baseRent = checked(diceTotal * multiplier);
-                break;
-            }
-
-            default:
-                throw new ArgumentOutOfRangeException(
-                    nameof(property), property.RentCalculation, "Unsupported rent calculation.");
-        }
-
-        return checked(baseRent * rentMultiplier);
     }
 }

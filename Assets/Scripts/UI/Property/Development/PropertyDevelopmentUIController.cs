@@ -27,7 +27,8 @@ public sealed class PropertyDevelopmentUIController : MonoBehaviour
         presenter = new PropertyDevelopmentPresenter(
             boardSpaceResolver.BoardState,
             developmentService,
-            saleService);
+            saleService,
+            PropertyRentCalculatorFactory.Create(boardView.Definition, boardSpaceResolver.BoardState));
         view.BuyRequested += BuyDevelopment;
         view.SellRequested += SellDevelopment;
         view.CloseRequested += Close;

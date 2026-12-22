@@ -57,7 +57,8 @@ namespace Monopoly.Tests
             LogAssert.Expect(LogType.Log,
                 $"[Property] {payer.DisplayName} paid $25 rent to " +
                 $"{winner.DisplayName} for {railroad.DisplayName}.");
-            new PropertySpaceResolver(resolver.BoardState).Resolve(payer, railroad, 7, () => { });
+            new PropertySpaceResolver(resolver.BoardState,
+                PropertyRentCalculatorFactory.Create(TradeTestServices.Board, resolver.BoardState)).Resolve(payer, railroad, 7, () => { });
             payer.TrySpendMoney(payer.Money);
 
             foreach (PawnController pawn in session.PawnControllers)

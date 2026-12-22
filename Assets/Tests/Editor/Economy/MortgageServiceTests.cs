@@ -63,7 +63,7 @@ namespace Monopoly.Tests
             new MortgageService(board, new PropertyGroupCatalog(Definition)).TryMortgage(owner, property);
             int callbacks = 0;
             int rentEvents = 0;
-            PropertySpaceResolver resolver = new(board);
+            PropertySpaceResolver resolver = new(board, PropertyRentCalculatorFactory.Create(Definition, board));
             resolver.RentResolved += (_, _, _, _, _) => rentEvents++;
             resolver.Resolve(visitor, property, 7, () => callbacks++);
             Assert.That(visitor.Money, Is.EqualTo(10));

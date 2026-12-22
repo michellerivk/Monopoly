@@ -12,6 +12,7 @@ public class MainMenuButtons : MonoBehaviour
     [SerializeField] private OnlineLobbyView onlineRoomSetup;
     [SerializeField] private Button rejoinButton;
     [SerializeField] private AudioSettingsWindow settings;
+    [SerializeField] private HowToPlayWindow howToPlay;
 
     private PlayerSetupController playerSetup;
     private OnlineLobbyController onlineLobby;
@@ -71,6 +72,11 @@ public class MainMenuButtons : MonoBehaviour
 
         settings.transform.SetAsLastSibling();
         settings.Open();
+    }
+
+    public void OpenHowToPlay()
+    {
+        if (howToPlay != null) howToPlay.Open();
     }
 
     public void OpenLocalLobby()

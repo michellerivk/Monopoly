@@ -46,6 +46,9 @@ public sealed class StreetRentFormattingStrategy : IPropertyRentFormattingStrate
         for (int index = 0; index < count; index++)
         {
             RentRowText.Append(rows, labels[index], MoneyText.Format(property.GetRent(index)));
+            if (index == 0)
+                RentRowText.Append(rows, "Full color group",
+                    MoneyText.Format(property.GetRent(0) * PropertyRentCalculator.CompleteGroupMultiplier));
         }
 
         return rows.ToString().TrimEnd();

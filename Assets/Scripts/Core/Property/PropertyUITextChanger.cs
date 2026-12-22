@@ -51,7 +51,8 @@ public class PropertyUITextChanger : MonoBehaviour
         }
         else if (property.RentCalculation == RentCalculation.RailroadOwnedCount)
         {
-            propertyRent.text = $"<size=70%>{MoneyText.Format(property.GetRent(0))} \u00d7 railroads owned</size>";
+            propertyRent.text = $"<size=70%>{MoneyText.Format(property.GetRent(0))} to " +
+                $"{MoneyText.Format(property.GetRent(property.RentTierCount - 1))}</size>";
         }
     }
 

@@ -11,18 +11,32 @@ public sealed class BoardSpaceInteractionRouter : MonoBehaviour,
     // While a scene closes, the pointer still leaves the space it was on, and this can already be gone.
     private bool IsListening => this != null && isActiveAndEnabled;
 
+    // Spaces then slide under a resting pointer, although the player does not point at them.
+    public bool IsViewMoving { get; set; }
+
+    private PropertyDefinitionSO missed;
+
     public void Enter(PropertyDefinitionSO property)
     {
-        if (IsListening)
-        {
-            PropertyEntered?.Invoke(property);
-        }
+        if (!IsListening) return;
+
+        missed = IsViewMoving ? property : null;
+        if (!IsViewMoving) PropertyEntered?.Invoke(property);
+    }
+
+    public void Move(PropertyDefinitionSO property)
+    {
+        if (!IsListening || IsViewMoving || missed == null || missed != property) return;
+
+        missed = null;
+        PropertyEntered?.Invoke(property);
     }
 
     public void Exit(PropertyDefinitionSO property)
     {
         if (IsListening)
         {
+            missed = null;
             PropertyExited?.Invoke(property);
         }
     }

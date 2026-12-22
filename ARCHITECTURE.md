@@ -278,7 +278,7 @@ No `NetworkObject` is used. Fusion's automatic cloud recovery stays disabled, so
 
 JSON snapshots sent as reliable data are not part of Fusion's own migration snapshot. The design relies on each client's copy.
 
-## 9. Presentation and future camera
+## 9. Presentation and camera
 
 **State** describes the match now. **Events** describe what just happened, so it can be animated.
 
@@ -288,7 +288,7 @@ JSON snapshots sent as reliable data are not part of Fusion's own migration snap
 - Rules never wait for animation, camera, audio or frame rate, and never check whether a panel exists.
 - Presentation can look up a player's pawn from `PlayerId`. The lookup exists in `LocalGameSession` and will be exposed without its rule responsibilities.
 
-A later camera reads events and the pawn lookup. It is local to each client and needs no `NetworkObject`, protocol change or `ICameraService`. It is a separate project after Milestone 10. `Follow Camera` is switched off until then, because it drew the whole scene a second time without being seen.
+The camera reads events and the pawn lookup. It is local to each client and needs no `NetworkObject`, protocol change or `ICameraService`. See section 19.
 
 ## 10. Failures
 
@@ -589,6 +589,7 @@ The user decided on 22 December 2026 to do this once the whole game is finished.
 
 | Check | Expected |
 | --- | --- |
+| Look at `Monopoly.exe` in its folder and on the taskbar | The icon with the die and the pawn (`Assets/Art/Game Icon.png`, set as the default icon in the Player settings) |
 | Host in one window, join in the other, play a few turns | Everything as in the Editor, but without the Debug Roll button |
 | Close the host's window | The other window goes on after a few seconds, and moves for the missing player after 30 seconds |
 | Start the closed game again and press **RETURN TO YOUR MATCH** | The same player is back |
@@ -597,7 +598,7 @@ The user decided on 22 December 2026 to do this once the whole game is finished.
 
 ## 13. Tests
 
-**No full test runs until the last part of the game** (the user's decision on 22 December 2026). The last one passed with 457 tests, at the end of audio Milestone A6. The final run has to cover everything built after that, together with the two Photon checks and the release build.
+**No full test runs until the last part of the game** (the user's decision on 22 December 2026). The last one passed with 457 tests, at the end of audio Milestone A6. The final run has to cover everything built after that, together with the two Photon checks and the release build. The project now has 499 tests. Run All leaves out the two Photon checks, so the final run has to end with 497 passed, 0 failed and 2 skipped.
 
 Tests live in [`Assets/Tests/Editor`](Assets/Tests/Editor). They include rule tests and scene flows that enter Play Mode and load Gameplay. Online tests cover failure mapping, messages, room codes, player names and the room lifecycle without a Photon connection.
 
@@ -607,7 +608,7 @@ Tests live in [`Assets/Tests/Editor`](Assets/Tests/Editor). They include rule te
 | --- | --- | --- |
 | AI Game Dev plugin with a rejected login | 50 in the first run, 0 in the second | Signed in again. |
 | The same plugin logging an exception when leaving Play Mode interrupts its connection | 16 in the second run | `AiGameDevLogSilencer` silences only that plugin's own logger during test runs. |
-| Two audio listeners in Gameplay, on `Main Camera` and `Follow Camera` | 10, then 36 | Removed from `Follow Camera`. Keep exactly one when the camera work starts. |
+| Two audio listeners in Gameplay, on `Main Camera` and `Follow Camera` | 10, then 36 | Removed from `Follow Camera`. That camera itself is gone since the camera work; `Main Camera` has the only listener. |
 
 **Both fixes are confirmed.** After Milestone 4, the 46 failed tests and the 30 new lobby tests all passed. All 291 tests have now passed at least once, but the other 215 last ran before Milestone 4.
 
@@ -848,7 +849,7 @@ The board stands in a modelled room instead of on a painted background, so the c
 - **Hollow things let light through.** Mug, flower pot and `DieBody` therefore cast two-sided shadows, and coffee and soil cast shadows too. Without this, the mug's shadow was only a ring and the dice shadows had pale spots.
 - `Directional Light` is the weak, cooler light from the window side. **It casts no shadows**, because a second set of shadows pointing elsewhere looked wrong. The surrounding light is set by three colours in the scene and no longer comes from the sky.
 - URP blurs a shadow by a fixed number of shadow pixels, so **fewer pixels mean softer edges**. To make the lamp's shadows softer, set the shadow resolution of `Lamp Light` from High to Medium.
-- `PC_RPAsset` has 4x edge smoothing, a shadow distance of 32, one cascade and a main shadow map of 1024. The room and the board fit into that distance. Check it again when the camera starts to move.
+- `PC_RPAsset` has 4x edge smoothing, a shadow distance of 32, one cascade and a main shadow map of 1024. The room and the board fit into that distance. The moving camera only comes closer, so this still holds.
 
 ### Room trial record
 
@@ -870,7 +871,7 @@ The board stands in a modelled room instead of on a painted background, so the c
 | Triangles in the room | about 23,000 | 56,734, limit 60,000 |
 
 - The camera looks down steeply, so only a strip of 63 of 900 pixels shows what is behind the table. The wall stands close to the table for that reason; further away, the window would be out of view.
-- There is no wall behind the camera and no ceiling. Decide on both when the moving camera is planned. The side walls are bare for the same reason.
+- There is no wall behind the camera and no ceiling. The moving camera always looks in the same direction, steeply down, so neither can be seen. The side walls are bare for the same reason.
 - The painting's plant at the front left was left out, because the player's money panel would cover it.
 
 ### Shadow correction
@@ -926,7 +927,7 @@ Every window except the drawn Chance and Community Chest cards has the same styl
 | `List Button Feel` | Region list and trade properties | Colour only |
 | `Lobby Pawn Button Feel` | Pawns in the online room | 105% / 96%, never faded, because the colour shows the player's pawn |
 
-A button that cannot be used has 60% of its brightness and 65% opacity. HOW TO PLAY is switched off until it has a window.
+A button that cannot be used has 60% of its brightness and 65% opacity.
 
 **A new button or toggle** needs a `ButtonFeedback` with one of these assets, a Target Graphic, and its pivot in the middle, so that it grows evenly. `ButtonFeedbackCoverageTests` names every one that was forgotten.
 
@@ -987,3 +988,56 @@ A button that cannot be used has 60% of its brightness and 65% opacity. HOW TO P
 | Missing scripts and broken links | 0 |
 | `AppearMotionTests`, `WobbleMotionTests` and `DriftPathTests`, without Unity | 7 of 7 |
 | Movement in the running menu | Not seen yet, the user tries it |
+
+## 19. The camera
+
+`BoardCamera` on `Main Camera` shows the whole board. When a pawn moves, it glides closer, follows the pawn, waits 1.2 s after the landing and glides back. It never turns, so nobody loses their bearings.
+
+- **It only listens.** It hears `DiceRolledEvent` and `PawnMovedEvent`, the same way as the sounds do, and puts its own cue into `LocalTurnPresentation`. Rules, turn timer and online play never wait for it, and nothing about it is sent.
+- **It listens before the pawns do** (execution order -95, before `GameEconomyBootstrap`), so it sets off together with them. It counts the pawn's `Landed` events to know when the move is over.
+- **A dice roll brings the whole board back**, even if the camera was still waiting. It is back before the dice lie still.
+- **Restored matches:** while `Presentation.IsJumping` is true, the whole board is shown at once.
+- `BoardCameraMotion` does the maths and can be tested without Unity. The values are in `Assets/Data/View/Board Camera Feel`.
+- **The start position is the normal position of `Main Camera` in the scene.** Move the camera there to change the view of the whole board.
+
+**The mouse:** Unity looks under a resting mouse in every frame, so spaces that slide under it would open their property card. `BoardSpaceInteractionRouter.IsViewMoving` holds that back. The card opens again as soon as the mouse itself moves. Clicks always work.
+
+**The switch** "Camera follows pawns" is in the settings window of the main menu. `ViewPreferences` saves it on this computer. It is on at first, and it is read at every move.
+
+**22 December 2026.** `Follow Camera` and `SideCameraImage`, both switched off since long, were removed with the user's approval. `MatchEventPresenter` did not have to change.
+
+| Check | Result |
+| --- | --- |
+| After landing, on all 40 spaces, at 16:9, 21:9 and 4:3, with nine players in the list | The pawn is never behind a permanent panel |
+| While moving, 23,920 calculated frames for each screen shape | Behind the line of match text in up to 3% of them. At 4:3 also behind the player list in 1.4% |
+| Gaps in the room, pictures of the four corners at 21:9 | None |
+| `BoardCameraMotionTests`, without Unity | 3 of 3 |
+| `BoardPointerDuringCameraTests` | Needs Unity, part of the final test run |
+| Movement in a running match | Not seen yet, the user tries it |
+
+## 20. How to Play and the rents
+
+**The window** is `Assets/Prefabs/UI/How To Play Window`. It is part of `Main Menu Screen`, so the scene has nothing to connect. `HowToPlayWindow` opens, closes and switches between six `HowToPlayPage`s, one for each button on the left. All texts are in the prefab and can be edited in Unity.
+
+**A changed rule needs a changed text.** `HowToPlayWindowTests` compares the amounts in the window with the rules, but it cannot check every sentence.
+
+**Two rents follow the original rules since 22 December 2026,** with the user's approval:
+
+| Rent | Before | Now |
+| --- | --- | --- |
+| 3 or 4 railroads | $75 / $100 | $100 / $200 |
+| Empty street in a complete color group | Normal | Double, even while another street of the group is mortgaged |
+
+- **`PropertyRentCalculator` is the only place that works out a rent.** The payment and the building window both ask it. The property card lists all rent levels, including "Full color group".
+- **`MessageFormat.ProtocolVersion` is 6,** because an older version would show other rents. Different versions cannot share a room.
+- Saves contain no rents, so old saves still load. They continue with the new rents.
+
+| Check, 22 December 2026 | Result |
+| --- | --- |
+| Rent of every property, shown and paid, for every number owned and every building level; all amounts in the window | 184 comparisons in the Editor, none wrong |
+| All texts on six pages at 16:9, 21:9 and 4:3 | Full size, at most two lines |
+| Tests that run without Unity | 288 of 288 |
+| `PropertyRentCalculatorTests` and `HowToPlayWindowTests` | Need Unity, part of the final test run |
+| Clicking through the window in Play Mode | Not seen yet, the user tries it |
+
+**Limits:** the window opens only from the main menu, because a match has no menu yet. The number of houses and hotels is not limited, unlike in the original game.

@@ -5,7 +5,7 @@ using System.Text;
 // Every message starts with the protocol version and its type. Anything malformed is rejected as a whole.
 public static class MessageFormat
 {
-    public const byte ProtocolVersion = 5;
+    public const byte ProtocolVersion = 6;
     // Leaves plenty of room for a match with nine players, which needs about 10 KB.
     public const int MaximumSize = 64 * 1024;
 

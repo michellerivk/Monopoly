@@ -19,7 +19,7 @@ namespace Monopoly.Tests
             BoardState board = new();
             board.TrySetOwner(property, owner);
             board.SetDevelopmentLevel(property, development);
-            PropertySpaceResolver resolver = new(board);
+            PropertySpaceResolver resolver = new(board, PropertyRentCalculatorFactory.Create(TradeTestServices.Board, board));
             int completions = 0;
 
             resolver.Resolve(payer, property, dice, () => completions++, multiplier, utilityMultiplier);
@@ -40,7 +40,8 @@ namespace Monopoly.Tests
             BoardState board = new();
             board.TrySetOwner(property, owner);
             RequiredPaymentService payments = new(new BankruptcySettlementService(board));
-            PropertySpaceResolver resolver = new(board, payments: payments);
+            PropertySpaceResolver resolver = new(board,
+                PropertyRentCalculatorFactory.Create(TradeTestServices.Board, board), payments: payments);
 
             resolver.Resolve(payer, property, 7, () => { });
             Assert.That(payer.IsBankrupt, Is.False);
