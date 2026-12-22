@@ -1,0 +1,7 @@
+{
+    "name": "GameAudio",
+    "rootNamespace": "GameAudio",
+    "overrideReferences": true,
+    "precompiledReferences": [],
+    "autoReferenced": true
+}

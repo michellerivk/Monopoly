@@ -1,0 +1,13 @@
+{
+    "name": "GameAudio.Editor",
+    "rootNamespace": "GameAudio.Editor",
+    "references": [
+        "GameAudio"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "overrideReferences": true,
+    "precompiledReferences": [],
+    "autoReferenced": false
+}

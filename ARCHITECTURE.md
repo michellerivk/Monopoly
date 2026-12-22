@@ -35,7 +35,9 @@ Limits are configuration values, not constants spread through the code.
 | `Monopoly.Application` | Commands, dispatcher, turn state machine, snapshots, validator, save contract, lobby rules and messages, transport contract, session failure codes. No Unity. | Domain |
 | `Monopoly.Infrastructure` | JSON snapshot codec and local file store. No Unity. | Application, Domain |
 | `Monopoly.Fusion` | Room session, runner attempts, message transport, host migration, region, room code. | Application, Fusion, Photon Realtime |
-| `Assembly-CSharp` | Scene composition, property/trade/auction/debt rules, UI, animation. | All of the above |
+| `GameAudio` | Sound and music assets, saved volumes and playback for any project. See [Audio](#16-audio). | Unity only |
+| `GameAudio.Editor` | Inspector warnings for those assets. Not part of a build. | GameAudio |
+| `Assembly-CSharp` | Scene composition, property/trade/auction/debt rules, UI, animation. | All of the above except `GameAudio.Editor` |
 
 ### Main systems
 
@@ -656,3 +658,69 @@ Tests live in [`Assets/Tests/Editor`](Assets/Tests/Editor). They include rule te
 - **Medium: host migration** works in the technical test, but depends on behavior Fusion does not document. Repeat the test after a Fusion upgrade.
 - **Medium: Unity wiring.** Scene and prefab references, script order and Fast Enter Play Mode limit how code can move. Keep script metas. Static state survives between Play sessions.
 - **Medium: undone moves** after migration can confuse players. The UI should say that the match was restored.
+
+## 16. Audio
+
+**Approved on 22 December 2026.** `Assets/GameAudio` can be copied into another project. It knows nothing about Monopoly or Fusion. Its assembly definition references neither, and also turns off the automatic reference to plugin files such as Fusion's. Everything here is **Target** unless its milestone is marked as built.
+
+```mermaid
+flowchart LR
+    Rules --> Events[MatchEvent] --> Queue[Presentation queue] --> Presenter[GameplayAudioPresenter]
+    Animations[Pawn and dice animations] --> Presenter
+    Loading[SceneSwitcher] --> SceneMusic
+    Buttons[UiSoundTrigger] --> UiSounds
+    Presenter --> Player
+    SceneMusic --> Player
+    subgraph GameAudio
+        UiSounds --> Player[AudioPlayer and MusicPlayer]
+    end
+    Player --> Mixer[AudioMixer]
+```
+
+### Rules
+
+- Rules, commands and handlers never know that audio exists. Audio never changes or delays the match.
+- All playback is local. Nothing about it is sent to other players.
+- Match sounds come only from `MatchEvent`s or finished animations. `GameEnded`, `TurnStarted` and the panels' `Changed` also fire when a state is restored, so they must not make a sound.
+- A restored state plays no events, so loading, reconnecting and a new host stay silent.
+- Audio uses its own random numbers. The dice use `UnityEngine.Random`, and a rejected command resets it.
+- MainMenu and Gameplay each have one audio prefab and one AudioListener. The two online scenes have neither.
+- No singleton, service locator, event bus or RPC for audio, and nothing is created at runtime.
+- When every source is busy, the oldest sound with a strictly lower priority gives way. Otherwise the new sound is skipped. Loops are never replaced.
+
+### Decisions
+
+| Decision | Reason |
+| --- | --- |
+| No `IAudioPlayer` | There is one implementation, and the Inspector cannot assign an interface. |
+| `AudioPreferences` and `AudioVolumeControl` instead of `AudioSettings` | Unity already has a class with that name. Saving and applying are separate jobs. |
+| `PlayerPrefs` for volumes | Eight small values do not need a file format. They stay apart from saves and snapshots. |
+| Buttons find `UiSounds` on their own canvas | Works for prefabs and list rows without a global object. |
+| Each sound links to its mixer group | A new group needs no code. |
+
+### Milestones
+
+| # | Milestone | Done when |
+| --- | --- | --- |
+| A1 | Foundation: assembly, sound and music assets, mixer, saved volumes: **done, all 34 new tests passed** | Volumes can be set and survive a restart |
+| A2 | Playback: player, pool, priorities, handles, loops, position | Sounds play, and a full pool follows the priority rule |
+| A3 | Optional: following an object, pause and resume | An old handle or a destroyed target causes no error |
+| A4 | Menus: button sounds, settings window, music | Every button reacts and the sliders work |
+| A5 | Match: pawn steps, dice, six new events, network protocol 5 | Every action has a sound, once, on every computer |
+| A6 | Verification: restoring, reconnecting, host change, regression | No old or doubled sounds, and all tests pass |
+
+### Create a sound or a music track
+
+1. Choose **Create > Game Audio > Sound Effect** or **Music Track** in the Project window.
+2. Add the clips. With several clips, one is picked at random.
+3. Choose the mixer group from `Assets/GameAudio/GameAudio.mixer`: SFX, UI or Music.
+4. Fix any yellow warning in the Inspector.
+
+### Milestone A1 record: foundation
+
+**Done on 22 December 2026.** Nothing uses it yet, so the game does not change.
+
+- A sound has one volume and one pitch, each with an optional variation, instead of a lowest and a highest value. That way a range can never be reversed.
+- The warnings need a small editor assembly, `GameAudio.Editor`, which was not in the plan.
+- Unity has no public way to create a mixer from code, so the file was written by hand. Unity reads its four groups and volumes.
+- The user ran the tests in Unity: all 34 new ones passed. The full suite was not run, because no existing script changed.

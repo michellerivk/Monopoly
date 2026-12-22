@@ -8,5 +8,7 @@
   <Project Path="Monopoly.Application.csproj" />
   <Project Path="Monopoly.Fusion.csproj" />
   <Project Path="Monopoly.Domain.csproj" />
+  <Project Path="GameAudio.csproj" />
   <Project Path="Unity.Fusion.CodeGen.csproj" />
+  <Project Path="GameAudio.Editor.csproj" />
 </Solution>
