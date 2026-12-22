@@ -37,6 +37,7 @@ public sealed class PropertyDefinitionSO : BoardSpaceSO
     public PropertyGroup Group => group;
     public Color PropertyColor => propertyColor;
     public int PurchasePrice => purchasePrice;
+    public override int? PrintedAmount => purchasePrice;
     public int MortgageValue => mortgageValue;
     public int DevelopmentCost => developmentCost;
     public RentCalculation RentCalculation => rentCalculation;

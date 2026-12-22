@@ -39,10 +39,16 @@ namespace Monopoly.Tests
             PlayerState proposer = new(0, "Proposer", 100);
             PlayerState recipient = new(1, "Recipient", 100);
             ITradeService trades = TradeTestServices.CashOnly();
-            TradePresenter presenter = new(trades, new CashOnlyTradePropertyRules(), new MortgageStateStore());
+            TradePresenter presenter = new(trades, new TradeSidePresenter(new CashOnlyTradePropertyRules(),
+                new MortgageStateStore(), new SamePlayerColor()));
             TradeDraft draft = new(proposer, recipient);
             TradeOfferSession session = new(trades);
-            Assert.That(presenter.Present(draft, session, 1).CanPropose, Is.False);
+            TradeModel empty = presenter.Present(draft, session, 1);
+            Assert.That(empty.CanPropose, Is.False);
+            Assert.That(empty.HasProblem, Is.False, "Nothing is wrong before anything has been entered.");
+            draft.OfferedCashText = "101";
+            Assert.That(presenter.Present(draft, session, 1).HasProblem, Is.True);
+            draft.OfferedCashText = "0";
             draft.RequestedCashText = "100";
             draft.CreateOffer(out TradeOffer offer);
             session.Propose(offer);
@@ -51,6 +57,7 @@ namespace Monopoly.Tests
             TradeModel model = presenter.Present(draft, session, 1);
             Assert.That(model.CanAccept, Is.False);
             Assert.That(model.Status, Is.Not.Empty);
+            Assert.That(model.HasProblem, Is.True);
             Assert.That(model.CanChangePartner, Is.False);
         }
     }

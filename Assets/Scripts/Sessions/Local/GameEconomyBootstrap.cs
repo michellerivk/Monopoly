@@ -96,7 +96,8 @@ public sealed class GameEconomyBootstrap : MonoBehaviour
         session.InitializeSnapshots(snapshots, new MatchStateUpdater(session, turns, resolver, snapshots, dispatcher,
             eventPresenter, content, landingResolution, cards.Authority, auctionCommands, trade));
         tradeBootstrap.Initialize(new LocalTradeDecisionView(trade, input, notifications),
-            new TradePresenter(tradeService, tradeRules, board.Mortgages), tradeRules);
+            new TradePresenter(tradeService,
+                new TradeSidePresenter(tradeRules, board.Mortgages, new PawnPlayerColorProvider(session))), tradeRules);
     }
 
     private void Start()

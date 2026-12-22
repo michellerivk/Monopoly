@@ -7,7 +7,7 @@ public sealed class BoardSpaceView : MonoBehaviour
     [SerializeField] private Transform pawnAnchor;
 
     private BoardSpaceVisualView visualView;
-    private BoardSpaceLabelView labelView;
+    private BoardSpaceFaceView faceView;
     private BoardSpacePointerView pointerView;
 
     public int BoardIndex { get; private set; } = -1;
@@ -33,8 +33,8 @@ public sealed class BoardSpaceView : MonoBehaviour
         visualView ??= GetComponentInChildren<BoardSpaceVisualView>(true);
         visualView?.Initialize(definition);
 
-        labelView ??= GetComponentInChildren<BoardSpaceLabelView>(true);
-        labelView?.Initialize(definition);
+        faceView ??= GetComponentInChildren<BoardSpaceFaceView>(true);
+        faceView?.Initialize(definition);
 
         pointerView ??= GetComponent<BoardSpacePointerView>();
         pointerView?.Initialize(definition, interactionSink);
@@ -48,6 +48,11 @@ public sealed class BoardSpaceView : MonoBehaviour
     public void ClearOwner()
     {
         visualView?.ClearOwner();
+    }
+
+    public void SetMortgaged(bool mortgaged)
+    {
+        faceView?.SetMortgaged(mortgaged);
     }
 
     public void SetDevelopmentLevel(

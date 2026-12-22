@@ -7,9 +7,9 @@ panel closes; it does not grant another roll or reset doubles.
 1. Choose another solvent player with the arrows.
 2. Select any number of properties on each side and enter the cash each player gives.
    Empty cash fields mean zero. Scroll each property list to see all properties.
-3. Choose **Send Offer**. No assets move yet.
-4. Pass the controls to the named recipient. They can **Accept Trade** or **Decline**.
-   **Back to Edit** discards the review and lets the proposer revise the offer.
+3. Choose **Send offer**. No assets move yet.
+4. Pass the controls to the named recipient. They can **Accept trade** or **Decline**.
+   **Change offer** discards the review and lets the proposer revise the offer.
 5. Choose **Continue** after the result, or **Cancel** while drafting.
 
 Rules:
@@ -36,15 +36,16 @@ Architecture:
   `ITradePropertyRules`; its adapter reuses the existing property-transfer restrictions.
 - `TradeSettlementService` applies all exchanges as one operation. `TradeService` revalidates and
   guards settlement; `TradeOfferSession` owns draft/review/accepted/declined decision state.
-- `TradeDraft`, `TradePresenter`, and display models keep selection/formatting out of gameplay state.
+- `TradeDraft`, `TradePresenter`, `TradeSidePresenter`, `TradeSummaryText`, and display models keep selection/formatting out of gameplay state.
 - `ITradeView`, its view/factories, and the controller separate rendering from commands. Property
   rows are reused while editing so cash input and scrolling stay stable.
 - `TradeBootstrap` binds the Trade Button and Trade Window prefab instances in Gameplay.
-  The property lists populate from the Trade Property Row prefab.
+  Each side of the window holds 28 copies of the Trade Property Row prefab, one for every property
+  a player can own. The list fills the rows it needs and hides the others.
   `TurnController` suspends its original phase, and `IGameplayModalInput` blocks background controls.
 
-Run `Monopoly.Tests.TradeOfferSessionTests`, `TradeDraftTests`, `TradeSettlementTests`, and
-`TradeFlowTests` from the **EditMode** tab. The scene fixture enters PlayMode through the existing
+Run `Monopoly.Tests.TradeOfferSessionTests`, `TradeDraftTests`, `TradeSummaryTextTests`,
+`TradeSettlementTests`, `TradeWindowTests`, and `TradeFlowTests` from the **EditMode** tab. The scene fixture enters PlayMode through the existing
 shared fixture, which isolates Fast Enter Play Mode's log-scope reset. Do not launch another Editor.
 
 Validation on 2026-11-13:

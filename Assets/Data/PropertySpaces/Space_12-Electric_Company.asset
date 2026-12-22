@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PropertyDefinitionSO
   spaceType: 3
   displayName: Electric Company
+  tileIcon: {fileID: 21300000, guid: 91a4b96c21fa18f10aebaf3861a583d0, type: 3}
+  tileColor: {r: 1, g: 0.87, b: 0.46, a: 1}
   group: 9
   propertyColor: {r: 0.35, g: 0.43, b: 0.47, a: 1}
   purchasePrice: 150

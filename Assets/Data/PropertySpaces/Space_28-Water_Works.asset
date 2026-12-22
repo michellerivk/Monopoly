@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PropertyDefinitionSO
   spaceType: 3
   displayName: Water Works
+  tileIcon: {fileID: 21300000, guid: 2a2016dd60c13d55e171c4d28452c893, type: 3}
+  tileColor: {r: 0.66, g: 0.87, b: 1, a: 1}
   group: 9
   propertyColor: {r: 0.35, g: 0.43, b: 0.47, a: 1}
   purchasePrice: 150

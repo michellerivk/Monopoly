@@ -598,7 +598,7 @@ The user decided on 22 December 2026 to do this once the whole game is finished.
 
 ## 13. Tests
 
-**No full test runs until the last part of the game** (the user's decision on 22 December 2026). The last one passed with 457 tests, at the end of audio Milestone A6. The final run has to cover everything built after that, together with the two Photon checks and the release build. The project now has 513 tests. Run All leaves out the two Photon checks, so the final run has to end with 511 passed, 0 failed and 2 skipped.
+**No full test runs until the last part of the game** (the user's decision on 22 December 2026). The last one passed with 457 tests, at the end of audio Milestone A6. The final run has to cover everything built after that, together with the two Photon checks and the release build. The project now has 522 tests. Run All leaves out the two Photon checks, so the final run has to end with 520 passed, 0 failed and 2 skipped.
 
 Tests live in [`Assets/Tests/Editor`](Assets/Tests/Editor). They include rule tests and scene flows that enter Play Mode and load Gameplay. Online tests cover failure mapping, messages, room codes, player names and the room lifecycle without a Photon connection.
 
@@ -916,6 +916,33 @@ Red divided by blue shows how warm a colour is: 1 is neutral, below 1 is blue.
 - **More yellow makes the cream spaces look green.** A lamp colour with less blue than now was tried and rejected for that reason. Blue spaces and streets also turn grey first.
 - Take preview pictures into a render texture with bright tones (`ARGBHalf`). An ordinary one cuts off the bright red part, and warm colours then look greenish.
 
+### Board tiles
+
+**22 December 2026, after the user found the tiles too simple.** The old tile was a plain box with one label, a flat colour bar and a small icon. The user chose the new look from a trial picture.
+
+| Part | Where |
+| --- | --- |
+| Looks: `Street Face`, `Priced Face` (railroads, companies and taxes), `Card Face` (Chance and Community Chest) and `Corner Face` | `Assets/BoardVisuals/Prefabs` |
+| Shapes, one named mesh per part | `Assets/Models/Board/Board Tiles.obj` |
+| Materials whose name starts with `Tile` | `Assets/BoardVisuals/Materials` |
+| Pictures, cut out of the icons in `Assets/Art/Icons` | `Assets/Art/Board Tiles` |
+| Letters | `Assets/Fonts/Rubik-Bold SDF`, and `Rubik-Bold Outline` for the corners |
+| Picture and background colour of a space | `Tile Icon` and `Tile Color` in the asset of the space |
+
+- `Space.prefab` holds the first three looks and `CornerSpace Variant` holds the fourth. `BoardSpaceFaceView` shows the one whose `Space Types` contain the kind of the space and switches the others off. To change all streets at once, edit `Street Face`. For a new kind of space, add it to a look or add another look below `Tile Faces`.
+- `BoardTileFace` fills in name, price, colours and picture. It creates nothing.
+- **Outside Play Mode every tile shows an example street or corner**, because names, colours and pictures are filled in when the board starts.
+- All names have the same letter size. A word that is too long is squeezed, by up to 22 percent, before the letters get smaller.
+- The letters are baked into the font file: English and Western European ones. Others, such as Hebrew, come from the thinner `Rubik-VariableFont_wght SDF`.
+- The pictures have mipmaps. Without them they look jagged, because a tile is much smaller than its picture.
+- **The tiles touch each other.** They stand 1.05 apart, so `Tile Body` is 1.05 wide and 1.55 deep and `Corner Body` is 1.55 on each side, with square ends. Only the coloured plates on top are rounded, which leaves one thin brown line between two tiles. The colliders have the same sizes, so the mouse finds no gap either. Whoever moves the tiles has to change these shapes too.
+- The GO arrow points left, the way the pawns walk.
+- The owner marker sits next to the price. **Railroads show their owner too.** Before, they hid the marker together with the colour bar.
+- A mortgaged property shows a red "MORTGAGED" tag in place of its price.
+- The dark blue streets look greyish in the warm light. See "Warm light" for the reason.
+
+All 40 tiles of the saved scene were checked in a Unity preview: one look each, no missing part, and all names at the same letter size. The tiles take 3 to 4 of about 28 ms per picture in the Editor preview.
+
 ## 18. Windows and visual feedback
 
 ### Window style
@@ -930,6 +957,16 @@ Every window except the drawn Chance and Community Chest cards has the same styl
 | Close | `Glossy Red X Close Button_0` | Tint #F5BBB3 |
 
 **22 December 2026:** the last four old windows were changed. The purchase card is still in `Gameplay`. The property card, the mortgage and debt window and the message bar were built by scripts while the game ran. They are now the prefabs `Property Details Card`, `Property Finance Window` and `Game Message` in `Assets/Prefabs/UI/Game Panels`, placed in `Gameplay` and connected in the Inspector. The six factory files, `GameplayUIFactory` among them, were removed.
+
+**The trading window followed later on the same day.** The first pass had missed it: it still had tinted copies of the panel inside each other, and rows in the old font.
+
+- Both sides are called "... gives" and show the pawn in the colour of the player. One line below says what the whole trade is, written by `TradeSummaryText`.
+- `TradeSidePresenter` prepares one side and `TradePresenter` the rest of the window.
+- **The rows are placed in the prefab, 28 on each side**, one for every property on the board. They are copies of `Trade Property Row`, so edit that prefab to change all of them. The window no longer creates rows during the game.
+- A red note explains a mortgage or why a property cannot be traded. The other notes are the city and the price.
+- The arrows for another player are shown only when there is somebody else to choose.
+- The four pictures are in `Assets/Art/Trade Window`.
+- In the Editor the scroll bars are always visible. In Play Mode they appear only when a list is longer than four rows.
 
 `MoneyText` writes every amount as "$1,500". `TwoColumnText` puts a label on the left and its value on the right of the same line.
 

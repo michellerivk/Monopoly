@@ -7,8 +7,11 @@ using UnityEngine.UI;
 public sealed class TradeView : MonoBehaviour, ITradeView
 {
     [SerializeField] private TMP_Text heading;
-    [SerializeField] private TMP_Text partner;
+    [Tooltip("Says in one line what each player gives.")]
+    [SerializeField] private TMP_Text summary;
     [SerializeField] private TMP_Text status;
+    [SerializeField] private Color normalStatus = Color.black;
+    [SerializeField] private Color problemStatus = Color.red;
     [SerializeField] private TradeSideView offered;
     [SerializeField] private TradeSideView requested;
     [SerializeField] private Button previousPartnerButton;
@@ -19,8 +22,8 @@ public sealed class TradeView : MonoBehaviour, ITradeView
     [SerializeField] private Button editButton;
     [SerializeField] private Button closeButton;
     [SerializeField] private TMP_Text closeLabel;
-    [SerializeField] private string draftCloseText = "CANCEL";
-    [SerializeField] private string resultCloseText = "CONTINUE";
+    [SerializeField] private string draftCloseText = "Cancel";
+    [SerializeField] private string resultCloseText = "Continue";
 
     private Button entry;
     private readonly Dictionary<TradeAction, Button> buttons = new();
@@ -55,8 +58,9 @@ public sealed class TradeView : MonoBehaviour, ITradeView
     public void Render(TradeModel model)
     {
         heading.text = model.Heading;
-        partner.text = model.PartnerText;
+        summary.text = model.Summary;
         status.text = model.Status;
+        status.color = model.HasProblem ? problemStatus : normalStatus;
         bool draft = model.Stage == TradeStage.Draft;
         bool review = model.Stage == TradeStage.Review;
         offered.Render(model.Offered, draft);
@@ -65,7 +69,7 @@ public sealed class TradeView : MonoBehaviour, ITradeView
         {
             bool show = pair.Key switch
             {
-                TradeAction.PreviousPartner or TradeAction.NextPartner => draft,
+                TradeAction.PreviousPartner or TradeAction.NextPartner => model.CanChangePartner,
                 TradeAction.Propose => draft,
                 TradeAction.Accept or TradeAction.Decline => review && model.CanAnswer,
                 TradeAction.Edit => review && model.CanEdit,

@@ -4,15 +4,10 @@ using UnityEngine;
 
 public sealed class BoardSpaceVisualView : MonoBehaviour
 {
-    private static readonly int BaseColorProperty = Shader.PropertyToID("_BaseColor");
-    private static readonly int ColorProperty = Shader.PropertyToID("_Color");
-
-    [SerializeField] private Renderer propertyStripe;
     [SerializeField] private Renderer ownerMarker;
     [SerializeField] private Transform[] houseAnchors = new Transform[4];
     [SerializeField] private Transform hotelAnchor;
 
-    private MaterialPropertyBlock colorProperties;
     private readonly List<GameObject> spawnedDevelopments = new();
     private PropertyDefinitionSO property;
 
@@ -27,14 +22,7 @@ public sealed class BoardSpaceVisualView : MonoBehaviour
         }
 
         property = definition as PropertyDefinitionSO;
-        if (property == null || property.Group == PropertyGroup.Railroad)
-        {
-            gameObject.SetActive(false);
-            return;
-        }
-
-        gameObject.SetActive(true);
-        SetColor(propertyStripe, property.PropertyColor);
+        gameObject.SetActive(property != null);
         ClearOwner();
     }
 
@@ -81,7 +69,7 @@ public sealed class BoardSpaceVisualView : MonoBehaviour
         }
 
         color.a = 1f;
-        SetColor(ownerMarker, color);
+        RendererProperties.SetColor(ownerMarker, color);
         ownerMarker.gameObject.SetActive(true);
     }
 
@@ -91,20 +79,6 @@ public sealed class BoardSpaceVisualView : MonoBehaviour
         {
             ownerMarker.gameObject.SetActive(false);
         }
-    }
-
-    private void SetColor(Renderer target, Color color)
-    {
-        if (target == null)
-        {
-            return;
-        }
-
-        colorProperties ??= new MaterialPropertyBlock();
-        target.GetPropertyBlock(colorProperties);
-        colorProperties.SetColor(BaseColorProperty, color);
-        colorProperties.SetColor(ColorProperty, color);
-        target.SetPropertyBlock(colorProperties);
     }
 
     private void SpawnDevelopment(

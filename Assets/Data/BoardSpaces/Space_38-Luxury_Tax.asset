@@ -14,5 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TaxSpaceDefinitionSO
   spaceType: 4
   displayName: Luxury Tax
-  tileIcon: {fileID: -647716209242691051, guid: eb11df055606d914cbd3ba13cb7ee2d0, type: 3}
+  tileIcon: {fileID: 21300000, guid: 4667262853cb6021de24b9751feba62e, type: 3}
+  tileColor: {r: 0.98, g: 0.7, b: 0.63, a: 1}
   taxAmount: 100

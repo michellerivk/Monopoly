@@ -19,14 +19,20 @@ public class BoardSpaceSO : ScriptableObject
 {
     [SerializeField] private BoardSpaceType spaceType;
     [SerializeField] private string displayName;
-    [Tooltip("Optional tile artwork. When empty, the board uses the built-in symbol for this space type.")]
+    [Tooltip("Picture on the tile. Streets show none.")]
     [SerializeField] private Sprite tileIcon;
+    [Tooltip("Background colour of the tile.")]
+    [SerializeField] private Color tileColor = new(1f, 0.93f, 0.79f);
 
     public BoardSpaceType SpaceType => spaceType;
     public string DisplayName => string.IsNullOrWhiteSpace(displayName)
         ? CreateDisplayNameFromAssetName(name)
         : displayName;
     public Sprite TileIcon => tileIcon;
+    public Color TileColor => tileColor;
+
+    // The amount printed on the tile, if the space has one.
+    public virtual int? PrintedAmount => null;
 
     private static string CreateDisplayNameFromAssetName(string assetName)
     {

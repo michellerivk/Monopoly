@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PropertyDefinitionSO
   spaceType: 2
   displayName: Reading Railroad
+  tileIcon: {fileID: 21300000, guid: f36f26ac6f89edbd768b162502d79ac6, type: 3}
+  tileColor: {r: 0.8, g: 0.8, b: 0.84, a: 1}
   group: 8
   propertyColor: {r: 0.20, g: 0.23, b: 0.27, a: 1}
   purchasePrice: 200

@@ -66,7 +66,7 @@ namespace Monopoly.Tests
             Assert.That(TradeFlowTestDriver.Property(street).interactable, Is.False);
             Assert.That(resolver.BoardState.GetOwner(street), Is.SameAs(player));
             Assert.That(TradeFlowTestDriver.View.GetComponentsInChildren<TMP_Text>()
-                .Any(label => label.text == "REVIEW OFFER — " + partner.DisplayName), Is.True);
+                .Any(label => label.text == "TRADE OFFER"), Is.True);
             TradeFlowTestDriver.Choose(TradeAction.Accept);
             TradeFlowTestDriver.Button(TradeAction.Accept).onClick.Invoke();
             Assert.That(player.Money, Is.EqualTo(1450));
@@ -152,9 +152,9 @@ namespace Monopoly.Tests
             TradeFlowTestDriver.Choose(TradeAction.Close);
             third.DeclareBankrupt();
             TradeFlowTestDriver.Choose(TradeAction.Open);
-            Assert.That(TradeFlowTestDriver.Button(TradeAction.NextPartner).interactable, Is.False);
+            Assert.That(TradeFlowTestDriver.Button(TradeAction.NextPartner).gameObject.activeInHierarchy, Is.False);
             Assert.That(TradeFlowTestDriver.View.GetComponentsInChildren<TMP_Text>()
-                .Any(text => text.text == "Trade with " + partner.DisplayName), Is.True);
+                .Any(text => text.text == partner.DisplayName + " gives"), Is.True);
             LogAssert.NoUnexpectedReceived();
             yield return null;
         }

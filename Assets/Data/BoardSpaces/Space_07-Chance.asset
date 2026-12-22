@@ -14,4 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BoardSpaceSO
   spaceType: 5
   displayName: 
-  tileIcon: {fileID: -133461019401410693, guid: b8577131e0e6b8640a7bb783e5883ea6, type: 3}
+  tileIcon: {fileID: 21300000, guid: 04ed7e8bf575d67c752b702f773e8ca1, type: 3}
+  tileColor: {r: 1, g: 0.78, b: 0.5, a: 1}

@@ -15,7 +15,7 @@ public sealed class TradePropertyRules : ITradePropertyRules
         return check.IsAllowed ? TradeCheck.Allowed() : TradeCheck.Denied(check.FailureReason switch
         {
             PropertyOwnershipTransferFailureReason.ColorGroupHasDevelopment =>
-                "Sell every building in this color group before trading its properties.",
+                "Sell the buildings in this color group first.",
             PropertyOwnershipTransferFailureReason.PropertyIsNotOwnedBySeller =>
                 "A selected property has changed owners. Edit the offer.",
             PropertyOwnershipTransferFailureReason.RecipientIsBankrupt => "A bankrupt player cannot trade.",

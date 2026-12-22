@@ -1,44 +1,45 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
+/// <summary>Fills the rows that are placed in the window and hides the ones it does not need.</summary>
 public sealed class TradePropertyListView : MonoBehaviour
 {
-    [SerializeField] private RectTransform content;
+    [SerializeField] private ScrollRect scroll;
     [SerializeField] private TMP_Text emptyLabel;
-    [SerializeField] private TradePropertyRowView rowPrefab;
-
-    private readonly Dictionary<PropertyDefinitionSO, TradePropertyRowView> rows = new();
+    [Tooltip("One row for each property a player can own.")]
+    [SerializeField] private TradePropertyRowView[] rows;
 
     public event Action<PropertyDefinitionSO, bool> Changed;
 
-    public void Render(IReadOnlyList<TradePropertyOptionModel> options)
+    private void Awake()
     {
-        HashSet<PropertyDefinitionSO> desired = new(options.Select(option => option.Property));
-        foreach (PropertyDefinitionSO property in rows.Keys.Where(property => !desired.Contains(property)).ToArray())
+        foreach (TradePropertyRowView row in rows) row.Changed += ForwardChange;
+    }
+
+    private void OnEnable() => scroll.content.anchoredPosition = Vector2.zero;
+
+    public void Render(IReadOnlyList<TradePropertyOptionModel> options, string emptyText)
+    {
+        if (options.Count > rows.Length)
+            throw new InvalidOperationException($"{name} has {rows.Length} rows for {options.Count} properties.");
+
+        for (int i = 0; i < rows.Length; i++)
         {
-            TradePropertyRowView row = rows[property];
-            row.Changed -= ForwardChange;
-            row.gameObject.SetActive(false);
-            row.transform.SetParent(null, false);
-            Destroy(row.gameObject);
-            rows.Remove(property);
+            if (i < options.Count) rows[i].Show(options[i]);
+            else rows[i].Hide();
         }
-        for (int i = 0; i < options.Count; i++)
-        {
-            TradePropertyOptionModel option = options[i];
-            if (!rows.TryGetValue(option.Property, out TradePropertyRowView row))
-            {
-                row = Instantiate(rowPrefab, content);
-                row.Changed += ForwardChange;
-                rows.Add(option.Property, row);
-            }
-            row.transform.SetSiblingIndex(i);
-            row.Render(option);
-        }
+        emptyLabel.text = emptyText;
         emptyLabel.gameObject.SetActive(options.Count == 0);
     }
+
     private void ForwardChange(PropertyDefinitionSO property, bool selected) => Changed?.Invoke(property, selected);
+
+    private void OnDestroy()
+    {
+        foreach (TradePropertyRowView row in rows)
+            if (row != null) row.Changed -= ForwardChange;
+    }
 }

@@ -6,4 +6,5 @@ public sealed class TaxSpaceDefinitionSO : BoardSpaceSO
     [SerializeField, Min(0)] private int taxAmount;
 
     public int TaxAmount => taxAmount;
+    public override int? PrintedAmount => taxAmount;
 }

@@ -14,8 +14,7 @@ public sealed class BoardMortgagePresenter : IDisposable
     }
     private void HandleChanged(PropertyDefinitionSO property, bool mortgaged)
     {
-        board.GetSpaceView(property).GetComponentInChildren<BoardSpaceLabelView>(true)
-            ?.SetMortgageState(property, mortgaged);
+        board.GetSpaceView(property).SetMortgaged(mortgaged);
     }
     public void Dispose() => mortgages.Changed -= HandleChanged;
 }

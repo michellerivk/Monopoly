@@ -1,62 +1,36 @@
 # Board visual assets
 
-These assets are attached to the regular `Space.prefab`. `BoardSpaceVisualView` hides the layout on non-ownable spaces, colors each ownable stripe from its `PropertyDefinitionSO`, and keeps the owner marker hidden until a purchase occurs.
+These assets make up the 40 tiles of the board. They are placed inside `Assets/Prefabs/Space.prefab` and `Assets/Prefabs/CornerSpace Variant.prefab`, so a change here changes every tile.
 
-## Intended tile hierarchy
-
-`Tile Visual Layout.prefab` is a child of the regular `Space.prefab`:
+## Tile hierarchy
 
 ```
 Space
+  Tile Faces              shows the one look that fits the space
+    Street Face           colour band, name, price
+    Priced Face           picture, name, price: railroads, companies and taxes
+    Card Face             picture and name: Chance and Community Chest
+    Corner Face           only in CornerSpace Variant, in place of the other three
+  PawnAnchor
   Tile Visual Layout
-    Property Stripe       group color; always visible on ownable street tiles
-    Owner Marker          hidden while unowned; player color after purchase
-    House Anchor 1        first house
-    House Anchor 2        second house
-    House Anchor 3        third house
-    House Anchor 4        fourth house
-    Hotel Anchor          hotel replaces all four houses
+    Owner Marker          hidden while unowned; player colour after purchase
+    House Anchor 1 to 4   houses
+    Hotel Anchor          a hotel replaces all four houses
 ```
 
-The anchors use Y scale 5 to compensate for the existing Space prefab's Y scale of 0.2. Neutral-grey House and Hotel instances are already parented to the anchors and inactive by default.
+`Tile Faces` cancels the stretched scale of the space, so everything below it has real sizes. The anchors use Y scale 5 for the same reason.
 
-## Prefabs
+## What to edit
 
-- `Property Stripe.prefab`: reusable thin group-color stripe.
-- `Owner Marker.prefab`: reusable circular owner marker. It uses neutral Grey by default.
-- `House.prefab`: neutral-grey stylized house.
-- `Hotel.prefab`: larger neutral-grey stylized hotel.
-- `Tile Visual Layout.prefab`: stripe, marker, and correctly spaced building anchors.
+- **Look of all streets, cards or corners:** the face prefab in `Prefabs`.
+- **Picture or background of one space:** `Tile Icon` and `Tile Color` in its asset below `Assets/Data`.
+- **Colour of a street group:** `Property Color` in the assets of its streets. The windows use it too.
+- **Shapes:** `Assets/Models/Board/Board Tiles.obj`. The bodies are 1.05 x 1.55, corners 1.55 x 1.55, so that neighbouring tiles touch.
+- **Surfaces:** the materials whose name starts with `Tile`. `Tile Face`, `Tile Band`, `Tile Picture` and `Tile Owner Marker` get their final colour or picture when the board starts.
 
-## Materials
+## Behaviour
 
-The `Materials` folder contains all eight street-group stripe colors:
-
-- Brown
-- Light Blue
-- Pink
-- Orange
-- Red
-- Yellow
-- Green
-- Dark Blue
-
-For owner markers, reuse the pawn materials so marker colors exactly match the players:
-
-- `Assets/Models/Player Pieces/Red Player.mat`
-- `Assets/Models/Player Pieces/Blue Player.mat`
-- `Assets/Models/Player Pieces/Green Player.mat`
-- `Assets/Models/Player Pieces/Yellow Player.mat`
-
-The House and Hotel use `Assets/Materials/Grey.mat` by default. `Assets/Materials/Green.mat` and `Assets/Materials/Red.mat` are already available if you later want classic green houses and red hotels.
-
-## Current runtime behavior
-
-1. The stripe uses `PropertyDefinitionSO.PropertyColor`.
-2. Non-ownable spaces hide the entire visual layout.
-3. Unowned properties hide the owner marker.
-4. A purchased property shows the marker in the owner's pawn color.
-
-## Runtime behavior still to add
-
-Development state does not exist yet. Once it does, activate zero to four House instances for levels 0-4, then hide all houses and activate the Hotel at hotel level.
+1. `BoardSpaceFaceView` picks the look by the kind of space, and `BoardTileFace` fills in its texts, colours and picture.
+2. `BoardSpaceVisualView` shows the owner and the buildings. Spaces that nobody can own hide this part.
+3. A mortgaged property shows a red tag in place of its price.
+4. The house and hotel use `Property Dark Green` and `Property Bordo`.
