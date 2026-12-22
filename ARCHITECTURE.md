@@ -1,6 +1,6 @@
 # Monopoly architecture
 
-**Status, 22 December 2026.** Local Hotseat is complete. Milestones 2 to 9 are done: the online lobby, playing online, coming back to a match, and a match that survives its host. All 348 tests and a connection check with two real connections passed. Only checks by hand are missing: two windows, two computers and a release build. Milestone 10, nine players and a release build, is built: both connection checks and all 365 tests passed. Playing by hand showed that the host's own windows did not follow the decisions of a guest. That is fixed and covered by tests. Only the release build is still open.
+**Status, 22 December 2026.** Local Hotseat and online multiplayer are complete. Milestones 1 to 10 are done, except for one check: the [release build](#open-the-release-build-check), which the user tries once the whole game is finished. All 365 tests and both real connection checks passed. The user then played by hand in the Editor and reported that everything works.
 
 | Label | Meaning |
 | --- | --- |
@@ -319,7 +319,7 @@ A later camera reads events and the pawn lookup. It is local to each client and 
 | 7 | Online commands and UI: **done, all 329 tests and the real connection check passed** | A full match can be finished online, with duplicate and out-of-order messages tested |
 | 8 | Reconnection and automatic actions: **done, 337 tests and the connection check passed** | A player can close the game, reopen it and reclaim their seat |
 | 9 | Host migration in a match: **done, 348 tests and the connection check passed** | Play continues after the host leaves during each kind of decision |
-| 10 | 9-player layout, polish and release tests: **built and tested, the release build is open** | A long 9-player match works in a release build |
+| 10 | 9-player layout, polish and release tests: **done, the release build is checked when the game is finished** | A long 9-player match works in a release build |
 
 ### Workflow
 
@@ -533,7 +533,7 @@ Details worth knowing:
 
 ### Milestone 10 record: nine players and a release build
 
-**Built.** On 21 December 2026 both connection checks passed, and 361 of 362 tests passed. The remaining test, `TheOverviewShowsEveryone`, rolled for a random player who does not sit at that computer. The mistake was in the test, not in the game. It was corrected and passed on 22 December. The release build is still open.
+**Built.** On 21 December 2026 both connection checks passed, and 361 of 362 tests passed. The remaining test, `TheOverviewShowsEveryone`, rolled for a random player who does not sit at that computer. The mistake was in the test, not in the game. It was corrected and passed on 22 December. The user played by hand in the Editor on the same day and reported that everything works. The release build is checked later.
 
 1. **Room for every pawn on a space.** A pawn is 0.58 wide and a space 1.00 by 1.45, so nine pawns hide each other today. One pawn stands in the middle at full size. Two to four stand in a square and five to nine in three rows, both slightly smaller. A plain class calculates the places, so it needs no scene to be tested.
 2. **An overview of all players.** Online everyone sees only their own money today. An authored panel with nine rows shows color, name, money, whose turn it is, and who is away or bankrupt. It also works in local games.
@@ -576,6 +576,22 @@ The automatic checks missed both, because they looked at the rules and at the gu
 #### Deviation
 
 One Unity cannot kill a single player, so the automatic check closes the host's window without a goodbye. A real crash is checked by hand with the finished build, by ending the task.
+
+#### Open: the release build check
+
+The user decided on 22 December 2026 to do this once the whole game is finished.
+
+1. In **File > Build Profiles > Windows**, leave **Development Build** off and build into `Builds/Monopoly`.
+2. Copy that folder to `Builds/Monopoly2`. Each copy remembers its own seat.
+3. Start both with `-screen-fullscreen 0 -screen-width 1280 -screen-height 720`.
+
+| Check | Expected |
+| --- | --- |
+| Host in one window, join in the other, play a few turns | Everything as in the Editor, but without the Debug Roll button |
+| Close the host's window | The other window goes on after a few seconds, and moves for the missing player after 30 seconds |
+| Start the closed game again and press **RETURN TO YOUR MATCH** | The same player is back |
+| End the current host in Task Manager | The other window takes over after about 10 seconds |
+| Repeat the first three on two computers | The same results. Leave out folders with "DontShip" in their name when copying the build. |
 
 ## 13. Tests
 
