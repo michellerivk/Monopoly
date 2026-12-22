@@ -176,6 +176,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: d1ce0000000000000000000000000002, type: 2}
+    - target: {fileID: 4275490664800318968, guid: d1ce0000000000000000000000000001, type: 3}
+      propertyPath: m_CastShadows
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 6032731779027655034, guid: d1ce0000000000000000000000000001, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 

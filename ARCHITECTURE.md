@@ -288,7 +288,7 @@ JSON snapshots sent as reliable data are not part of Fusion's own migration snap
 - Rules never wait for animation, camera, audio or frame rate, and never check whether a panel exists.
 - Presentation can look up a player's pawn from `PlayerId`. The lookup exists in `LocalGameSession` and will be exposed without its rule responsibilities.
 
-A later camera reads events and the pawn lookup. It is local to each client and needs no `NetworkObject`, protocol change or `ICameraService`. It is a separate project after Milestone 10.
+A later camera reads events and the pawn lookup. It is local to each client and needs no `NetworkObject`, protocol change or `ICameraService`. It is a separate project after Milestone 10. `Follow Camera` is switched off until then, because it drew the whole scene a second time without being seen.
 
 ## 10. Failures
 
@@ -823,3 +823,58 @@ private void Explode() => player.PlayAt(explosion, transform.position);
 | The host is lost while a pawn is moving | `AGuestWhoBecomesTheHost…` and `AGuestWhoGetsANewHostHearsNoMoreOfTheOldMove` |
 | Sounds and dice | `SoundsNeverChangeWhatTheGameRolls` |
 | Another project | `TheFolderCanBeCopiedIntoAnotherProject` and `TheSoundSystemKnowsNothingAboutTheGame` |
+
+## 17. The room
+
+The board stands in a modelled room instead of on a painted background, so the camera can move later. The room is decoration only: it has no scripts and no colliders, so it cannot affect rules, clicks or online play.
+
+| Part | Where |
+| --- | --- |
+| Table, lamp, mug, books, window, curtain and plant | `Assets/Models/Room`. One OBJ file per object, one named mesh per part, such as `Brass`, `Shade` and `Bulb` |
+| Materials | `Assets/Materials/Room`. The table and the floor use the existing wood planks texture |
+| Evening sky outside the window | `Assets/Art/Gameplay/Room/Evening Sky.png`, made for this game |
+| Table, lamp with its lights, mug and two books | `Assets/Prefabs/Room/Room.prefab`, placed once in `Gameplay` |
+| Window wall, curtains, side walls, floor, plant and front books | `Assets/Prefabs/Room/Room Surroundings.prefab`, placed inside `Room.prefab` |
+| Old painting | `MainCameraImage` in `Gameplay`, switched off |
+
+### Light and shadows
+
+- **Every shadow comes from `Lamp Light`**, a warm spot light 10 units straight above the lamp. All shadows therefore point away from the lamp you see. It hangs above the shade, because light from the real bulb would be too flat. The lamp itself, the window, the curtains and the walls cast no shadow, so they cannot block it.
+- `Lamp Glow` is a small light at the shade without shadows.
+- The shadow bias of `Lamp Light` is 1 and its normal bias 0.3. Look at the edges of the spaces after changing them or moving the light: wrong values leave faint streaks there.
+- **Hollow things let light through.** Mug, flower pot and `DieBody` therefore cast two-sided shadows, and coffee and soil cast shadows too. Without this, the mug's shadow was only a ring and the dice shadows had pale spots.
+- `Directional Light` is the weak, cooler light from the window side. **It casts no shadows**, because a second set of shadows pointing elsewhere looked wrong. The surrounding light is set by three colours in the scene and no longer comes from the sky.
+- URP blurs a shadow by a fixed number of shadow pixels, so **fewer pixels mean softer edges**. To make the lamp's shadows softer, set the shadow resolution of `Lamp Light` from High to Medium.
+- `PC_RPAsset` has 4x edge smoothing, a shadow distance of 32, one cascade and a main shadow map of 1024. The room and the board fit into that distance. Check it again when the camera starts to move.
+
+### Room trial record
+
+**Built on 22 December 2026.** The user chose the "soft" shadows from two pictures. The saved scene was then loaded in a Unity preview: it matches the chosen picture, no mesh, material or script is missing, and there are no console errors. It has not been played in a running match yet.
+
+- The mug stands lower right instead of where the painting had it, because the player list would cover it there. With nine players the list still hides its top.
+- To go back to the painting, switch `MainCameraImage` on and `Room` off. The lights and `PC_RPAsset` keep their new values until they are changed back too.
+
+### Full room record
+
+**Built on 22 December 2026.** The user approved pictures first. The saved scene was then loaded in a Unity preview and matches them, with no missing mesh, material or script and no console errors. It has not been played in a running match yet.
+
+| Check | Trial | Full room |
+| --- | --- | --- |
+| Colour strength of the stripes, lamp side / far side | 17 / 36 | 36 / 45 |
+| Shadow strength, right die / pawns | 19% / 38% | 18% / 37% |
+| Contrast of the numbers, front / lamp side / far side | 7.6 / 2.9 / 4.2 | 7.3 / 3.0 / 4.4 |
+| Time per picture in the Editor preview | 20.4 ms | 20.8 ms |
+| Triangles in the room | about 23,000 | 56,734, limit 60,000 |
+
+- The camera looks down steeply, so only a strip of 63 of 900 pixels shows what is behind the table. The wall stands close to the table for that reason; further away, the window would be out of view.
+- There is no wall behind the camera and no ceiling. Decide on both when the moving camera is planned. The side walls are bare for the same reason.
+- The painting's plant at the front left was left out, because the player's money panel would cover it.
+
+### Shadow correction
+
+**22 December 2026, after the user tried the room.** Shadows pointed in different directions and the mug's shadow did not look like a mug. There were three causes: the window light cast shadows as well, `Lamp Light` hung about 20 units to the side of the lamp, and mug, pot and dice were hollow for the light. The prefabs were checked in a Unity preview with the window light's shadows switched off; the same change was then made in `Gameplay`.
+
+| Check | Before | Now |
+| --- | --- | --- |
+| Lights that cast shadows | 2 | 1 |
+| Colour strength of the stripes, lamp side / far side | 36 / 45 | 32 / 46 |
