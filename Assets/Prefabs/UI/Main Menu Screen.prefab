@@ -101,6 +101,8 @@ MonoBehaviour:
   onlineAnimator: {fileID: 1889745523379948009}
   menuCard: {fileID: 40009002}
   onlineCard: {fileID: 40009003}
+  menuControls: {fileID: 897706977036779790}
+  onlineControls: {fileID: 914196443974328372}
 --- !u!1 &100001
 GameObject:
   m_ObjectHideFlags: 0
@@ -338,6 +340,7 @@ GameObject:
   - component: {fileID: 222010}
   - component: {fileID: 1906862083744399295}
   - component: {fileID: 40009002}
+  - component: {fileID: 897706977036779790}
   m_Layer: 5
   m_Name: MenuCard
   m_TagString: Untagged
@@ -4964,6 +4967,7 @@ GameObject:
   - component: {fileID: 3521195096685329237}
   - component: {fileID: 5121310549612917862}
   - component: {fileID: 40009003}
+  - component: {fileID: 914196443974328372}
   m_Layer: 5
   m_Name: HostOrJoin
   m_TagString: Untagged
@@ -8743,3 +8747,38 @@ MonoBehaviour:
   m_EditorClassIdentifier: GameFeedback::GameFeedback.FloatFeedback
   settings: {fileID: 11400000, guid: e3298fb5b45c75aaa2ae3b78ff8fe2c3, type: 2}
   phase: 0.25
+--- !u!114 &897706977036779790
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cec8c923ae691a07194fd5e4929a960c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameControls::GameControls.ControlArea
+  state: {fileID: 11400000, guid: ca532a3574bf75f307e5d18c4576c835, type: 2}
+  startingPoints:
+  - {fileID: 250020}
+  backButton: {fileID: 0}
+  remembersChoice: 1
+--- !u!114 &914196443974328372
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3144884410674479187}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cec8c923ae691a07194fd5e4929a960c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameControls::GameControls.ControlArea
+  state: {fileID: 11400000, guid: ca532a3574bf75f307e5d18c4576c835, type: 2}
+  startingPoints:
+  - {fileID: 63003005}
+  - {fileID: 7996264686023059439}
+  backButton: {fileID: 1434970662685395266}
+  remembersChoice: 1

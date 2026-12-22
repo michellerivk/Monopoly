@@ -178,7 +178,7 @@ MonoBehaviour:
   m_LineLimit: 1
   isAlert: 0
   m_InputValidator: {fileID: 0}
-  m_ShouldActivateOnSelect: 1
+  m_ShouldActivateOnSelect: 0
 --- !u!1 &191000
 GameObject:
   m_ObjectHideFlags: 0

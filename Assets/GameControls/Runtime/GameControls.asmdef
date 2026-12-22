@@ -1,0 +1,10 @@
+{
+    "name": "GameControls",
+    "rootNamespace": "GameControls",
+    "references": [
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem"
+    ],
+    "autoReferenced": true
+}

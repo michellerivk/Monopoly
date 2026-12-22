@@ -1,5 +1,5 @@
+using GameControls;
 using UnityEngine;
-using UnityEngine.EventSystems;
 
 [DisallowMultipleComponent]
 public sealed class MainMenuCardNavigation : MonoBehaviour
@@ -12,6 +12,8 @@ public sealed class MainMenuCardNavigation : MonoBehaviour
     [SerializeField] private Animator onlineAnimator;
     [SerializeField] private CanvasGroup menuCard;
     [SerializeField] private CanvasGroup onlineCard;
+    [SerializeField] private ControlArea menuControls;
+    [SerializeField] private ControlArea onlineControls;
 
     private bool showingOnline;
     private bool sliding;
@@ -28,7 +30,6 @@ public sealed class MainMenuCardNavigation : MonoBehaviour
     public void SetModalOpen(bool open)
     {
         modalOpen = open;
-        if (open) ClearSelection();
         ApplyCardState();
     }
 
@@ -38,7 +39,6 @@ public sealed class MainMenuCardNavigation : MonoBehaviour
 
         showingOnline = online;
         sliding = true;
-        ClearSelection();
         ApplyCardState();
         menuAnimator.SetBool(Online, online);
         onlineAnimator.SetBool(Online, online);
@@ -60,6 +60,8 @@ public sealed class MainMenuCardNavigation : MonoBehaviour
     {
         SetCardState(menuCard, sliding || !showingOnline);
         SetCardState(onlineCard, sliding || showingOnline);
+        menuControls.enabled = !sliding && !modalOpen && !showingOnline;
+        onlineControls.enabled = !sliding && !modalOpen && showingOnline;
     }
 
     private static bool HasFinished(Animator animator, int state)
@@ -74,6 +76,4 @@ public sealed class MainMenuCardNavigation : MonoBehaviour
         card.interactable = visible && !modalOpen;
         card.blocksRaycasts = visible && !modalOpen && !sliding;
     }
-
-    private static void ClearSelection() => EventSystem.current?.SetSelectedGameObject(null);
 }

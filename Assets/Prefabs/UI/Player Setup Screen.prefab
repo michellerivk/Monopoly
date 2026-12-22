@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 114801}
   - component: {fileID: 114802}
   - component: {fileID: 114803}
+  - component: {fileID: 1113889041394640705}
   m_Layer: 5
   m_Name: Player Setup Screen
   m_TagString: Untagged
@@ -2371,7 +2372,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
-    m_Mode: 0
+    m_Mode: 3
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -3186,3 +3187,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: GameFeedback::GameFeedback.PopFeedback
   settings: {fileID: 11400000, guid: c3b5545117f0b03e12c6eada9a89f62f, type: 2}
   playsWhenShown: 1
+--- !u!114 &1113889041394640705
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cec8c923ae691a07194fd5e4929a960c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameControls::GameControls.ControlArea
+  state: {fileID: 11400000, guid: ca532a3574bf75f307e5d18c4576c835, type: 2}
+  startingPoints:
+  - {fileID: 250004}
+  backButton: {fileID: 3771250400598633102}
+  remembersChoice: 0

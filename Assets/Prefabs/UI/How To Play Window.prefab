@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 668343807610588591}
   - component: {fileID: 622010137272923187}
+  - component: {fileID: 482378113017346158}
   m_Layer: 5
   m_Name: How To Play Window
   m_TagString: Untagged
@@ -14560,3 +14561,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
   settings: {fileID: 11400000, guid: a676068d4203a316f33bfebe4945f4e6, type: 2}
   asksForAttention: 0
+--- !u!114 &482378113017346158
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 103609072174911185}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cec8c923ae691a07194fd5e4929a960c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameControls::GameControls.ControlArea
+  state: {fileID: 11400000, guid: ca532a3574bf75f307e5d18c4576c835, type: 2}
+  startingPoints:
+  - {fileID: 21789241064424659}
+  backButton: {fileID: 684583566296585514}
+  remembersChoice: 0

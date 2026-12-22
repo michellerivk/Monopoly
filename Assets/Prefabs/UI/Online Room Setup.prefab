@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 400000}
   - component: {fileID: 40009004}
+  - component: {fileID: 762867842181002420}
   m_Layer: 5
   m_Name: Online Room Setup
   m_TagString: Untagged
@@ -77,6 +78,7 @@ MonoBehaviour:
   submitLabel: {fileID: 240060}
   leaveButton: {fileID: 51000005}
   closeButton: {fileID: 3771250400598633102}
+  controls: {fileID: 762867842181002420}
 --- !u!1 &100001
 GameObject:
   m_ObjectHideFlags: 0
@@ -1252,7 +1254,7 @@ MonoBehaviour:
   m_LineLimit: 1
   isAlert: 0
   m_InputValidator: {fileID: 0}
-  m_ShouldActivateOnSelect: 1
+  m_ShouldActivateOnSelect: 0
 --- !u!1 &50000009
 GameObject:
   m_ObjectHideFlags: 0
@@ -1705,7 +1707,7 @@ MonoBehaviour:
   m_LineLimit: 1
   isAlert: 0
   m_InputValidator: {fileID: 0}
-  m_ShouldActivateOnSelect: 1
+  m_ShouldActivateOnSelect: 0
 --- !u!1 &50000022
 GameObject:
   m_ObjectHideFlags: 0
@@ -2579,6 +2581,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 50000049}
+  - component: {fileID: 100568059205156621}
   m_Layer: 5
   m_Name: Region Options
   m_TagString: Untagged
@@ -8225,7 +8228,7 @@ MonoBehaviour:
   m_LineLimit: 1
   isAlert: 0
   m_InputValidator: {fileID: 0}
-  m_ShouldActivateOnSelect: 1
+  m_ShouldActivateOnSelect: 0
 --- !u!1 &50000221
 GameObject:
   m_ObjectHideFlags: 0
@@ -9438,7 +9441,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
-    m_Mode: 0
+    m_Mode: 3
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -12741,7 +12744,7 @@ MonoBehaviour:
   m_LineLimit: 1
   isAlert: 0
   m_InputValidator: {fileID: 0}
-  m_ShouldActivateOnSelect: 1
+  m_ShouldActivateOnSelect: 0
 --- !u!1 &51000016
 GameObject:
   m_ObjectHideFlags: 0
@@ -19154,3 +19157,38 @@ MonoBehaviour:
   m_EditorClassIdentifier: GameFeedback::GameFeedback.PopFeedback
   settings: {fileID: 11400000, guid: c3b5545117f0b03e12c6eada9a89f62f, type: 2}
   playsWhenShown: 1
+--- !u!114 &762867842181002420
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cec8c923ae691a07194fd5e4929a960c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameControls::GameControls.ControlArea
+  state: {fileID: 11400000, guid: ca532a3574bf75f307e5d18c4576c835, type: 2}
+  startingPoints:
+  - {fileID: 250060}
+  - {fileID: 50000008}
+  backButton: {fileID: 3771250400598633102}
+  remembersChoice: 0
+--- !u!114 &100568059205156621
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 50000048}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cec8c923ae691a07194fd5e4929a960c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameControls::GameControls.ControlArea
+  state: {fileID: 11400000, guid: ca532a3574bf75f307e5d18c4576c835, type: 2}
+  startingPoints:
+  - {fileID: 50000063}
+  backButton: {fileID: 50000054}
+  remembersChoice: 0

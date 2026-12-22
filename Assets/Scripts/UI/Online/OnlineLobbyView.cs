@@ -1,4 +1,5 @@
 using System;
+using GameControls;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -23,6 +24,7 @@ public sealed class OnlineLobbyView : MonoBehaviour
     [SerializeField] private TMP_Text submitLabel;
     [SerializeField] private Button leaveButton;
     [SerializeField] private Button closeButton;
+    [SerializeField] private ControlArea controls;
 
     internal event Action PrimaryRequested;
     internal event Action LeaveRequested;
@@ -73,6 +75,8 @@ public sealed class OnlineLobbyView : MonoBehaviour
         leaveButton.gameObject.SetActive(model.InRoom);
         roomForm.SetActive(!model.InRoom);
         connectedRoom.SetActive(model.InRoom);
+        // Leaving a room is only possible with its button, not by pressing Back once too often.
+        controls.CanGoBack = !model.InRoom;
 
         if (model.InRoom) RenderRoom(model);
         else RenderForm(model);

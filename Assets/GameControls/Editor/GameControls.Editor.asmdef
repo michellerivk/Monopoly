@@ -1,0 +1,11 @@
+{
+    "name": "GameControls.Editor",
+    "rootNamespace": "GameControls.Editor",
+    "references": [
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "autoReferenced": true
+}

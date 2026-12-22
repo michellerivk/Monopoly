@@ -38,7 +38,7 @@ flowchart TD
     Game["Assembly-CSharp<br/>scenes, UI, animation, property rules"] --> App["Monopoly.Application"]
     Game --> Infra["Monopoly.Infrastructure"]
     Game --> Net["Monopoly.Fusion"]
-    Game --> Kits["GameAudio, GameFeedback"]
+    Game --> Kits["GameAudio, GameFeedback, GameControls"]
     Infra --> App
     Net --> App
     Net --> Photon["Photon Fusion 2"]
@@ -51,7 +51,7 @@ flowchart TD
 | `Monopoly.Application` | Commands, turns, events, match state, lobby rules, online match, transport contract | No |
 | `Monopoly.Infrastructure` | JSON format for saves and network states, save files | No |
 | `Monopoly.Fusion` | Rooms, connections and messages. The only assembly that knows Photon. It contains no game rules. | Yes |
-| `GameAudio`, `GameFeedback` | Sound and UI animation. They know nothing about this game. | Yes |
+| `GameAudio`, `GameFeedback`, `GameControls` | Sound, UI animation and menus for controllers. They know nothing about this game. | Yes |
 | `Assembly-CSharp` | Scene setup, property, trade, auction and debt rules, UI, animation | Yes |
 
 The first three are compiled with `noEngineReferences`, so a Unity type in them is a compile error, not a matter of discipline.
@@ -228,18 +228,21 @@ All players ran on one computer, connected through Photon.
 
 **[GameFeedback](Assets/GameFeedback)** moves UI elements: buttons that react to the pointer, windows that pop in, amounts that count up, and particles. The motion maths is in plain classes that can be tested without a scene.
 
-Neither module references the game or Photon, so both folders can be copied into another project.
+**[GameControls](Assets/GameControls)** makes windows usable with a controller. Unity's own navigation looks at every button on the screen, including those behind an open window. Here each window is a [`ControlArea`](Assets/GameControls/Runtime/ControlArea.cs) with a starting button and a back button, and the selection stays inside the one that opened last. A single frame shows the selected button and disappears when the mouse is used.
+
+None of these modules references the game or Photon, so the folders can be copied into another project.
 
 ## 11. Tests
 
-The project has 522 tests in [Assets/Tests/Editor](Assets/Tests/Editor).
+The project has 553 tests in [Assets/Tests/Editor](Assets/Tests/Editor).
 
 | Kind | What it covers |
 | --- | --- |
 | Rules | Rent, auctions, trades, jail, debts, rollbacks and saves. Most need no scene. |
 | Simulated rooms | Lobby, starting, reconnecting and host loss with [simulated players](Assets/Tests/Editor/Online/SimulatedTransport.cs), including late, repeated and damaged messages |
 | Scene flows | Play Mode in the real scenes, up to [600 moves with nine players](Assets/Tests/Editor/Online/FullTableTests.cs) |
-| Prefab checks | Every button has its sound and feedback, every property has a row in the trading window, and the How to Play amounts match the rules |
+| Simulated controller | [Starting a local game](Assets/Tests/Editor/Controls/ControllerMenuTests.cs) from the main menu without a mouse |
+| Prefab checks | Every button has its sound and feedback, a controller can reach every button in the menus, every property has a row in the trading window, and the How to Play amounts match the rules |
 | Real connections | [Two](Assets/Tests/Editor/Online/RealConnectionTests.cs) and [nine](Assets/Tests/Editor/Online/NinePlayerConnectionTests.cs) players over Photon. They need the internet, so they are started by hand. |
 
 ## 12. Decisions and trade-offs

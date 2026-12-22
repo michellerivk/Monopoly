@@ -1160,3 +1160,30 @@ There are two kinds, because Unity's own particles stay behind windows that are 
 | `CheckpointAutosaveTests`, `MatchSaveMessagesTests` | 4 of 4, without Unity |
 | `LocalMatchExitTests` | Needs Unity, part of the final test run |
 | Leaving and continuing in Play Mode | Not seen yet, the user tries it |
+
+## 22. Controller support
+
+Xbox, PlayStation and Switch Pro controllers on PC. Unity's Input System already recognises all three, including Nintendo's swapped A and B. Rules, saves and online messages do not change.
+
+| Part | Afterwards | State |
+| --- | --- | --- |
+| 1. Menus | A local game can be started with only a controller | Built on 22 December 2026, the user tries it |
+| 2. Match | A whole local match, including the board, trades and bids | Open |
+| 3. Typing and hints | Names, room codes, online play and button icons | Open |
+
+### Part 1: menus
+
+- **`Assets/GameControls/Controls.prefab`** replaces the EventSystem of `MainMenu`. It holds the same EventSystem and input module, the selection, the frame, the mouse pointer and the sound. `Gameplay` still has its own EventSystem until part 2.
+- **`ControlArea`** marks a window: menu card, online card, Settings, How to Play, player setup, pawn choice, online room, region list and loading screen. `Control State.asset` knows which of them are open.
+- **Back** presses the window's close button. In an online room it does nothing, so nobody leaves by accident.
+- **The input module's Cancel is empty on purpose.** Unity opens a selected text field when Cancel is pressed. `ControlInput` reads the button itself.
+- **Text fields** are no longer opened by moving onto them, only by pressing A or clicking. Otherwise the stick would get stuck in them. The on-screen keyboard follows in part 3.
+- **Settings** has its navigation linked by hand: from a slider down to its switch, then to the next row, because left and right move the slider. All other windows use the automatic order.
+- **Trying it without a controller:** **Window > Game Controls > On-Screen Controller** opens a controller that can be clicked in Play Mode. It is not part of a build.
+
+| Check, 22 December 2026 | Result |
+| --- | --- |
+| Every button of ten menu views can be reached from the starting button | Checked in the Editor on a copy of the scene, none missing |
+| Tests that run without Unity: `AreaStackTests`, `DirectionSearchTests`, `InputUseTests`, `FrameMotionTests` | 19 of 19 |
+| `ControlReachTests`, `ControllerMenuTests` | Need Unity, not run yet |
+| Playing with the on-screen controller or a real one | Not seen yet, the user tries it |
