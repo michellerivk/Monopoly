@@ -15,12 +15,9 @@ namespace GameFeedback
         [SerializeField] private RectTransform[] stops;
         [Tooltip("In the order of their posts.")]
         [SerializeField] private RelayItem[] items;
-        [Tooltip("Plays where an item lands. Can be empty.")]
-        [SerializeField] private UiParticles landingEffect;
 
         private RelayMotion motion;
         private float[] facing;
-        private int[] landings;
 
         private void Awake()
         {
@@ -33,7 +30,6 @@ namespace GameFeedback
         {
             motion = new RelayMotion(settings.Feel, stops.Length, items.Select(item => item.Post));
             facing = Enumerable.Repeat(1f, items.Length).ToArray();
-            landings = new int[items.Length];
             Apply(0f);
         }
 
@@ -52,20 +48,8 @@ namespace GameFeedback
 
         private void Apply(float seconds)
         {
-            for (int index = 0; index < items.Length; index++)
-            {
-                RelayPlace place = motion.PlaceOf(index);
-                Show(index, place, seconds);
-                if (place.Landings == landings[index]) continue;
-
-                landings[index] = place.Landings;
-                if (landingEffect != null && place.Landings > 0)
-                    landingEffect.PlayAt(FeetOf(items[index].Item));
-            }
+            for (int index = 0; index < items.Length; index++) Show(index, motion.PlaceOf(index), seconds);
         }
-
-        private static Vector3 FeetOf(RectTransform item) =>
-            item.TransformPoint(new Vector3(item.rect.center.x, item.rect.yMin));
 
         private void Show(int index, RelayPlace place, float seconds)
         {

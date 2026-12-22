@@ -13,7 +13,6 @@ namespace GameFeedback
         private readonly int stopCount;
         private readonly int[] posts;
         private readonly int[] hopsToNext;
-        private readonly int[] landings;
         private readonly float roundSeconds;
         private int rounds;
         private float time;
@@ -28,7 +27,6 @@ namespace GameFeedback
                 throw new ArgumentException("Every post has to be one of the stops.", nameof(posts));
 
             hopsToNext = this.posts.Select((post, index) => HopsBetween(post, this.posts[(index + 1) % this.posts.Length])).ToArray();
-            landings = new int[this.posts.Length];
             roundSeconds = feel.RestSeconds + feel.NextDelay * (this.posts.Length - 1) + feel.HopSeconds * hopsToNext.Max();
         }
 
@@ -37,7 +35,6 @@ namespace GameFeedback
             time += seconds;
             while (time >= roundSeconds)
             {
-                for (int item = 0; item < posts.Length; item++) landings[item] += hopsToNext[PostOf(item)];
                 time -= roundSeconds;
                 rounds++;
             }
@@ -52,8 +49,7 @@ namespace GameFeedback
             float progress = hopped - done;
 
             return new RelayPlace(StopAfter(post, done), StopAfter(post, done + 1), progress,
-                Mathf.Clamp01(Mathf.Min(hopped, hops - hopped)),
-                landings[item] + done + (progress >= HopMotion.TouchDown ? 1 : 0));
+                Mathf.Clamp01(Mathf.Min(hopped, hops - hopped)));
         }
 
         private int PostOf(int item) => (item + rounds) % posts.Length;

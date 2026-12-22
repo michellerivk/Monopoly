@@ -10,8 +10,6 @@ namespace GameFeedback
     public sealed class UiParticles : MaskableGraphic
     {
         [SerializeField] private UiParticleSO settings;
-        [Tooltip("Where the particles start. If this is empty, they start anywhere in the own rectangle.")]
-        [SerializeField] private RectTransform source;
         [Tooltip("Plays by itself each time it is switched on, for example with its window.")]
         [SerializeField] private bool playWhenShown;
 
@@ -29,9 +27,13 @@ namespace GameFeedback
         private UiParticleMotion Motion =>
             motion ??= settings == null ? null : new UiParticleMotion(settings.Feel, random);
 
-        public void Play() => AddBurst(null);
+        public void Play()
+        {
+            if (!isActiveAndEnabled || Motion == null) return;
 
-        public void PlayAt(Vector3 worldPosition) => AddBurst(rectTransform.InverseTransformPoint(worldPosition));
+            for (int number = 0; number < settings.Feel.Burst; number++) motion.Add(NextStart());
+            SetVerticesDirty();
+        }
 
         protected override void OnEnable()
         {
@@ -70,18 +72,9 @@ namespace GameFeedback
             for (int index = 0; index < motion.Count; index++) Draw(mesh, motion[index], part);
         }
 
-        private void AddBurst(Vector2? start)
-        {
-            if (!isActiveAndEnabled || Motion == null) return;
-
-            for (int number = 0; number < settings.Feel.Burst; number++) motion.Add(start ?? NextStart());
-            SetVerticesDirty();
-        }
-
+        // Anywhere in the own rectangle.
         private Vector2 NextStart()
         {
-            if (source != null) return rectTransform.InverseTransformPoint(source.TransformPoint(source.rect.center));
-
             Rect area = rectTransform.rect;
             return area.min + Vector2.Scale(area.size, new Vector2(Chance(), Chance()));
         }

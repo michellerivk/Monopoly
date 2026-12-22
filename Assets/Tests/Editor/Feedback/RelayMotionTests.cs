@@ -32,24 +32,18 @@ namespace Monopoly.Tests
                 Assert.That(place.From, Is.EqualTo(hop));
                 Assert.That(place.To, Is.EqualTo(hop + 1));
                 Assert.That(place.Progress, Is.EqualTo(0.5f).Within(0.01f));
-                Assert.That(place.Landings, Is.EqualTo(hop));
                 motion.Advance(feel.HopSeconds / 2f);
             }
         }
 
         [Test]
-        public void EveryLandingIsCountedOnceOverManyRounds()
+        public void EveryoneIsHomeAgainOnceTheyHaveVisitedEveryPost()
         {
             var motion = new RelayMotion(feel, 10, Posts);
-            int last = 0;
-            for (int frame = 0; frame < 5000; frame++)
-            {
-                motion.Advance(1f / 60f);
-                int landings = motion.PlaceOf(2).Landings;
-                Assert.That(landings, Is.InRange(last, last + 1));
-                last = landings;
-            }
-            Assert.That(last, Is.GreaterThan(20));
+            float round = feel.RestSeconds + feel.NextDelay * 3 + feel.HopSeconds * 3;
+            for (int visited = 0; visited < Posts.Length; visited++) motion.Advance(round);
+            motion.Advance(0.01f);
+            Assert.That(Standing(motion), Is.EqualTo(Posts));
         }
 
         [Test]

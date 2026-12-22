@@ -20,7 +20,7 @@ MonoBehaviour:
   volume: 0.36
   volumeVariation: 0
   pitch: 1
-  pitchVariation: 0.03
+  pitchVariation: 0.1
   spatialBlend: 0
   minimumDistance: 1
   maximumDistance: 50

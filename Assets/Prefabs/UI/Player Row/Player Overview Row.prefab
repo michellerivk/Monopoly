@@ -964,7 +964,6 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   settings: {fileID: 11400000, guid: abf5d0e2dc2631c5b95961490174d80b, type: 2}
-  source: {fileID: 0}
 --- !u!1 &593786241690271622
 GameObject:
   m_ObjectHideFlags: 0
@@ -1031,4 +1030,3 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   settings: {fileID: 11400000, guid: 9e5de69bf3de8aa3637d7017a2aa80d8, type: 2}
-  source: {fileID: 0}

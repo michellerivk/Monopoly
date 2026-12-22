@@ -752,5 +752,4 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   settings: {fileID: 11400000, guid: 330aa9c18702c54a66957c6ff0ae43ed, type: 2}
-  source: {fileID: 0}
   playWhenShown: 1

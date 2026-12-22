@@ -980,7 +980,7 @@ A button that cannot be used has 60% of its brightness and 65% opacity.
 - `AppearFeedback` lets the six menu buttons fade in and rise into place, one after another, in 0.75 s. It plays when the menu scene opens. The buttons can be clicked from the start.
 - `RelayFeedback` lets the hat, dog, train and car change corners again and again. They hop along 24 authored stops in `Frame/Stops`, one for each square of the frame, and rest for 4 s in between. `RelayMotion` does the maths.
 - `FloatFeedback` lets the titles, the menu buttons, the banknotes and the four pieces float gently. It only adds its own part to a position, so the entrance of the buttons and the relay still work. Give neighbours a different phase.
-- `UiParticles` shows dust under the pieces, smoke from the train and sparkles in the sky.
+- `UiParticles` shows sparkles in the sky. The pieces themselves move without any particles, because the user did not want them here.
 - `FeedbackClock` gives all of them, and `PopFeedback`, the same time step. After a long loading frame a movement still starts at its beginning.
 - The values are in `Assets/Data/Feedback`: `Menu Buttons Appear Feel`, `Dice Wobble Feel`, `Menu Pieces Relay Feel`, the four `Float Feel` assets and the particles that start with `Menu`.
 - The pictures are in `Assets/Art/Main Menu/Moving Parts`. They were cut out of `Board Background.png` and `Board Frame.png`. The two originals are unchanged and no longer used by the menu. The four pieces have a thin cream edge, so they stay readable on the coloured squares.
