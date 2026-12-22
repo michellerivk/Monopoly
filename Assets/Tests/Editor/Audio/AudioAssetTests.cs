@@ -4,6 +4,7 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Audio;
+using static Monopoly.Tests.SerializedFields;
 
 namespace Monopoly.Tests
 {
@@ -38,6 +39,24 @@ namespace Monopoly.Tests
         [Test]
         public void EveryChannelHasAVolumeInTheMixer([Values] AudioChannel channel) =>
             Assert.That(mixer.GetFloat($"{channel}Volume", out _), Is.True);
+
+        [Test]
+        public void TheAudioPrefabHasItsSources()
+        {
+            var player = AssetDatabase.LoadAssetAtPath<AudioPlayer>("Assets/GameAudio/Audio.prefab");
+            AudioSource[] sources = player.GetComponentsInChildren<AudioSource>(true);
+
+            Assert.That(sources, Has.Length.EqualTo(16));
+            Assert.That(sources.Any(source => source.playOnAwake), Is.False);
+            // Sources jump to a new place for each sound, which must not bend its pitch.
+            Assert.That(sources.Select(source => source.dopplerLevel), Has.All.EqualTo(0f));
+            Assert.That(player.GetComponent<AudioVolumeControl>(), Is.Not.Null);
+
+            using var serialized = new SerializedObject(player);
+            SerializedProperty list = serialized.FindProperty("sources");
+            Assert.That(Enumerable.Range(0, list.arraySize).Select(index => list.GetArrayElementAtIndex(index).objectReferenceValue),
+                Is.EquivalentTo(sources));
+        }
 
         [Test]
         public void ANewSoundNeedsAClipAndAGroup() => Assert.That(sound.FindProblems().Count(), Is.EqualTo(2));
@@ -98,12 +117,5 @@ namespace Monopoly.Tests
         }
 
         private AudioMixerGroup Group(string name) => mixer.FindMatchingGroups(name).Single();
-
-        private static void Change(ScriptableObject asset, string field, System.Action<SerializedProperty> change)
-        {
-            using var serialized = new SerializedObject(asset);
-            change(serialized.FindProperty(field));
-            serialized.ApplyModifiedPropertiesWithoutUndo();
-        }
     }
 }

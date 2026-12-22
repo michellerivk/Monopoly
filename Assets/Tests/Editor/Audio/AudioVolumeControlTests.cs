@@ -5,6 +5,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.TestTools;
+using static Monopoly.Tests.SerializedFields;
 
 namespace Monopoly.Tests
 {
@@ -25,12 +26,8 @@ namespace Monopoly.Tests
             var owner = new GameObject("Volumes");
             owner.SetActive(false);
             control = owner.AddComponent<AudioVolumeControl>();
-            using (var serialized = new SerializedObject(control))
-            {
-                serialized.FindProperty("mixer").objectReferenceValue = mixer;
-                serialized.FindProperty("savedAs").stringValue = TestVolumes.Name;
-                serialized.ApplyModifiedPropertiesWithoutUndo();
-            }
+            Change(control, "mixer", value => value.objectReferenceValue = mixer);
+            Change(control, "savedAs", value => value.stringValue = TestVolumes.Name);
             owner.SetActive(true);
 
             int start = Time.frameCount;

@@ -703,11 +703,21 @@ flowchart LR
 | # | Milestone | Done when |
 | --- | --- | --- |
 | A1 | Foundation: assembly, sound and music assets, mixer, saved volumes: **done, all 34 new tests passed** | Volumes can be set and survive a restart |
-| A2 | Playback: player, pool, priorities, handles, loops, position | Sounds play, and a full pool follows the priority rule |
+| A2 | Playback: player, pool, priorities, handles, loops, position: **built, the Unity tests have not run yet** | Sounds play, and a full pool follows the priority rule |
 | A3 | Optional: following an object, pause and resume | An old handle or a destroyed target causes no error |
 | A4 | Menus: button sounds, settings window, music | Every button reacts and the sliders work |
 | A5 | Match: pawn steps, dice, six new events, network protocol 5 | Every action has a sound, once, on every computer |
 | A6 | Verification: restoring, reconnecting, host change, regression | No old or doubled sounds, and all tests pass |
+
+### How playback works
+
+- [`Audio.prefab`](Assets/GameAudio/Audio.prefab) holds the player, the volumes and 16 AudioSources. More simultaneous sounds only need more sources in the prefab and in the player's list.
+- `AudioPlayer.Play(sound)` sounds the same everywhere. `PlayAt(sound, position)` uses the sound's position settings.
+- Both return a `SoundHandle` that can stop the sound. Every use of a source has its own number, so a handle does nothing once its sound is over.
+- `AudioSourcePool` only decides which source is used, so its rules are tested without Unity.
+- The player sets every value a sound can change before each use. The sources' Doppler effect is off, because jumping to a new place would bend the pitch.
+- A sound without a clip is skipped with a warning. A sound that finds no source is skipped silently.
+- Closing the scene stops everything. While `AudioListener.pause` is on, no sound counts as finished.
 
 ### Create a sound or a music track
 
@@ -724,3 +734,10 @@ flowchart LR
 - The warnings need a small editor assembly, `GameAudio.Editor`, which was not in the plan.
 - Unity has no public way to create a mixer from code, so the file was written by hand. Unity reads its four groups and volumes.
 - The user ran the tests in Unity: all 34 new ones passed. The full suite was not run, because no existing script changed.
+
+### Milestone A2 record: playback
+
+**Built on 22 December 2026.** The prefab is not in any scene yet, so the game stays silent until Milestone A4.
+
+- No existing script changed.
+- Outside Unity all assemblies compile and 25 tests pass: conversion, pool and variation. The tests with real sources need Unity.
