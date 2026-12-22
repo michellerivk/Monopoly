@@ -1,0 +1,20 @@
+public enum PhotonRegion
+{
+    Automatic,
+    Asia,
+    Australia,
+    CanadaEast,
+    ChinaMainland,
+    Europe,
+    HongKong,
+    India,
+    Japan,
+    SouthAfrica,
+    SouthAmerica,
+    SouthKorea,
+    Turkey,
+    UnitedArabEmirates,
+    UnitedStatesEast,
+    UnitedStatesWest,
+    UnitedStatesSouthCentral
+}

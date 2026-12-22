@@ -13,4 +13,5 @@ MonoBehaviour:
   m_Name: Space_10-Jail
   m_EditorClassIdentifier: Assembly-CSharp::BoardSpaceSO
   spaceType: 7
-  Index: 10
+  displayName: 
+  tileIcon: {fileID: -2594498044732447935, guid: c6851ba1b992b994b8dba3fb52502dfa, type: 3}

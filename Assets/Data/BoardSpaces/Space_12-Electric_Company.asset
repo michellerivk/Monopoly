@@ -13,4 +13,5 @@ MonoBehaviour:
   m_Name: Space_12-Electric_Company
   m_EditorClassIdentifier: Assembly-CSharp::BoardSpaceSO
   spaceType: 3
-  Index: 12
+  displayName: 
+  tileIcon: {fileID: -6902732533143082745, guid: fdf8db4e995e75345acb13a2a548c16a, type: 3}

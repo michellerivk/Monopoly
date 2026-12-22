@@ -6,7 +6,9 @@ using UnityEngine;
 public sealed class BoardDefinitionSO : ScriptableObject
 {
     [SerializeField] private List<BoardSpaceSO> spaces = new();
+    [SerializeField] private MatchContentIdsSO snapshotContent;
 
+    internal MatchContentIdsSO SnapshotContent => snapshotContent;
     public IReadOnlyList<BoardSpaceSO> Spaces => spaces;
     public int SpaceCount => spaces.Count;
 

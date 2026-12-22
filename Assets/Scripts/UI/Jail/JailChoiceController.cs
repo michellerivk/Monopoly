@@ -48,7 +48,7 @@ public sealed class JailChoiceController : MonoBehaviour
 
     private void Refresh()
     {
-        bool waitingForChoice = turnController.Phase == TurnPhase.WaitingForJailChoice;
+        bool waitingForChoice = turnController.Phase == TurnPhase.WaitingForJailChoice && turnController.CanAct;
         WatchPlayer(waitingForChoice ? turnController.ActivePlayer : null);
         if (displayedPlayer == null)
         {

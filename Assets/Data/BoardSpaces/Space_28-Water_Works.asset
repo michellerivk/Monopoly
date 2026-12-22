@@ -13,4 +13,5 @@ MonoBehaviour:
   m_Name: Space_28-Water_Works
   m_EditorClassIdentifier: Assembly-CSharp::BoardSpaceSO
   spaceType: 3
-  Index: 28
+  displayName: 
+  tileIcon: {fileID: 7268598884278940140, guid: 737ebc8c2954afd44b9ba713dc4f5424, type: 3}

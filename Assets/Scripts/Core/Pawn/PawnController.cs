@@ -12,112 +12,50 @@ public class PawnController : MonoBehaviour
     public int CurrentSpaceIndex => PlayerState.CurrentSpaceIndex;
     public int PlayerId => PlayerState.PlayerId;
     public bool IsMoving { get; private set; }
+    internal int PassGoReward => passGoReward;
 
-    public event Action MovementEnded;
     public event Action<PlayerState, int> PassedGo;
 
     private void Awake()
     {
-        if (boardView == null)
-        {
-            throw new InvalidOperationException($"{name} has no BoardView assigned.");
-        }
-
-        if (pawnView == null)
-        {
-            throw new InvalidOperationException($"{name} has no PawnView assigned.");
-        }
-
+        if (boardView == null || pawnView == null)
+            throw new InvalidOperationException($"{name}'s pawn presentation references are incomplete.");
     }
 
     public void Initialize(PlayerState playerState)
     {
         if (PlayerState != null)
-        {
             throw new InvalidOperationException($"{name} has already been initialized.");
-        }
-
         PlayerState = playerState ?? throw new ArgumentNullException(nameof(playerState));
     }
 
-    public void MoveSpaces(int spacesToMove)
+    internal IEnumerator MoveTo(int spaceIndex, PawnSpot spot, bool hops)
     {
-        if (PlayerState == null)
-        {
-            throw new InvalidOperationException($"{name} has no PlayerState assigned.");
-        }
+        if (this == null || pawnView == null) yield break;
 
-        if (spacesToMove < 0)
+        Vector3 destination = PositionOf(spaceIndex, spot);
+        IEnumerator animation = pawnView.AnimateTo(destination, spot.Size, hops);
+        try
         {
-            throw new ArgumentOutOfRangeException(nameof(spacesToMove));
+            IsMoving = true;
+            while (isActiveAndEnabled && pawnView != null && pawnView.isActiveAndEnabled && animation.MoveNext())
+                yield return null;
         }
-
-        if (IsMoving)
+        finally
         {
-            return;
+            (animation as IDisposable)?.Dispose();
+            if (pawnView != null) pawnView.Place(destination, spot.Size);
+            IsMoving = false;
         }
-
-        StartCoroutine(MoveRoutine(spacesToMove));
     }
 
-    public void MoveDirectlyToSpace(int targetSpaceIndex, Action completed)
+    internal void ShowPassGo() => PassedGo?.Invoke(PlayerState, passGoReward);
+
+    internal void PlaceAt(int spaceIndex, PawnSpot spot) => pawnView.Place(PositionOf(spaceIndex, spot), spot.Size);
+
+    private Vector3 PositionOf(int spaceIndex, PawnSpot spot)
     {
-        if (PlayerState == null)
-        {
-            throw new InvalidOperationException($"{name} has no PlayerState assigned.");
-        }
-
-        if (IsMoving)
-        {
-            throw new InvalidOperationException($"{name} is already moving.");
-        }
-
-        BoardSpaceView targetSpace = boardView.GetSpaceViewAt(targetSpaceIndex);
-        StartCoroutine(MoveDirectlyRoutine(targetSpaceIndex, targetSpace.PawnAnchor.position, completed));
-    }
-
-    public void MoveDirectlyToSpace(BoardSpaceType targetSpaceType, Action completed)
-    {
-        int targetSpaceIndex = boardView.Definition.FindSpaceIndex(targetSpaceType);
-        MoveDirectlyToSpace(targetSpaceIndex, completed);
-    }
-
-    private IEnumerator MoveRoutine(int spacesToMove)
-    {
-        IsMoving = true;
-
-        for (int step = 0; step < spacesToMove; step++)
-        {
-            int nextSpaceIndex =
-                (CurrentSpaceIndex + 1) % boardView.SpaceCount;
-
-            Vector3 targetPosition = boardView
-                .GetSpaceViewAt(nextSpaceIndex)
-                .PawnAnchor
-                .position;
-
-            yield return pawnView.AnimateTo(targetPosition);
-
-            PlayerState.MoveToSpace(nextSpaceIndex);
-            if (nextSpaceIndex == 0)
-            {
-                PlayerState.AddMoney(passGoReward);
-                PassedGo?.Invoke(PlayerState, passGoReward);
-            }
-        }
-
-        IsMoving = false;
-        MovementEnded?.Invoke();
-    }
-
-    private IEnumerator MoveDirectlyRoutine(int targetSpaceIndex, Vector3 targetPosition, Action completed)
-    {
-        IsMoving = true;
-
-        yield return pawnView.AnimateTo(targetPosition);
-
-        PlayerState.MoveToSpace(targetSpaceIndex);
-        IsMoving = false;
-        completed?.Invoke();
+        Transform anchor = boardView.GetSpaceViewAt(spaceIndex).PawnAnchor;
+        return anchor.position + anchor.rotation * spot.Offset;
     }
 }

@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "GetOutOfJail Effect", menuName = "Cards/Effects/GetOutOfJail")]
@@ -6,11 +5,10 @@ public sealed class GetOutOfJailCardEffectSO : CardEffectSO
 {
     public override bool RetainCardAfterResolution => true;
 
-    public override void Resolve(CardEffectContext context, Action completed)
+    public override void Resolve(CardEffectContext context)
     {
-        ValidateArguments(context, completed);
+        ValidateContext(context);
 
         context.Player.ReceiveGetOutOfJailCard();
-        completed.Invoke();
     }
 }

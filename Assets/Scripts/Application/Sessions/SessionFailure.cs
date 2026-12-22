@@ -1,0 +1,21 @@
+public enum SessionFailure
+{
+    None,
+    ConfigurationMissing,
+    InvalidRoomCode,
+    RoomNotFound,
+    RoomFull,
+    RoomClosed,
+    RoomCodeUnavailable,
+    RegionUnavailable,
+    AuthenticationRejected,
+    IncompatibleConfiguration,
+    ServiceFull,
+    TimedOut,
+    ConnectionFailed,
+    ConnectionLost,
+    Kicked,
+    IncompatibleVersion,
+    HostMigrationFailed,
+    CleanupFailed
+}

@@ -19,20 +19,20 @@ public class PlayerHUDController : MonoBehaviour
 
     private void OnEnable()
     {
-        localGameSession.TurnStarted += ShowPlayer;
+        localGameSession.TurnStarted += ShowTurn;
         boardSpaceResolver.BoardState.OwnershipChanged += HandleOwnershipChanged;
         boardSpaceResolver.BoardState.Mortgages.Changed += HandleMortgageChanged;
 
         // Also refresh if the HUD is enabled after the turn has already started.
         if (localGameSession.CurrentPlayer != null)
         {
-            ShowPlayer(localGameSession.CurrentPlayer);
+            ShowTurn(localGameSession.CurrentPlayer);
         }
     }
 
     private void OnDisable()
     {
-        localGameSession.TurnStarted -= ShowPlayer;
+        localGameSession.TurnStarted -= ShowTurn;
         boardSpaceResolver.BoardState.OwnershipChanged -= HandleOwnershipChanged;
         boardSpaceResolver.BoardState.Mortgages.Changed -= HandleMortgageChanged;
         UnsubscribeFromDisplayedPlayer();
@@ -50,7 +50,16 @@ public class PlayerHUDController : MonoBehaviour
 
     private void HandleMortgageChanged(PropertyDefinitionSO property, bool mortgaged) => RefreshProperties();
 
-    public void ShowPlayer(PlayerState player)
+    // A local game shows the player whose turn it is. Online everyone sees themselves.
+    private void ShowTurn(PlayerState current)
+    {
+        PlayerState local = localGameSession.LocalPlayer;
+        currentPlayerText.text = current == local ? "Your turn" : $"{current.DisplayName}'s turn";
+        currentPlayerColor.color = ColorOf(current);
+        ShowPlayer(local ?? current);
+    }
+
+    private void ShowPlayer(PlayerState player)
     {
         UnsubscribeFromDisplayedPlayer();
 
@@ -59,22 +68,21 @@ public class PlayerHUDController : MonoBehaviour
 
         RefreshMoney();
         
-        //playerMoney.text = player.Money.ToString();
-        currentPlayerText.text = $"{player.DisplayName}'s turn";
-        playerNameText.text = player.DisplayName;
-        propertiesHeading.text = $"{player.DisplayName}'s properties";
-
-        Renderer pawnRenderer = localGameSession.GetPawnForPlayer(player)
-            .GetComponentInChildren<Renderer>(true);
-
-        Color color = pawnRenderer.sharedMaterial.color;
-        color.a = 1f;
-
-        currentPlayerColor.color = color;
-        playerColor.color = color;
+        bool isYou = player == localGameSession.LocalPlayer;
+        playerNameText.text = isYou ? $"You · {player.DisplayName}" : player.DisplayName;
+        propertiesHeading.text = isYou ? "Your properties" : $"{player.DisplayName}'s properties";
+        playerColor.color = ColorOf(player);
 
         RefreshProperties();
     }
+
+    private Color ColorOf(PlayerState player)
+    {
+        Color color = localGameSession.GetPawnForPlayer(player).GetComponentInChildren<Renderer>(true).sharedMaterial.color;
+        color.a = 1f;
+        return color;
+    }
+
     private void UnsubscribeFromDisplayedPlayer()
     {
         if (displayedPlayer == null)
@@ -101,6 +109,11 @@ public class PlayerHUDController : MonoBehaviour
             return;
         }
 
-        playerMoney.text = displayedPlayer.Money.ToString();
+        PlayerState player = displayedPlayer;
+        int money = player.Money;
+        boardSpaceResolver.Presentation.Show(() =>
+        {
+            if (isActiveAndEnabled && displayedPlayer == player) playerMoney.text = money.ToString();
+        });
     }
 }

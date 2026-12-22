@@ -13,4 +13,5 @@ MonoBehaviour:
   m_Name: Space_00-GO
   m_EditorClassIdentifier: Assembly-CSharp::BoardSpaceSO
   spaceType: 0
-  Index: 0
+  displayName: 
+  tileIcon: {fileID: -2113707837846717333, guid: d593dd23527417c4095e64656f55c2cb, type: 3}

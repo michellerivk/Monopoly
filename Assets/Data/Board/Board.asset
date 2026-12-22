@@ -53,3 +53,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: c0de000000000000000000000000001b, type: 2}
   - {fileID: 11400000, guid: 481688dfb3930304689edd0da3330900, type: 2}
   - {fileID: 11400000, guid: c0de000000000000000000000000001c, type: 2}
+  snapshotContent: {fileID: 11400000, guid: c8ed75e828c44a448694092b7df04dbe, type: 2}

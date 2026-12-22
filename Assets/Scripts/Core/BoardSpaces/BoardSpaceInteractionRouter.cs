@@ -8,9 +8,12 @@ public sealed class BoardSpaceInteractionRouter : MonoBehaviour,
     public event Action<PropertyDefinitionSO> PropertyExited;
     public event Action<PropertyDefinitionSO> PropertyClicked;
 
+    // While a scene closes, the pointer still leaves the space it was on, and this can already be gone.
+    private bool IsListening => this != null && isActiveAndEnabled;
+
     public void Enter(PropertyDefinitionSO property)
     {
-        if (isActiveAndEnabled)
+        if (IsListening)
         {
             PropertyEntered?.Invoke(property);
         }
@@ -18,7 +21,7 @@ public sealed class BoardSpaceInteractionRouter : MonoBehaviour,
 
     public void Exit(PropertyDefinitionSO property)
     {
-        if (isActiveAndEnabled)
+        if (IsListening)
         {
             PropertyExited?.Invoke(property);
         }
@@ -26,7 +29,7 @@ public sealed class BoardSpaceInteractionRouter : MonoBehaviour,
 
     public void Click(PropertyDefinitionSO property)
     {
-        if (isActiveAndEnabled)
+        if (IsListening)
         {
             PropertyClicked?.Invoke(property);
         }

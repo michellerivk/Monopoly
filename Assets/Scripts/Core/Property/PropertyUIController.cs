@@ -11,7 +11,8 @@ public sealed class PropertyUIController : MonoBehaviour
     [SerializeField] private Button buyButton;
     [SerializeField] private Button declineButton;
 
-    private Action<bool> pendingDecision;
+    private IGameCommandBinding pendingDecision;
+    private PropertyDefinitionSO pendingProperty;
 
     private void Awake()
     {
@@ -23,60 +24,77 @@ public sealed class PropertyUIController : MonoBehaviour
     private void OnEnable()
     {
         boardSpaceResolver.PurchaseOffered += HandlePurchaseOffered;
+        boardSpaceResolver.PurchaseClosed += QueueCurrentPurchase;
+        // The offer may have been made while this panel was off.
+        QueueCurrentPurchase();
     }
 
+    // Hiding the panel leaves the offer open. Only the player decides.
     private void OnDisable()
     {
         boardSpaceResolver.PurchaseOffered -= HandlePurchaseOffered;
-
-        // If the UI controller gets disabled while the player is still choosing, automatically decline the offer.
-        SubmitDecision(false);
+        boardSpaceResolver.PurchaseClosed -= QueueCurrentPurchase;
+        // Without an open offer there is nothing to hide, and the scene may already be closing.
+        if (pendingProperty != null) ClosePanel();
     }
 
-    private void HandlePurchaseOffered(PlayerState player,
-                                       PropertyDefinitionSO property,
-                                       Action<bool> onDecision)
+    private void HandlePurchaseOffered(PlayerState player, PropertyDefinitionSO property, Guid id) =>
+        QueueCurrentPurchase();
+
+    private void QueueCurrentPurchase() => boardSpaceResolver.Presentation.Show(ShowCurrentPurchase);
+
+    private void ShowCurrentPurchase()
     {
-        if (pendingDecision != null)
+        if (!isActiveAndEnabled || boardSpaceResolver.Presentation.IsMatchOver) return;
+        if (!boardSpaceResolver.TryReadPurchase(out PlayerState buyer, out PropertyDefinitionSO property, out Guid id))
         {
-            throw new InvalidOperationException(
-                $"{name} received another purchase offer before resolving the current one.");
-        }
-
-        pendingDecision = onDecision;
-
-        propertyUITextChanger.SetHeadlineColor(property.PropertyColor);
-
-        int balanceAfterPurchase = player.Money - property.PurchasePrice;
-
-        propertyUITextChanger.SetUILabels(property, player.Money, balanceAfterPurchase);
-        EnableDecisionControls(player.Money >= property.PurchasePrice);
-        purchasePanel.SetActive(true);
-    }
-
-    public void Buy() => SubmitDecision(true);
-    public void Decline() => SubmitDecision(false);
-
-    private void SubmitDecision(bool shouldPurchase)
-    {
-        if (pendingDecision == null)
-        {
+            ClosePanel();
             return;
         }
 
-        DisableDecisionControls();
+        if (pendingDecision?.DecisionId == id) return;
 
-        Action<bool> callback = pendingDecision;
+        // Online, the others see the offer but cannot answer it.
+        pendingDecision = boardSpaceResolver.BindPurchase(buyer, id);
+        pendingProperty = property;
+        propertyUITextChanger.SetHeadlineColor(property.PropertyColor);
+        propertyUITextChanger.SetUILabels(property, buyer.Money, buyer.Money - property.PurchasePrice);
+        EnableDecisionControls(buyer.Money >= property.PurchasePrice);
+        purchasePanel.SetActive(true);
+    }
+
+    private void ClosePanel()
+    {
         pendingDecision = null;
-
+        pendingProperty = null;
+        DisableDecisionControls();
         purchasePanel.SetActive(false);
-        callback.Invoke(shouldPurchase);
+    }
+
+    public void Buy() => SubmitDecision(GameCommandKind.BuyProperty);
+
+    public void Decline() => SubmitDecision(GameCommandKind.DeclinePurchase);
+
+    private void SubmitDecision(GameCommandKind kind)
+    {
+        IGameCommandBinding decision = pendingDecision;
+        if (decision == null) return;
+
+        int property = boardSpaceResolver.GetPropertyCommandIndex(pendingProperty);
+        ClosePanel();
+        if (boardSpaceResolver.Presentation.IsMatchOver) return;
+
+        decision.Submit(kind, property, completed: result =>
+        {
+            // A refused answer leaves the offer open, so it is shown again.
+            if (!result.IsAccepted) ShowCurrentPurchase();
+        });
     }
 
     private void EnableDecisionControls(bool canBuy)
     {
-        buyButton.interactable = canBuy;
-        declineButton.interactable = true;
+        buyButton.interactable = canBuy && pendingDecision != null;
+        declineButton.interactable = pendingDecision != null;
     }
 
     private void DisableDecisionControls()

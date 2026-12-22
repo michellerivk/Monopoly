@@ -1,24 +1,20 @@
 using System;
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 [DisallowMultipleComponent]
 public sealed class PawnChoiceDialog : MonoBehaviour
 {
-    [SerializeField] private TMP_Text title;
     [SerializeField] private Button backdropButton;
     [SerializeField] private Button closeButton;
     [SerializeField] private PawnChoiceOptionView[] optionViews;
-    [SerializeField] private Color selectedColor = new(0.055f, 0.42f, 0.46f, 1f);
-    [SerializeField] private Color availableColor = new(0.065f, 0.105f, 0.135f, 1f);
 
     private Action<int> selectionHandler;
 
     private void Awake()
     {
-        if (title == null || backdropButton == null || closeButton == null ||
+        if (backdropButton == null || closeButton == null ||
             optionViews == null || optionViews.Length == 0)
         {
             throw new InvalidOperationException(
@@ -64,20 +60,17 @@ public sealed class PawnChoiceDialog : MonoBehaviour
     }
 
     public void Show(
-        int playerIndex,
         IReadOnlyList<PawnSelectionOption> options,
-        int selectedOptionIndex,
-        IReadOnlyList<int> optionOwners,
+        IReadOnlyList<PawnChoiceStatus> statuses,
         Action<int> onSelected)
     {
-        if (options.Count > optionViews.Length || optionOwners.Count != options.Count)
+        if (options.Count > optionViews.Length || statuses.Count != options.Count)
         {
             throw new InvalidOperationException(
                 $"{name} cannot display the supplied pawn choices.");
         }
 
         selectionHandler = onSelected ?? throw new ArgumentNullException(nameof(onSelected));
-        title.text = $"CHOOSE PLAYER {playerIndex + 1}'S PAWN";
 
         for (int optionIndex = 0; optionIndex < optionViews.Length; optionIndex++)
         {
@@ -88,20 +81,7 @@ public sealed class PawnChoiceDialog : MonoBehaviour
                 continue;
             }
 
-            bool isSelected = optionIndex == selectedOptionIndex;
-            int ownerIndex = optionOwners[optionIndex];
-            string status = isSelected
-                ? "SELECTED"
-                : ownerIndex >= 0
-                    ? $"SWAP WITH PLAYER {ownerIndex + 1}"
-                    : "AVAILABLE";
-
-            optionViews[optionIndex].Render(
-                options[optionIndex],
-                status,
-                isSelected,
-                selectedColor,
-                availableColor);
+            optionViews[optionIndex].Render(options[optionIndex], statuses[optionIndex]);
         }
 
         gameObject.SetActive(true);

@@ -6,6 +6,18 @@ public sealed class CyclingCardDeck
     private readonly Queue<CardDefinitionSO> cards;
 
     public int Count => cards.Count;
+    public IEnumerable<CardDefinitionSO> ReadCards() => cards.ToArray();
+
+    internal void Restore(IEnumerable<CardDefinitionSO> orderedCards)
+    {
+        cards.Clear();
+        foreach (CardDefinitionSO card in orderedCards) cards.Enqueue(card);
+    }
+
+    internal CyclingCardDeck(IEnumerable<CardDefinitionSO> orderedCards)
+    {
+        cards = new Queue<CardDefinitionSO>(orderedCards);
+    }
 
     public CyclingCardDeck(CardDeckSO deck, CardDeckType expectedDeckType, Random random)
     {

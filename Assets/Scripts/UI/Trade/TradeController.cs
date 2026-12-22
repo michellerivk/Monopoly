@@ -5,50 +5,99 @@ public sealed class TradeController : IDisposable
 {
     private readonly ITradeView view;
     private readonly TradePresenter presenter;
-    private readonly ITradeService trades;
+    private readonly ITradeDecisionView trade;
     private readonly ITradePropertyRules properties;
-    private readonly LocalGameSession game;
-    private readonly TurnController turns;
-    private readonly BoardSpaceResolver resolver;
+    private readonly ILocalMatchView game;
+    private readonly ITurnPresentationState turns;
+    private readonly IRequiredPaymentReader payments;
+    private readonly IBoardChangeReader board;
+    private readonly IGameplayPresentationQueue presentation;
     private readonly IGameplayModalInput input;
     private readonly Func<bool> canOpenModal;
+    private readonly ResultCountdown resultCountdown;
     private TradeDraft draft;
-    private TradeOfferSession session;
+    private IGameCommandBinding proposerBinding;
+    private IGameCommandBinding recipientBinding;
+    private Action releaseResult;
     private bool visible;
     private bool handlingCommand;
 
-    public TradeController(ITradeView view, TradePresenter presenter, ITradeService trades,
-        ITradePropertyRules properties, LocalGameSession game, TurnController turns, BoardSpaceResolver resolver,
-        IGameplayModalInput input, Func<bool> canOpenModal)
+    internal TradeController(ITradeView view, TradePresenter presenter, ITradeDecisionView trade,
+        ITradePropertyRules properties, ILocalMatchView game, ITurnPresentationState turns,
+        IRequiredPaymentReader payments, IBoardChangeReader board, IGameplayPresentationQueue presentation,
+        IGameplayModalInput input, Func<bool> canOpenModal, ResultCountdown resultCountdown = null)
     {
         this.view = view;
         this.presenter = presenter;
-        this.trades = trades;
+        this.trade = trade;
         this.properties = properties;
         this.game = game;
         this.turns = turns;
-        this.resolver = resolver;
+        this.payments = payments;
+        this.board = board;
+        this.presentation = presentation;
         this.input = input;
         this.canOpenModal = canOpenModal;
+        this.resultCountdown = resultCountdown;
         view.ActionRequested += HandleAction;
         view.CashChanged += HandleCash;
         view.PropertySelected += HandleProperty;
         turns.OnPhaseChanged += HandlePhase;
         game.TurnStarted += HandleTurn;
-        resolver.Payments.DebtChanged += HandleDebt;
-        resolver.BoardState.OwnershipChanged += HandleOwnership;
-        resolver.BoardState.DevelopmentLevelChanged += HandleDevelopment;
-        resolver.BoardState.Mortgages.Changed += HandleMortgage;
+        payments.DebtChanged += HandleDebt;
+        board.OwnershipChanged += HandleOwnership;
+        board.DevelopmentLevelChanged += HandleDevelopment;
+        board.MortgageChanged += HandleMortgage;
+        trade.ResultReady += HoldResult;
+        trade.Changed += QueueCurrentTrade;
         view.SetVisible(false);
+        ShowCurrentTrade();
+    }
+
+    private void QueueCurrentTrade() => presentation.Show(ShowCurrentTrade);
+
+    private void ShowCurrentTrade()
+    {
+        if (!trade.IsTrading || Offer == null || IsWrittenElsewhere)
+        {
+            if (visible) Hide();
+        }
+        // An offer that is still being written lives only in this panel, so it is kept.
+        else if (!visible || draft.Proposer != trade.Proposer || Offer.Stage != TradeStage.Draft) LoadCurrentTrade();
         Refresh();
     }
 
+    private void LoadCurrentTrade()
+    {
+        PlayerState proposer = trade.Proposer;
+        PlayerState recipient = Offer.Offer?.Recipient ?? Partners(proposer).FirstOrDefault();
+        if (recipient == null) return;
+        WatchMoney(false);
+        draft = new TradeDraft(proposer, recipient);
+        if (Offer.Offer is TradeOffer offer)
+        {
+            draft.OfferedCashText = offer.OfferedCash.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            draft.RequestedCashText = offer.RequestedCash.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            foreach (PropertyDefinitionSO property in offer.OfferedProperties) draft.Select(property, true, true);
+            foreach (PropertyDefinitionSO property in offer.RequestedProperties) draft.Select(property, false, true);
+        }
+        WatchMoney(true);
+        visible = true;
+        input.SetBlocked(true, false);
+        view.SetVisible(true);
+    }
+
+    private ITradeOfferReader Offer => trade.Current;
+
+    // Online, the others see an offer once it has been sent.
+    private bool IsWrittenElsewhere => Offer.Stage == TradeStage.Draft && trade.BindProposer() == null;
+
     private bool IsTradingTurn => !game.IsGameOver && game.CurrentPlayer != null && !game.CurrentPlayer.IsBankrupt &&
-        resolver.Payments.CurrentDebt == null &&
+        payments.CurrentDebt == null &&
         (turns.Phase == TurnPhase.WaitingForRoll || turns.Phase == TurnPhase.WaitingForEndTurn ||
          (visible && turns.Phase == TurnPhase.Trading));
 
-    private PlayerState[] Partners(PlayerState proposer) => game.PawnControllers.Select(pawn => pawn.PlayerState)
+    private PlayerState[] Partners(PlayerState proposer) => game.PlayersInSeatOrder
         .Where(player => player != proposer && !player.IsBankrupt).ToArray();
 
     private void HandleAction(TradeAction action)
@@ -64,12 +113,10 @@ public sealed class TradeController : IDisposable
                 case TradeAction.Close: Close(); break;
                 case TradeAction.PreviousPartner: ChangePartner(-1); break;
                 case TradeAction.NextPartner: ChangePartner(1); break;
-                case TradeAction.Propose:
-                    if (draft.CreateOffer(out TradeOffer offer).IsAllowed) session.Propose(offer);
-                    break;
-                case TradeAction.Accept: session.Accept(draft.Recipient); break;
-                case TradeAction.Decline: session.Decline(draft.Recipient); break;
-                case TradeAction.Edit: session.Edit(); break;
+                case TradeAction.Propose: Propose(); break;
+                case TradeAction.Accept: recipientBinding?.Submit(GameCommandKind.AcceptTrade); break;
+                case TradeAction.Decline: recipientBinding?.Submit(GameCommandKind.DeclineTrade); break;
+                case TradeAction.Edit: proposerBinding?.Submit(GameCommandKind.EditTrade); break;
             }
         }
         finally { handlingCommand = false; Refresh(); }
@@ -77,21 +124,21 @@ public sealed class TradeController : IDisposable
 
     private void Open()
     {
-        if (visible || !IsTradingTurn || !canOpenModal()) return;
-        PlayerState[] partners = Partners(game.CurrentPlayer);
-        if (partners.Length == 0) return;
-        draft = new TradeDraft(game.CurrentPlayer, partners[0]);
-        session = new TradeOfferSession(trades);
-        WatchMoney(true);
-        visible = true;
-        if (!turns.TryBeginTrade()) { Close(); return; }
-        input.SetBlocked(true, false);
-        view.SetVisible(true);
+        if (visible || !IsTradingTurn || !canOpenModal() || Partners(game.CurrentPlayer).Length == 0) return;
+
+        turns.DisplayedTurnBinding?.Submit(GameCommandKind.OpenTrade, completed: _ => ShowCurrentTrade());
+    }
+
+    private void Propose()
+    {
+        if (!draft.CreateOffer(out TradeOffer offer).IsAllowed) return;
+
+        proposerBinding?.Submit(GameCommandKind.ProposeTrade, trade: trade.CreateTerms(offer));
     }
 
     private void ChangePartner(int direction)
     {
-        if (session.Stage != TradeStage.Draft) return;
+        if (Offer?.Stage != TradeStage.Draft) return;
         PlayerState[] partners = Partners(draft.Proposer);
         if (partners.Length == 0) { Close(); return; }
         int index = Array.IndexOf(partners, draft.Recipient);
@@ -102,7 +149,7 @@ public sealed class TradeController : IDisposable
 
     private void HandleCash(bool proposerSide, string text)
     {
-        if (!visible || handlingCommand || session.Stage != TradeStage.Draft) return;
+        if (!visible || handlingCommand || Offer?.Stage != TradeStage.Draft) return;
         if (proposerSide) draft.OfferedCashText = text;
         else draft.RequestedCashText = text;
         Refresh();
@@ -110,7 +157,7 @@ public sealed class TradeController : IDisposable
 
     private void HandleProperty(PropertyDefinitionSO property, bool proposerSide, bool selected)
     {
-        if (!visible || handlingCommand || session.Stage != TradeStage.Draft) return;
+        if (!visible || handlingCommand || Offer?.Stage != TradeStage.Draft) return;
         PlayerState owner = proposerSide ? draft.Proposer : draft.Recipient;
         PlayerState recipient = proposerSide ? draft.Recipient : draft.Proposer;
         if (!selected || properties.CanTransfer(owner, recipient, property).IsAllowed)
@@ -120,15 +167,15 @@ public sealed class TradeController : IDisposable
 
     private void HandlePhase(TurnPhase phase)
     {
-        if (visible && !IsTradingTurn) Close();
+        if (visible && !IsTradingTurn) Hide();
         Refresh();
     }
     private void HandleTurn(PlayerState player)
     {
-        if (visible && player != draft.Proposer) Close();
+        if (visible && player != draft.Proposer) Hide();
         Refresh();
     }
-    private void HandleDebt() { if (visible && resolver.Payments.CurrentDebt != null) Close(); Refresh(); }
+    private void HandleDebt() { if (visible && payments.CurrentDebt != null) Hide(); Refresh(); }
     private void HandleOwnership(PropertyDefinitionSO property, PlayerState owner)
     {
         if (draft != null)
@@ -149,18 +196,58 @@ public sealed class TradeController : IDisposable
     private void Refresh()
     {
         RefreshAvailability();
-        if (visible && !handlingCommand) view.Render(presenter.Present(draft, session, Partners(draft.Proposer).Length));
+        if (!visible || handlingCommand || Offer == null) return;
+
+        proposerBinding = trade.BindProposer();
+        recipientBinding = trade.BindRecipient();
+        view.Render(presenter.Present(draft, Offer, Partners(draft.Proposer).Length,
+            proposerBinding != null, recipientBinding != null));
     }
-    public void RefreshAvailability() => view.SetEntryInteractable(!visible && IsTradingTurn && canOpenModal());
+
+    public void Tick(float now)
+    {
+        RefreshAvailability();
+        if (resultCountdown?.HasEnded(now) == true) Hide();
+    }
+
+    private void RefreshAvailability() => view.SetEntryInteractable(!visible && IsTradingTurn &&
+        turns.DisplayedTurnBinding != null && canOpenModal());
+
+    private void HoldResult()
+    {
+        if (!visible) return;
+        releaseResult = presentation.HoldAfterQueuedCues();
+        resultCountdown?.Start(UnityEngine.Time.unscaledTime);
+        Refresh();
+    }
+
     private void Close()
     {
+        if (Offer?.Stage is TradeStage.Accepted or TradeStage.Declined)
+        {
+            Hide();
+            return;
+        }
+
+        proposerBinding?.Submit(GameCommandKind.CancelTrade, completed: result =>
+        {
+            if (result.IsAccepted && visible) Hide();
+        });
+    }
+
+    private void Hide()
+    {
         WatchMoney(false);
+        resultCountdown?.Stop();
         visible = false;
         draft = null;
-        session = null;
+        proposerBinding = null;
+        recipientBinding = null;
         view.SetVisible(false);
         input.SetBlocked(false, game.IsGameOver);
-        turns.EndTrade();
+        Action release = releaseResult;
+        releaseResult = null;
+        release?.Invoke();
     }
     public void Dispose()
     {
@@ -170,9 +257,11 @@ public sealed class TradeController : IDisposable
         view.PropertySelected -= HandleProperty;
         turns.OnPhaseChanged -= HandlePhase;
         game.TurnStarted -= HandleTurn;
-        resolver.Payments.DebtChanged -= HandleDebt;
-        resolver.BoardState.OwnershipChanged -= HandleOwnership;
-        resolver.BoardState.DevelopmentLevelChanged -= HandleDevelopment;
-        resolver.BoardState.Mortgages.Changed -= HandleMortgage;
+        payments.DebtChanged -= HandleDebt;
+        board.OwnershipChanged -= HandleOwnership;
+        board.DevelopmentLevelChanged -= HandleDevelopment;
+        board.MortgageChanged -= HandleMortgage;
+        trade.ResultReady -= HoldResult;
+        trade.Changed -= QueueCurrentTrade;
     }
 }

@@ -7,20 +7,17 @@ public sealed class PawnSelectionController : MonoBehaviour
 {
     [SerializeField] private PlayerSetupPresentation playerSetup;
     [SerializeField] private PawnSelectionRowView[] rows;
-    [SerializeField] private PawnChoiceDialog dialogPrefab;
-    [SerializeField] private RectTransform dialogParent;
-    [SerializeField] private PawnSelectionOption[] options;
+    [SerializeField] private PawnChoiceDialog dialog;
+    [SerializeField] private PawnCatalogSO pawnCatalog;
 
     private PawnSelectionModel model;
-    private PawnChoiceDialog dialogInstance;
+    private IReadOnlyList<PawnSelectionOption> options;
 
     private void Awake()
     {
         ValidateConfiguration();
-        model = new PawnSelectionModel(rows.Length, options.Length);
-        dialogInstance = Instantiate(dialogPrefab, dialogParent, false);
-        dialogInstance.name = dialogPrefab.name;
-        dialogInstance.gameObject.SetActive(false);
+        model = new PawnSelectionModel(rows.Length, options.Count);
+        dialog.Hide();
         Refresh(playerSetup.PlayerCount);
     }
 
@@ -54,9 +51,9 @@ public sealed class PawnSelectionController : MonoBehaviour
             }
         }
 
-        if (dialogInstance != null)
+        if (dialog != null)
         {
-            dialogInstance.Hide();
+            dialog.Hide();
         }
     }
 
@@ -73,7 +70,7 @@ public sealed class PawnSelectionController : MonoBehaviour
     private void HandlePlayerCountChanged(int playerCount)
     {
         Refresh(playerCount);
-        dialogInstance?.Hide();
+        dialog.Hide();
     }
 
     private void OpenDialog(int playerIndex)
@@ -83,18 +80,21 @@ public sealed class PawnSelectionController : MonoBehaviour
             return;
         }
 
-        var owners = new int[options.Length];
-        for (int optionIndex = 0; optionIndex < options.Length; optionIndex++)
+        var statuses = new PawnChoiceStatus[options.Count];
+        for (int optionIndex = 0; optionIndex < statuses.Length; optionIndex++)
         {
-            owners[optionIndex] = model.FindOwner(optionIndex, playerSetup.PlayerCount);
+            statuses[optionIndex] = DescribeOption(playerIndex, optionIndex);
         }
 
-        dialogInstance.Show(
-            playerIndex,
-            options,
-            model.GetSelectedOptionIndex(playerIndex),
-            owners,
-            optionIndex => SelectOption(playerIndex, optionIndex));
+        dialog.Show(options, statuses, optionIndex => SelectOption(playerIndex, optionIndex));
+    }
+
+    // Everyone shares one screen here, so a taken pawn can be swapped.
+    private PawnChoiceStatus DescribeOption(int playerIndex, int optionIndex)
+    {
+        int owner = model.FindOwner(optionIndex, playerSetup.PlayerCount);
+        string text = owner == playerIndex ? "SELECTED" : owner >= 0 ? $"SWAP WITH PLAYER {owner + 1}" : "AVAILABLE";
+        return new PawnChoiceStatus(text, true);
     }
 
     private void SelectOption(int playerIndex, int optionIndex)
@@ -120,22 +120,22 @@ public sealed class PawnSelectionController : MonoBehaviour
 
     private void ValidateConfiguration()
     {
-        if (playerSetup == null || dialogPrefab == null || dialogParent == null ||
-            rows == null || rows.Length == 0 || options == null)
+        if (playerSetup == null || dialog == null || pawnCatalog == null || rows == null || rows.Length == 0)
         {
             throw new InvalidOperationException(
                 $"{name}'s pawn-selection dependencies are incomplete.");
         }
 
+        options = pawnCatalog.Pawns;
         if (rows.Length < playerSetup.MaximumPlayers ||
-            options.Length < playerSetup.MaximumPlayers)
+            options.Count < playerSetup.MaximumPlayers)
         {
             throw new InvalidOperationException(
                 $"{name} needs a row and a unique pawn choice for every supported player.");
         }
 
         var pawnIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        for (int index = 0; index < options.Length; index++)
+        for (int index = 0; index < options.Count; index++)
         {
             PawnSelectionOption option = options[index];
             if (option == null || string.IsNullOrWhiteSpace(option.PawnId) ||

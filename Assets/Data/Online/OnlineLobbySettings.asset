@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e4b34fe9fcb3b11d6253db6f74a2b3a, type: 3}
+  m_Name: OnlineLobbySettings
+  m_EditorClassIdentifier: Assembly-CSharp::OnlineLobbySettingsSO
+  pawns: {fileID: 11400000, guid: f7150033ad20ee6f7dfe7dbfbc23ef6a, type: 2}
+  minimumPlayers: 2
+  maximumPlayers: 9
+  newHostOffer: 5
+  playersReturning: 15
+  hostChange: 60
+  joiningLobby: 10
+  startingStep: 15
+  beforePlayingForSomeone: 30
+  betweenAutomaticMoves: 1.5
+  unpaidDebt: 180

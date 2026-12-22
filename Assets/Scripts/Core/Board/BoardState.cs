@@ -1,14 +1,50 @@
 using System;
 using System.Collections.Generic;
 
-public sealed class BoardState : IPropertyOwnershipReader, IPropertyDevelopmentReader
+public sealed class BoardState : IBoardChangeReader, IPropertyDevelopmentReader
 {
     private readonly Dictionary<PropertyDefinitionSO, PlayerState> propertyOwners = new();
     private readonly Dictionary<PropertyDefinitionSO, int> developmentLevels = new();
     public MortgageStateStore Mortgages { get; } = new();
+    internal IMatchNotifications Notifications { get; private set; }
 
     public event Action<PropertyDefinitionSO, PlayerState> OwnershipChanged;
     public event Action<PropertyDefinitionSO, int> DevelopmentLevelChanged;
+
+    event Action<PropertyDefinitionSO, bool> IBoardChangeReader.MortgageChanged
+    {
+        add => Mortgages.Changed += value;
+        remove => Mortgages.Changed -= value;
+    }
+
+    internal void InitializeNotifications(IMatchNotifications notifications)
+    {
+        Notifications = notifications;
+        Mortgages.Notifications = notifications;
+    }
+
+    internal void ClearForRestore()
+    {
+        propertyOwners.Clear();
+        developmentLevels.Clear();
+        Mortgages.ClearForRestore();
+    }
+
+    internal void RestoreProperty(PropertyDefinitionSO property, PlayerState owner, int level, bool mortgaged)
+    {
+        if (owner == null) return;
+        propertyOwners.Add(property, owner);
+        owner.AddProperty(property);
+        if (level > 0) developmentLevels.Add(property, level);
+        Mortgages.SetMortgaged(property, mortgaged, notify: false);
+    }
+
+    internal void PublishRestoredProperty(PropertyDefinitionSO property)
+    {
+        NotifyOwnershipChanged(property);
+        NotifyDevelopmentChanged(property, GetDevelopmentLevel(property));
+        Mortgages.NotifyChanged(property);
+    }
 
     public PlayerState GetOwner(PropertyDefinitionSO property)
     {
@@ -48,7 +84,7 @@ public sealed class BoardState : IPropertyOwnershipReader, IPropertyDevelopmentR
             throw;
         }
 
-        OwnershipChanged?.Invoke(property, owner);
+        NotifyOwnershipChanged(property, owner);
         return true;
     }
 
@@ -94,7 +130,13 @@ public sealed class BoardState : IPropertyOwnershipReader, IPropertyDevelopmentR
         => TryTransferOwner(property, currentOwner, newOwner, true);
 
     internal void NotifyOwnershipChanged(PropertyDefinitionSO property) =>
-        OwnershipChanged?.Invoke(property, GetOwner(property));
+        NotifyOwnershipChanged(property, GetOwner(property));
+
+    private void NotifyOwnershipChanged(PropertyDefinitionSO property, PlayerState owner) =>
+        Notifications.Notify(OwnershipChanged, handler => handler(property, owner));
+
+    private void NotifyDevelopmentChanged(PropertyDefinitionSO property, int level) =>
+        Notifications.Notify(DevelopmentLevelChanged, handler => handler(property, level));
 
     internal bool TryTransferOwner(
         PropertyDefinitionSO property, PlayerState currentOwner, PlayerState newOwner, bool notify)
@@ -137,7 +179,7 @@ public sealed class BoardState : IPropertyOwnershipReader, IPropertyDevelopmentR
             throw;
         }
 
-        if (notify) OwnershipChanged?.Invoke(property, newOwner);
+        if (notify) NotifyOwnershipChanged(property, newOwner);
         return true;
     }
 
@@ -160,10 +202,10 @@ public sealed class BoardState : IPropertyOwnershipReader, IPropertyDevelopmentR
 
         if (removedDevelopment)
         {
-            DevelopmentLevelChanged?.Invoke(property, 0);
+            NotifyDevelopmentChanged(property, 0);
         }
 
-        OwnershipChanged?.Invoke(property, null);
+        NotifyOwnershipChanged(property, null);
     }
 
     public int CountOwnedInGroup(PlayerState owner, PropertyGroup group)
@@ -230,6 +272,6 @@ public sealed class BoardState : IPropertyOwnershipReader, IPropertyDevelopmentR
             developmentLevels[property] = level;
         }
 
-        DevelopmentLevelChanged?.Invoke(property, level);
+        NotifyDevelopmentChanged(property, level);
     }
 }

@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad766f1ef94b47d681507953dd00121a, type: 3}
+  m_Name: LocalCheckpointContent
+  m_EditorClassIdentifier: Assembly-CSharp::LocalCheckpointContentSO
+  board: {fileID: 11400000, guid: 29f88571d164da14295109e06936686b, type: 2}
+  chance: {fileID: 11400000, guid: d1100000000000000000000000000001, type: 2}
+  communityChest: {fileID: 11400000, guid: d1100000000000000000000000000002, type: 2}
+  pawns: {fileID: 11400000, guid: f7150033ad20ee6f7dfe7dbfbc23ef6a, type: 2}

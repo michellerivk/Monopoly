@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -67,17 +68,47 @@ public sealed class DicePairView : MonoBehaviour
                 "The dice cannot wait for a roll while they are already rolling.");
         }
 
-        animator.SetBool(WaitingForRollParameter, true);
+        if (animator != null && animator.isActiveAndEnabled)
+            animator.SetBool(WaitingForRollParameter, true);
     }
 
-    public void PlayRoll(DiceRoll roll)
+    internal IEnumerator Play(DiceRoll roll)
+    {
+        if (this == null) yield break;
+        if (!CanAnimate)
+        {
+            SnapToRoll(roll);
+            yield break;
+        }
+
+        try
+        {
+            PlayRoll(roll);
+            float budget = Mathf.Max(dieA.EstimateRollSeconds(roll.DieA), dieB.EstimateRollSeconds(roll.DieB)) + 0.5f;
+            while (IsRolling && CanAnimate && budget > 0f)
+            {
+                yield return null;
+                budget -= Time.deltaTime;
+            }
+        }
+        finally
+        {
+            if (IsRolling) SnapToRoll(roll);
+        }
+    }
+
+    private bool CanAnimate => this != null && isActiveAndEnabled && dieA != null && dieB != null
+        && dieA.CanAnimate && dieB.CanAnimate;
+
+    private void PlayRoll(DiceRoll roll)
     {
         if (IsRolling)
         {
             throw new InvalidOperationException("The dice are already rolling.");
         }
 
-        animator.SetBool(WaitingForRollParameter, false);
+        if (animator != null && animator.isActiveAndEnabled)
+            animator.SetBool(WaitingForRollParameter, false);
 
         currentRoll = roll;
         rollsStillAnimating = 2;
@@ -88,10 +119,20 @@ public sealed class DicePairView : MonoBehaviour
 
     private void HandleDieFinished()
     {
+        if (!IsRolling) return;
         rollsStillAnimating--;
         if (rollsStillAnimating == 0)
         {
             RollAnimationFinished?.Invoke(currentRoll);
         }
+    }
+
+    private void SnapToRoll(DiceRoll roll)
+    {
+        rollsStillAnimating = 0;
+        if (animator != null && animator.isActiveAndEnabled)
+            animator.SetBool(WaitingForRollParameter, false);
+        if (dieA != null) dieA.SnapToFace(roll.DieA);
+        if (dieB != null) dieB.SnapToFace(roll.DieB);
     }
 }

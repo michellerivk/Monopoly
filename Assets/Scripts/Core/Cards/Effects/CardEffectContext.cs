@@ -58,10 +58,11 @@ public sealed class CardEffectContext
     public BoardDefinitionSO BoardDefinition { get; }
     public IReadOnlyList<PlayerState> Players { get; }
     public int DiceTotal { get; }
-    public IRequiredPaymentService Payments => BoardSpaceResolver.Payments;
+    public PaymentRequest Payment { get; private set; }
+    public CardPaymentProgress Batch { get; private set; }
 
-    private int destinationRentMultiplier = 1;
-    private int destinationUtilityDiceMultiplier;
+    public int RentMultiplier { get; private set; } = 1;
+    public int UtilityDiceMultiplier { get; private set; }
 
     public void ConfigureDestinationRent(
         int rentMultiplier,
@@ -77,31 +78,15 @@ public sealed class CardEffectContext
             throw new ArgumentOutOfRangeException(nameof(utilityDiceMultiplier));
         }
 
-        destinationRentMultiplier = rentMultiplier;
-        destinationUtilityDiceMultiplier = utilityDiceMultiplier;
+        RentMultiplier = rentMultiplier;
+        UtilityDiceMultiplier = utilityDiceMultiplier;
     }
 
-    public void CompleteCardResolution(CardEffectSO effect)
+    public void RequirePayment(int amount, PaymentReason reason)
     {
-        if (effect == null)
-        {
-            throw new ArgumentNullException(nameof(effect));
-        }
-
-        if (!effect.ResolveDestinationSpace)
-        {
-            BoardSpaceResolver.CompleteCardResolution();
-            return;
-        }
-
-        BoardSpaceSO destination =
-            BoardDefinition.GetSpaceAt(Pawn.CurrentSpaceIndex);
-
-        BoardSpaceResolver.ResolveCardDestination(
-            Pawn,
-            destination,
-            DiceTotal,
-            destinationRentMultiplier,
-            destinationUtilityDiceMultiplier);
+        Payment = new PaymentRequest(Player, null, amount, reason);
     }
+
+    public void RequirePlayerPayments(PlayerPaymentDirection direction, int amount) =>
+        Batch = new CardPaymentProgress(direction, amount, 0);
 }

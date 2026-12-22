@@ -1,6 +1,5 @@
 using System;
 using System.Globalization;
-using System.Linq;
 using UnityEngine;
 
 public sealed class PropertyAuctionController : MonoBehaviour
@@ -8,121 +7,131 @@ public sealed class PropertyAuctionController : MonoBehaviour
     [SerializeField] private BoardSpaceResolver boardSpaceResolver;
     [SerializeField] private LocalGameSession gameSession;
     [SerializeField] private PropertyAuctionView view;
+    [Tooltip("Seconds until the result closes by itself in an online match.")]
+    [SerializeField, Min(1f)] private float onlineResultSeconds = 4f;
 
     private readonly PropertyAuctionPresenter presenter = new();
     private IPropertyAuctionView auctionView;
-    private IPropertyAuctionSettlement settlement;
-    private PropertyAuctionSession auction;
-    private PropertyDefinitionSO property;
-    private PropertyAuctionResult result;
-    private Action completed;
-    private bool isSettling;
+    private IAuctionDecisionView auction;
+    private ILocalMatchView match;
+    private IGameplayPresentationQueue presentation;
+    private IGameCommandBinding binding;
+    private IPropertyAuctionReader presented;
+    private IPropertyAuctionReader dismissed;
+    private Action releaseResult;
+    private ResultCountdown resultCountdown;
 
     private void Awake()
     {
         if (boardSpaceResolver == null || gameSession == null || view == null)
-        {
             throw new InvalidOperationException($"{name}'s auction dependencies are incomplete.");
-        }
 
-        settlement = new PropertyAuctionSettlement(boardSpaceResolver.BoardState);
+        auction = boardSpaceResolver.AuctionView;
+        match = gameSession;
+        presentation = boardSpaceResolver.Presentation;
+        auction.Changed += QueueBidding;
+        auction.Ended += QueueResult;
+        resultCountdown = new ResultCountdown(onlineResultSeconds);
         auctionView = view;
         auctionView.SetVisible(false);
     }
 
     private void OnEnable()
     {
-        boardSpaceResolver.AuctionRequested += BeginAuction;
-        gameSession.GameEnded += HandleGameEnded;
+        match.GameEnded += HandleGameEnded;
         auctionView.BidRequested += Bid;
         auctionView.WithdrawRequested += Withdraw;
         auctionView.ContinueRequested += Continue;
         auctionView.BidAmountChanged += Render;
-        SubscribeToMoney();
-        if (gameSession.IsGameOver) ClearAuction();
-        else Refresh(false);
+
+        if (match.IsGameOver) HandleGameEnded(match.Winner);
+        else if (presented != null && presented == auction.Current) Show(presented);
     }
 
     private void OnDisable()
     {
-        if (boardSpaceResolver != null) boardSpaceResolver.AuctionRequested -= BeginAuction;
-        if (gameSession != null) gameSession.GameEnded -= HandleGameEnded;
-        if (auctionView != null)
-        {
-            auctionView.BidRequested -= Bid;
-            auctionView.WithdrawRequested -= Withdraw;
-            auctionView.ContinueRequested -= Continue;
-            auctionView.BidAmountChanged -= Render;
-            if (view != null) auctionView.SetVisible(false);
-        }
+        if (match != null) match.GameEnded -= HandleGameEnded;
+        if (auctionView == null) return;
 
-        UnsubscribeFromMoney();
+        auctionView.BidRequested -= Bid;
+        auctionView.WithdrawRequested -= Withdraw;
+        auctionView.ContinueRequested -= Continue;
+        auctionView.BidAmountChanged -= Render;
+        if (view != null) auctionView.SetVisible(false);
     }
 
-    private void BeginAuction(PlayerState firstBidder, PropertyDefinitionSO auctionProperty, Action onCompleted)
+    private void OnDestroy()
     {
-        if (gameSession.IsGameOver) return;
-        if (auction != null) throw new InvalidOperationException("Another property auction is already active.");
-        if (onCompleted == null) throw new ArgumentNullException(nameof(onCompleted));
-        if (boardSpaceResolver.BoardState.GetOwner(auctionProperty) != null)
-        {
-            onCompleted();
-            return;
-        }
-
-        property = auctionProperty;
-        completed = onCompleted;
-        result = null;
-        auction = new PropertyAuctionSession(gameSession.PawnControllers.Select(pawn => pawn.PlayerState), firstBidder);
-        SubscribeToMoney();
-        Refresh(true);
+        if (auction == null) return;
+        auction.Changed -= QueueBidding;
+        auction.Ended -= QueueResult;
     }
 
     private void Bid()
     {
-        if (auction == null || result != null || gameSession.IsGameOver) return;
-        if (AuctionBidParser.TryParse(auctionView.BidText, out int amount) &&
-            auction.TryBid(auction.CurrentBidder, amount)) Refresh(true);
-        else Refresh(false);
+        if (binding == null) return;
+        if (AuctionBidParser.TryParse(auctionView.BidText, out int amount))
+            binding.Submit(GameCommandKind.PlaceAuctionBid, bid: amount);
+        Render();
     }
 
     private void Withdraw()
     {
-        if (auction == null || result != null || gameSession.IsGameOver) return;
-        if (auction.TryWithdraw(auction.CurrentBidder)) Refresh(true);
-        else Refresh(false);
+        binding?.Submit(GameCommandKind.WithdrawAuction);
+        Render();
     }
 
-    private void Refresh(bool resetBid)
+    private void QueueBidding()
     {
-        if (auction == null)
+        IPropertyAuctionReader current = auction.Current;
+        presentation.Show(() =>
         {
-            auctionView.SetVisible(false);
-            return;
-        }
-
-        if (isSettling) return;
-        PlayerState previousBidder = auction.CurrentBidder;
-        auction.RefreshEligibility();
-        if (auction.IsComplete && result == null)
-        {
-            isSettling = true;
-            try
+            if (current == null || auction.Result != null)
             {
-                PlayerState winner = auction.HighestBidder;
-                bool awarded = winner != null && settlement.TryAward(property, winner, auction.HighestBid);
-                result = new PropertyAuctionResult(winner, auction.HighestBid, awarded);
+                Close();
+                return;
             }
-            finally
-            {
-                isSettling = false;
-            }
-        }
 
-        if (!auction.IsComplete && (resetBid || previousBidder != auction.CurrentBidder))
+            // The result of an earlier auction must not hold back this one.
+            ReleaseResult();
+            Show(current);
+        });
+    }
+
+    private void QueueResult()
+    {
+        IPropertyAuctionReader current = auction.Current;
+        Action release = null;
+        bool isShown = false;
+        presentation.Show(() =>
         {
-            auctionView.SetBidText(auction.MinimumBid.ToString(CultureInfo.InvariantCulture));
-        }
+            Show(current);
+            isShown = true;
+            // Older updates that are still waiting must not release a result nobody has seen yet.
+            releaseResult = release;
+            if (gameSession.IsOnline) resultCountdown.Start(Time.unscaledTime);
+        });
+        release = presentation.HoldAfterQueuedCues();
+        if (isShown) releaseResult = release;
+    }
+
+    private void Update()
+    {
+        if (resultCountdown.HasEnded(Time.unscaledTime)) Continue();
+    }
+
+    private void Show(IPropertyAuctionReader current)
+    {
+        if (current == null || current != auction.Current || current == dismissed || match.IsGameOver) return;
+
+        presented = current;
+        IGameCommandBinding nextBinding = auction.BindBidder();
+        bool newBidder = binding?.DecisionId != nextBinding?.DecisionId;
+        binding = nextBinding;
+        if (!isActiveAndEnabled) return;
+
+        if (binding != null && newBidder)
+            auctionView.SetBidText(current.MinimumBid.ToString(CultureInfo.InvariantCulture));
 
         Render();
         auctionView.SetVisible(true);
@@ -130,43 +139,37 @@ public sealed class PropertyAuctionController : MonoBehaviour
 
     private void Render()
     {
-        if (auction != null && !isSettling)
-        {
-            auctionView.Render(presenter.Present(property, auction, auctionView.BidText, result));
-        }
+        if (presented == null || presented != auction.Current || presented == dismissed || !isActiveAndEnabled)
+            return;
+
+        auctionView.Render(presenter.Present(auction.Property, presented, auctionView.BidText, auction.Result, binding != null));
     }
 
     private void Continue()
     {
-        if (auction == null || result == null || gameSession.IsGameOver) return;
-        Action callback = completed;
-        ClearAuction();
-        callback?.Invoke();
+        resultCountdown.Stop();
+        // The next auction may already be running while an online player still sees the last result.
+        if (releaseResult == null || match.IsGameOver) return;
+        dismissed = presented;
+        binding = null;
+        auctionView.SetVisible(false);
+        ReleaseResult();
     }
 
-    private void HandleGameEnded(PlayerState winner) => ClearAuction();
+    private void HandleGameEnded(PlayerState winner) => Close();
 
-    private void HandleMoneyChanged() => Refresh(false);
-
-    private void SubscribeToMoney()
+    private void Close()
     {
-        if (auction == null) return;
-        foreach (PlayerState player in auction.Participants) player.OnMoneyChanged += HandleMoneyChanged;
+        binding = null;
+        presented = null;
+        auctionView.SetVisible(false);
+        ReleaseResult();
     }
 
-    private void UnsubscribeFromMoney()
+    private void ReleaseResult()
     {
-        if (auction == null) return;
-        foreach (PlayerState player in auction.Participants) player.OnMoneyChanged -= HandleMoneyChanged;
-    }
-
-    private void ClearAuction()
-    {
-        UnsubscribeFromMoney();
-        auction = null;
-        property = null;
-        result = null;
-        completed = null;
-        if (view != null) auctionView.SetVisible(false);
+        Action release = releaseResult;
+        releaseResult = null;
+        release?.Invoke();
     }
 }

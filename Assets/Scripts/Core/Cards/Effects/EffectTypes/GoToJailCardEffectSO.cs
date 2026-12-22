@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 
 [CreateAssetMenu(
@@ -6,11 +5,9 @@ using UnityEngine;
     menuName = "Cards/Effects/Go To Jail")]
 public sealed class GoToJailCardEffectSO : CardEffectSO
 {
-    public override void Resolve(
-        CardEffectContext context,
-        Action completed)
+    public override void Resolve(CardEffectContext context)
     {
-        ValidateArguments(context, completed);
-        context.BoardSpaceResolver.SendToJail(context.Pawn, completed);
+        ValidateContext(context);
+        context.BoardSpaceResolver.SendToJail(context.Pawn);
     }
 }

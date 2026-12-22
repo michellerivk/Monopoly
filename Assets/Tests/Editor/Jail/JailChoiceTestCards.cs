@@ -9,11 +9,10 @@ namespace Monopoly.Tests
             CardResolutionController controller, PlayerState player, CardDeckType deckType)
         {
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-            string deckField = deckType == CardDeckType.Chance ? "chanceCards" : "communityChestCards";
-            CyclingCardDeck deck = (CyclingCardDeck)typeof(CardResolutionController)
-                .GetField(deckField, flags).GetValue(controller);
-            GetOutOfJailCardStore store = (GetOutOfJailCardStore)typeof(CardResolutionController)
-                .GetField("getOutOfJailCards", flags).GetValue(controller);
+            CyclingCardDeck deck = DebtTestCardDeck.GetDeck(controller, deckType);
+            object authority = DebtTestCardDeck.Authority(controller);
+            GetOutOfJailCardStore store = (GetOutOfJailCardStore)authority.GetType()
+                .GetField("heldCards", flags).GetValue(authority);
             int count = deck.Count;
             for (int index = 0; index < count; index++)
             {

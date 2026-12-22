@@ -4,14 +4,14 @@ using System.Globalization;
 public sealed class PropertyAuctionPresenter
 {
     public PropertyAuctionModel Present(
-        PropertyDefinitionSO property, PropertyAuctionSession auction,
-        string bidText, PropertyAuctionResult result)
+        PropertyDefinitionSO property, IPropertyAuctionReader auction,
+        string bidText, PropertyAuctionResult result, bool canAct = true)
     {
         if (property == null) throw new ArgumentNullException(nameof(property));
         if (auction == null) throw new ArgumentNullException(nameof(auction));
 
         PlayerState bidder = auction.CurrentBidder;
-        bool canBid = AuctionBidParser.TryParse(bidText, out int amount) && auction.CanBid(bidder, amount);
+        bool canBid = canAct && AuctionBidParser.TryParse(bidText, out int amount) && auction.CanBid(bidder, amount);
         string group = string.IsNullOrWhiteSpace(property.CityName) ? property.Group.ToString() : property.CityName;
         string highest = auction.HighestBidder == null
             ? "No bids yet"
@@ -25,13 +25,15 @@ public sealed class PropertyAuctionPresenter
             highest,
             bidder == null ? "Bidding complete" : $"{bidder.DisplayName}'s bid",
             bidder == null ? "" : $"Available cash: {Money(bidder.Money)}",
-            FormatStatus(auction, bidText, result),
+            canAct || result != null || bidder == null
+                ? FormatStatus(auction, bidText, result)
+                : $"Waiting for {bidder.DisplayName} to bid or withdraw.",
             canBid,
-            !auction.IsComplete && bidder != null,
+            canAct && !auction.IsComplete && bidder != null,
             result != null);
     }
 
-    private static string FormatStatus(PropertyAuctionSession auction, string bidText, PropertyAuctionResult result)
+    private static string FormatStatus(IPropertyAuctionReader auction, string bidText, PropertyAuctionResult result)
     {
         if (result != null)
         {

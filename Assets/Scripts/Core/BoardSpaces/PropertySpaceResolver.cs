@@ -8,6 +8,7 @@ public sealed class PropertySpaceResolver
     private readonly IRequiredPaymentService payments;
 
     public BoardState BoardState => boardState;
+    internal IPropertyAcquisitionResolver Acquisition => acquisition;
 
     public event Action<PlayerState, PropertyDefinitionSO, Action<bool>> PurchaseOffered
     {
@@ -15,17 +16,12 @@ public sealed class PropertySpaceResolver
         remove => acquisition.PurchaseOffered -= value;
     }
 
-    public event Action<PlayerState, PropertyDefinitionSO> PropertyPurchased
-    {
-        add => acquisition.PropertyPurchased += value;
-        remove => acquisition.PropertyPurchased -= value;
-    }
-
     public event Action<PlayerState, PropertyDefinitionSO, Action> AuctionRequested
     {
         add => acquisition.AuctionRequested += value;
         remove => acquisition.AuctionRequested -= value;
     }
+
     public event Action<PlayerState, PlayerState, PropertyDefinitionSO, int, bool> RentResolved;
 
     public PropertySpaceResolver(BoardState boardState, IPropertyAcquisitionResolver acquisition = null,
@@ -36,86 +32,69 @@ public sealed class PropertySpaceResolver
         this.payments = payments ?? new RequiredPaymentService(new BankruptcySettlementService(boardState));
     }
 
-    public void Resolve(
-        PlayerState currentPlayer,
-        PropertyDefinitionSO property,
-        int diceTotal,
-        Action completed,
-        int rentMultiplier = 1,
-        int utilityDiceMultiplier = 0)
+    public void Resolve(PlayerState currentPlayer, PropertyDefinitionSO property, int diceTotal,
+        Action completed, int rentMultiplier = 1, int utilityDiceMultiplier = 0)
     {
-        if (currentPlayer == null)
-        {
-            throw new ArgumentNullException(nameof(currentPlayer));
-        }
+        if (completed == null) throw new ArgumentNullException(nameof(completed));
 
-        if (property == null)
+        PropertyLandingAction action = Evaluate(currentPlayer, property, diceTotal, rentMultiplier, utilityDiceMultiplier);
+        if (action.NeedsAcquisition)
         {
-            throw new ArgumentNullException(nameof(property));
-        }
-
-        if (diceTotal < 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(diceTotal));
-        }
-
-        if (completed == null)
-        {
-            throw new ArgumentNullException(nameof(completed));
-        }
-
-        if (rentMultiplier < 1)
-        {
-            throw new ArgumentOutOfRangeException(nameof(rentMultiplier));
-        }
-
-        if (utilityDiceMultiplier < 0)
-        {
-            throw new ArgumentOutOfRangeException(nameof(utilityDiceMultiplier));
-        }
-
-        PlayerState owner = boardState.GetOwner(property);
-        if (owner == null)
-        {
-            Debug.Log(
-                $"[Property] {currentPlayer.DisplayName} landed on unowned " +
-                $"{property.DisplayName} (${property.PurchasePrice}).");
             acquisition.Resolve(currentPlayer, property, completed);
             return;
         }
 
-        if (boardState.Mortgages.IsMortgaged(property))
+        if (action.Payment == null)
         {
-            completed.Invoke();
+            completed();
             return;
         }
 
-        if (owner == currentPlayer)
+        payments.Request(action.Payment, result =>
         {
-            Debug.Log(
-                $"[Property] {currentPlayer.DisplayName} landed on their own " +
-                $"property, {property.DisplayName}.");
-            completed.Invoke();
-            return;
-        }
-
-        int rent = CalculateRent(
-            property,
-            owner,
-            diceTotal,
-            rentMultiplier,
-            utilityDiceMultiplier);
-        payments.Request(new PaymentRequest(currentPlayer, owner, rent, PaymentReason.Rent), result =>
-        {
-            if (result.PaidInFull) Debug.Log(
-                $"[Property] {currentPlayer.DisplayName} paid ${rent} rent to " +
-                $"{owner.DisplayName} for {property.DisplayName}.");
-            else Debug.Log(
-                $"[Property] {currentPlayer.DisplayName} could not pay ${rent} rent for " +
-                $"{property.DisplayName} and was declared bankrupt.");
-            RentResolved?.Invoke(currentPlayer, owner, property, rent, result.PaidInFull);
-            completed.Invoke();
+            PublishRentResult(property, action.Payment, result);
+            completed();
         });
+    }
+
+    internal PropertyLandingAction Evaluate(PlayerState player, PropertyDefinitionSO property, int diceTotal,
+        int rentMultiplier, int utilityDiceMultiplier)
+    {
+        if (player == null) throw new ArgumentNullException(nameof(player));
+        if (property == null) throw new ArgumentNullException(nameof(property));
+        if (diceTotal < 0) throw new ArgumentOutOfRangeException(nameof(diceTotal));
+        if (rentMultiplier < 1) throw new ArgumentOutOfRangeException(nameof(rentMultiplier));
+        if (utilityDiceMultiplier < 0) throw new ArgumentOutOfRangeException(nameof(utilityDiceMultiplier));
+
+        PlayerState owner = boardState.GetOwner(property);
+        if (owner == null)
+        {
+            Debug.Log($"[Property] {player.DisplayName} landed on unowned " +
+                $"{property.DisplayName} (${property.PurchasePrice}).");
+            return new PropertyLandingAction(true, null);
+        }
+        if (boardState.Mortgages.IsMortgaged(property)) return default;
+        if (owner == player)
+        {
+            Debug.Log($"[Property] {player.DisplayName} landed on their own property, {property.DisplayName}.");
+            return default;
+        }
+
+        int rent = CalculateRent(property, owner, diceTotal, rentMultiplier, utilityDiceMultiplier);
+        return new PropertyLandingAction(false, new PaymentRequest(player, owner, rent, PaymentReason.Rent));
+    }
+
+    internal void PublishRentResult(PropertyDefinitionSO property, PaymentRequest payment, PaymentResult result)
+    {
+        PlayerState payer = payment.Debtor;
+        PlayerState owner = payment.Creditor;
+        int rent = payment.Amount;
+        if (result.PaidInFull)
+            Debug.Log($"[Property] {payer.DisplayName} paid ${rent} rent to {owner.DisplayName} for {property.DisplayName}.");
+        else
+            Debug.Log($"[Property] {payer.DisplayName} could not pay ${rent} rent for " +
+                $"{property.DisplayName} and was declared bankrupt.");
+        boardState.Notifications.Notify(RentResolved, handler => handler(payer, owner, property, rent, result.PaidInFull));
     }
 
     private int CalculateRent(

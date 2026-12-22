@@ -5,48 +5,65 @@ public sealed class DebtTurnCoordinator : IDisposable
     private readonly RequiredPaymentService payments;
     private readonly TurnController turns;
     private readonly LocalGameSession session;
-    private bool bankruptcyPending;
+    private readonly Action cancelTradeForDebt;
+    private readonly MatchProgress progress;
+    private readonly IMatchEventRecorder events;
 
-    public DebtTurnCoordinator(RequiredPaymentService payments, TurnController turns, LocalGameSession session)
+    public DebtTurnCoordinator(RequiredPaymentService payments, TurnController turns, LocalGameSession session,
+        Action cancelTradeForDebt, MatchProgress progress, IMatchEventRecorder events)
     {
         this.payments = payments;
         this.turns = turns;
         this.session = session;
-        payments.DebtChanged += HandleDebtChanged;
-        payments.BankruptcySettled += HandleBankruptcy;
-        turns.OnPhaseChanged += HandlePhaseChanged;
+        this.cancelTradeForDebt = cancelTradeForDebt;
+        this.progress = progress;
+        this.events = events;
+        payments.DebtChangedForRules += HandleDebtChanged;
+        payments.BankruptcySettledForRules += HandleBankruptcy;
+        turns.LogicalPhaseChangedForRules += HandlePhaseChanged;
     }
 
     private void HandleDebtChanged()
     {
-        if (payments.CurrentDebt != null) turns.SuspendForDebt();
+        if (payments.CurrentDebt != null) events.Together(() =>
+        {
+            turns.SuspendForDebt();
+            cancelTradeForDebt();
+        });
         else turns.ResumeAfterDebt();
     }
 
     private void HandleBankruptcy(BankruptcyResult result)
     {
-        session.GetPawnForPlayer(result.Debt.Debtor).gameObject.SetActive(false);
-        bankruptcyPending = true;
-        TryAdvance();
+        int debtor = result.Debt.Debtor.PlayerId;
+        events.Together(() =>
+        {
+            events.Record(new PlayerEliminatedEvent(debtor));
+            if (!session.IsGameOver)
+            {
+                progress.BankruptcyPending = true;
+                TryAdvance();
+            }
+            events.Record(new BankruptcySettledEvent(debtor, result.Debt.Creditor?.PlayerId));
+        });
     }
 
-    private void HandlePhaseChanged(TurnPhase phase) => TryAdvance();
+    private void HandlePhaseChanged(LogicalTurnPhase phase) => TryAdvance();
 
     private void TryAdvance()
     {
-        if (!bankruptcyPending || payments.CurrentDebt != null || session.IsGameOver) return;
-        if (turns.Phase != TurnPhase.WaitingForEndTurn && turns.Phase != TurnPhase.WaitingForRoll &&
-            turns.Phase != TurnPhase.WaitingForJailChoice) return;
-        bankruptcyPending = false;
+        if (!progress.BankruptcyPending || payments.CurrentDebt != null || session.IsGameOver) return;
+        if (turns.LogicalPhase is not (LogicalTurnPhase.WaitingForEndTurn or LogicalTurnPhase.WaitingForRoll
+            or LogicalTurnPhase.WaitingForJailChoice)) return;
+        progress.BankruptcyPending = false;
         if (session.CheckForGameEnd()) return;
-        if (turns.ActivePlayer?.IsBankrupt == true && turns.Phase == TurnPhase.WaitingForEndTurn)
-            turns.EndTurn();
+        turns.EndBankruptTurn();
     }
 
     public void Dispose()
     {
-        payments.DebtChanged -= HandleDebtChanged;
-        payments.BankruptcySettled -= HandleBankruptcy;
-        turns.OnPhaseChanged -= HandlePhaseChanged;
+        payments.DebtChangedForRules -= HandleDebtChanged;
+        payments.BankruptcySettledForRules -= HandleBankruptcy;
+        turns.LogicalPhaseChangedForRules -= HandlePhaseChanged;
     }
 }

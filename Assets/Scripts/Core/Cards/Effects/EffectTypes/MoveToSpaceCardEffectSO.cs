@@ -17,9 +17,9 @@ public sealed class MoveToSpaceCardEffectSO : CardEffectSO
 
     public override bool ResolveDestinationSpace => true;
 
-    public override void Resolve(CardEffectContext context, Action completed)
+    public override void Resolve(CardEffectContext context)
     {
-        ValidateArguments(context, completed);
+        ValidateContext(context);
 
         if (targetSpace == null)
         {
@@ -33,9 +33,7 @@ public sealed class MoveToSpaceCardEffectSO : CardEffectSO
         switch (movementMode)
         {
             case CardMovementMode.Direct:
-                context.Pawn.MoveDirectlyToSpace(
-                    targetSpaceIndex,
-                    completed);
+                context.BoardSpaceResolver.MovePawnDirect(context.Pawn, targetSpaceIndex);
                 return;
 
             case CardMovementMode.AdvanceForward:
@@ -44,7 +42,7 @@ public sealed class MoveToSpaceCardEffectSO : CardEffectSO
                      context.BoardDefinition.SpaceCount) %
                     context.BoardDefinition.SpaceCount;
 
-                MoveForward(context.Pawn, spacesToMove, completed);
+                context.BoardSpaceResolver.MovePawnForward(context.Pawn, spacesToMove);
                 return;
 
             default:

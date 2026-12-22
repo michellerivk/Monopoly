@@ -10,19 +10,18 @@ public sealed class PropertyDevelopmentUIController : MonoBehaviour
     [SerializeField] private PropertyDetailsController propertyDetailsController;
     [SerializeField] private PropertyDevelopmentView view;
 
-    private PropertyDevelopmentService developmentService;
-    private PropertyDevelopmentSaleService saleService;
     private PropertyDevelopmentPresenter presenter;
     private PropertyDefinitionSO displayedProperty;
+    private IGameCommandBinding binding;
 
     private void Awake()
     {
         ValidateReferences();
 
-        developmentService = PropertyDevelopmentServiceFactory.Create(
+        PropertyDevelopmentService developmentService = PropertyDevelopmentServiceFactory.Create(
             boardView.Definition,
             boardSpaceResolver.BoardState);
-        saleService = PropertyDevelopmentSaleServiceFactory.Create(
+        PropertyDevelopmentSaleService saleService = PropertyDevelopmentSaleServiceFactory.Create(
             boardView.Definition,
             boardSpaceResolver.BoardState);
         presenter = new PropertyDevelopmentPresenter(
@@ -88,6 +87,7 @@ public sealed class PropertyDevelopmentUIController : MonoBehaviour
         }
 
         displayedProperty = property;
+        binding = turnController.DisplayedTurnBinding;
         Refresh();
         view.SetVisible(true);
     }
@@ -100,9 +100,7 @@ public sealed class PropertyDevelopmentUIController : MonoBehaviour
             return;
         }
 
-        developmentService.TryBuyDevelopment(
-            localGameSession.CurrentPlayer,
-            displayedProperty);
+        binding?.Submit(GameCommandKind.BuyDevelopment, boardSpaceResolver.GetPropertyCommandIndex(displayedProperty));
         Refresh();
     }
 
@@ -114,9 +112,7 @@ public sealed class PropertyDevelopmentUIController : MonoBehaviour
             return;
         }
 
-        saleService.TrySellDevelopment(
-            localGameSession.CurrentPlayer,
-            displayedProperty);
+        binding?.Submit(GameCommandKind.SellDevelopment, boardSpaceResolver.GetPropertyCommandIndex(displayedProperty));
         Refresh();
     }
 
@@ -152,6 +148,7 @@ public sealed class PropertyDevelopmentUIController : MonoBehaviour
     private void Close()
     {
         displayedProperty = null;
+        binding = null;
         view?.SetVisible(false);
     }
 

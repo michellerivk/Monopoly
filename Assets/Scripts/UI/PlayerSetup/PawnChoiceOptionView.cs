@@ -7,7 +7,6 @@ public sealed class PawnChoiceOptionView : MonoBehaviour
 {
     [SerializeField, Min(0)] private int optionIndex;
     [SerializeField] private Button button;
-    [SerializeField] private Image background;
     [SerializeField] private Image preview;
     [SerializeField] private TMP_Text label;
 
@@ -26,23 +25,15 @@ public sealed class PawnChoiceOptionView : MonoBehaviour
         }
     }
 
-    public void Render(
-        PawnSelectionOption option,
-        string status,
-        bool isSelected,
-        Color selectedColor,
-        Color availableColor)
+    public void Render(PawnSelectionOption option, PawnChoiceStatus status)
     {
-        background.color = isSelected ? selectedColor : availableColor;
         preview.sprite = option.PreviewSprite;
         preview.preserveAspect = option.PreviewSprite != null;
-        preview.color = option.PreviewSprite == null
-            ? option.PreviewColor
-            : Color.white;
+        preview.color = option.PreviewColor;
         label.text =
             $"<b>{option.DisplayName.ToUpperInvariant()}</b>\n" +
-            $"<size=65%>{status}</size>";
-        button.interactable = true;
+            $"<size=65%>{status.Text}</size>";
+        button.interactable = status.IsAvailable;
     }
 
     private void HandleSelected()

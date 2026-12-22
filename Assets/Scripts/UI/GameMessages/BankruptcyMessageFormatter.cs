@@ -1,6 +1,5 @@
 public static class BankruptcyMessageFormatter
 {
-    public static string Format(BankruptcyResult result) =>
-        $"{result.Debt.Debtor.DisplayName} is bankrupt. Remaining assets went to " +
-        $"{result.Debt.Creditor?.DisplayName ?? "the bank"}.";
+    public static string Format(PlayerState debtor, PlayerState creditor) =>
+        $"{debtor.DisplayName} is bankrupt. Remaining assets went to {creditor?.DisplayName ?? "the bank"}.";
 }

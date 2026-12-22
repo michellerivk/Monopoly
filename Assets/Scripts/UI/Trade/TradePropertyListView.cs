@@ -6,16 +6,14 @@ using UnityEngine;
 
 public sealed class TradePropertyListView : MonoBehaviour
 {
+    [SerializeField] private RectTransform content;
+    [SerializeField] private TMP_Text emptyLabel;
+    [SerializeField] private TradePropertyRowView rowPrefab;
+
     private readonly Dictionary<PropertyDefinitionSO, TradePropertyRowView> rows = new();
-    private readonly TradePropertyRowFactory factory = new();
-    private RectTransform content;
-    private TMP_Text emptyLabel;
+
     public event Action<PropertyDefinitionSO, bool> Changed;
-    public void Initialize(RectTransform content, TMP_Text emptyLabel)
-    {
-        this.content = content;
-        this.emptyLabel = emptyLabel;
-    }
+
     public void Render(IReadOnlyList<TradePropertyOptionModel> options)
     {
         HashSet<PropertyDefinitionSO> desired = new(options.Select(option => option.Property));
@@ -33,15 +31,13 @@ public sealed class TradePropertyListView : MonoBehaviour
             TradePropertyOptionModel option = options[i];
             if (!rows.TryGetValue(option.Property, out TradePropertyRowView row))
             {
-                row = factory.Create(content);
+                row = Instantiate(rowPrefab, content);
                 row.Changed += ForwardChange;
                 rows.Add(option.Property, row);
             }
-            GameplayUIFactory.SetRect(row.GetComponent<RectTransform>(), new Vector2(0f, 1f), new Vector2(1f, 1f),
-                new Vector2(0.5f, 1f), new Vector2(0f, -i * 70f), new Vector2(-8f, 64f));
+            row.transform.SetSiblingIndex(i);
             row.Render(option);
         }
-        content.sizeDelta = new Vector2(0f, options.Count * 70f);
         emptyLabel.gameObject.SetActive(options.Count == 0);
     }
     private void ForwardChange(PropertyDefinitionSO property, bool selected) => Changed?.Invoke(property, selected);

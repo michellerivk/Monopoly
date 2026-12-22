@@ -17,6 +17,7 @@ public sealed class GameFinishedView : MonoBehaviour, IGameFinishedView
     [SerializeField] private TMP_Text buildings;
     [SerializeField] private TMP_Text rentCollected;
     [SerializeField] private Button playAgainButton;
+    [SerializeField] private TMP_Text playAgainLabel;
     [SerializeField] private Button mainMenuButton;
 
     public event Action PlayAgainRequested;
@@ -27,7 +28,7 @@ public sealed class GameFinishedView : MonoBehaviour, IGameFinishedView
         if (screen == null || heading == null || winnerName == null ||
             pawnLabel == null || pawnColorBand == null || finalMoney == null ||
             properties == null || railroadsAndUtilities == null || buildings == null ||
-            rentCollected == null || playAgainButton == null || mainMenuButton == null)
+            rentCollected == null || playAgainButton == null || playAgainLabel == null || mainMenuButton == null)
         {
             throw new InvalidOperationException($"{name}'s game-finished view references are incomplete.");
         }
@@ -85,6 +86,12 @@ public sealed class GameFinishedView : MonoBehaviour, IGameFinishedView
     {
         playAgainButton.interactable = interactable;
         mainMenuButton.interactable = interactable;
+    }
+
+    public void SetPlayAgain(string label, bool available)
+    {
+        playAgainLabel.text = label;
+        playAgainButton.interactable = available;
     }
 
     private void NotifyPlayAgainRequested()

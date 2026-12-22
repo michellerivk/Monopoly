@@ -45,14 +45,8 @@ public sealed class PawnSelectionRowView : MonoBehaviour
 
         previewImage.sprite = option.PreviewSprite;
         previewImage.preserveAspect = option.PreviewSprite != null;
-        previewImage.color = option.PreviewSprite == null
-            ? option.PreviewColor
-            : Color.white;
-
-        label.text =
-            $"<b>PLAYER {playerIndex + 1}</b>" +
-            "                                                                  " +
-            $"<b>{option.DisplayName.ToUpperInvariant()} PAWN</b>   CHOOSE >";
+        previewImage.color = option.PreviewColor;
+        label.text = $"{option.DisplayName.ToUpperInvariant()} PAWN";
     }
 
     private void HandleSelectionRequested()

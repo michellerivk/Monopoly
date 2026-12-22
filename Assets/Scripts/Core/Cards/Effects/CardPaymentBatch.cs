@@ -24,16 +24,23 @@ public sealed class CardPaymentBatch
 
     public void Continue()
     {
-        // Resolve one creditor at a time, in session order, including off-turn debtors.
+        PaymentRequest next = TakeNext(players, active, direction, amount, ref index);
+        if (next != null) payments.Request(next, _ => Continue());
+        else completed.Invoke();
+    }
+
+    public static PaymentRequest TakeNext(IReadOnlyList<PlayerState> players, PlayerState active,
+        PlayerPaymentDirection direction, int amount, ref int index)
+    {
         while (index < players.Count && !active.IsBankrupt)
         {
             PlayerState other = players[index++];
             if (other == active || other.IsBankrupt) continue;
             PlayerState payer = direction == PlayerPaymentDirection.PayEachOtherPlayer ? active : other;
             PlayerState payee = payer == active ? other : active;
-            payments.Request(new PaymentRequest(payer, payee, amount, PaymentReason.Card), _ => Continue());
-            return;
+            return new PaymentRequest(payer, payee, amount, PaymentReason.Card);
         }
-        completed.Invoke();
+
+        return null;
     }
 }

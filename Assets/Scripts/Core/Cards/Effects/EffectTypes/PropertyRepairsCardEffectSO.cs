@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 
 [CreateAssetMenu(
@@ -9,11 +8,9 @@ public sealed class PropertyRepairsCardEffectSO : CardEffectSO
     [SerializeField, Min(0)] private int amountPerHouse;
     [SerializeField, Min(0)] private int amountPerHotel;
 
-    public override void Resolve(
-        CardEffectContext context,
-        Action completed)
+    public override void Resolve(CardEffectContext context)
     {
-        ValidateArguments(context, completed);
+        ValidateContext(context);
 
         int total = 0;
         foreach (PropertyDefinitionSO property in context.Player.OwnedProperties)
@@ -31,7 +28,6 @@ public sealed class PropertyRepairsCardEffectSO : CardEffectSO
             }
         }
 
-        context.Payments.Request(new PaymentRequest(context.Player, null, total, PaymentReason.Repairs),
-            _ => completed.Invoke());
+        context.RequirePayment(total, PaymentReason.Repairs);
     }
 }

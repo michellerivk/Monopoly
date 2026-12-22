@@ -13,4 +13,9 @@ public sealed class PawnSelectionOption
     public string DisplayName => displayName;
     public Color PreviewColor => previewColor;
     public Sprite PreviewSprite => previewSprite;
+
+    public void InisitializeSprite()
+    {
+        
+    }
 }
