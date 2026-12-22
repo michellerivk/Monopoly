@@ -1075,6 +1075,7 @@ GameObject:
   - component: {fileID: 3794950880680196049}
   - component: {fileID: 63000052}
   - component: {fileID: 63000053}
+  - component: {fileID: 24198747263711531}
   m_Layer: 5
   m_Name: Leave Button
   m_TagString: Untagged
@@ -1099,9 +1100,9 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0.5}
   m_AnchorMax: {x: 1, y: 0.5}
-  m_AnchoredPosition: {x: -46, y: 0}
+  m_AnchoredPosition: {x: -151, y: 0}
   m_SizeDelta: {x: 210, y: 66}
-  m_Pivot: {x: 1, y: 0.5}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &63000050
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1162,10 +1163,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.9, g: 0.9, b: 0.9, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -1184,6 +1185,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &24198747263711531
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 63000048}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: a676068d4203a316f33bfebe4945f4e6, type: 2}
+  asksForAttention: 0
 --- !u!114 &3794950880680196049
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1381,6 +1396,7 @@ GameObject:
   - component: {fileID: 7098026251704102133}
   - component: {fileID: 63001005}
   - component: {fileID: 63001006}
+  - component: {fileID: 577593670008082671}
   m_Layer: 5
   m_Name: Leave Match Button
   m_TagString: Untagged
@@ -1405,9 +1421,9 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -40, y: -34}
+  m_AnchoredPosition: {x: -140, y: -65}
   m_SizeDelta: {x: 200, y: 62}
-  m_Pivot: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &63001003
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1468,10 +1484,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.9, g: 0.9, b: 0.9, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -1490,6 +1506,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &577593670008082671
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 63001001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: a676068d4203a316f33bfebe4945f4e6, type: 2}
+  asksForAttention: 0
 --- !u!114 &7098026251704102133
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1669,6 +1699,7 @@ GameObject:
   - component: {fileID: 63002005}
   - component: {fileID: 63002006}
   - component: {fileID: 63002011}
+  - component: {fileID: 873168774509715712}
   m_Layer: 5
   m_Name: End Match Button
   m_TagString: Untagged
@@ -1693,9 +1724,9 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -40, y: -108}
+  m_AnchoredPosition: {x: -160, y: -139}
   m_SizeDelta: {x: 240, y: 62}
-  m_Pivot: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &63002003
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -1756,10 +1787,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.9, g: 0.9, b: 0.9, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -1778,6 +1809,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &873168774509715712
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 63002001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: a676068d4203a316f33bfebe4945f4e6, type: 2}
+  asksForAttention: 0
 --- !u!114 &6063525408333221735
 MonoBehaviour:
   m_ObjectHideFlags: 0

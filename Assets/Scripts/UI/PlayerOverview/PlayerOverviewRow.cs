@@ -29,7 +29,7 @@ public sealed class PlayerOverviewRow : MonoBehaviour
         playerName.fontStyle = isLocalPlayer ? FontStyles.Bold : FontStyles.Normal;
     }
 
-    public void ShowMoney(int amount) => money.text = $"${amount:N0}";
+    public void ShowMoney(int amount) => money.text = MoneyText.Format(amount);
 
     public void ShowTurn(bool isTheirTurn) => turnMarker.SetActive(isTheirTurn);
 

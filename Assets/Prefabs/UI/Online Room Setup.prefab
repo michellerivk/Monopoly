@@ -295,6 +295,7 @@ GameObject:
   - component: {fileID: 1588876960223457887}
   - component: {fileID: 250060}
   - component: {fileID: 6478621586233016852}
+  - component: {fileID: 471524281136923428}
   m_Layer: 5
   m_Name: Submit Button
   m_TagString: Untagged
@@ -319,9 +320,9 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0}
   m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: -54, y: 42}
+  m_AnchoredPosition: {x: -204, y: 77}
   m_SizeDelta: {x: 300, y: 70}
-  m_Pivot: {x: 1, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &222060
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -382,10 +383,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.9, g: 0.9, b: 0.9, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -404,6 +405,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &471524281136923428
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100060}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: a676068d4203a316f33bfebe4945f4e6, type: 2}
+  asksForAttention: 0
 --- !u!114 &1588876960223457887
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1978,6 +1993,7 @@ GameObject:
   - component: {fileID: 6076386227901042138}
   - component: {fileID: 50000047}
   - component: {fileID: 50000046}
+  - component: {fileID: 459359226439241455}
   m_Layer: 5
   m_Name: Region Dropdown
   m_TagString: Untagged
@@ -2067,10 +2083,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.9, g: 0.9, b: 0.9, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -2101,6 +2117,20 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &459359226439241455
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 50000030}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: a5c7b504cb6055366b55c326badf8c0a, type: 2}
+  asksForAttention: 0
 --- !u!114 &6076386227901042138
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2826,6 +2856,7 @@ GameObject:
   - component: {fileID: 50000062}
   - component: {fileID: 4207542647565762430}
   - component: {fileID: 50000063}
+  - component: {fileID: 588073547562238720}
   m_Layer: 5
   m_Name: Automatic
   m_TagString: Untagged
@@ -2913,10 +2944,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.86, g: 0.86, b: 0.86, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -2947,6 +2978,20 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &588073547562238720
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 50000059}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: 22a6e37c359edf7f2ac27b444a82e769, type: 2}
+  asksForAttention: 0
 --- !u!114 &4207542647565762430
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3109,6 +3154,7 @@ GameObject:
   - component: {fileID: 50000071}
   - component: {fileID: 5709213908407677834}
   - component: {fileID: 50000072}
+  - component: {fileID: 908716484762474299}
   m_Layer: 5
   m_Name: Asia
   m_TagString: Untagged
@@ -3196,10 +3242,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.86, g: 0.86, b: 0.86, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -3230,6 +3276,20 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &908716484762474299
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 50000068}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: 22a6e37c359edf7f2ac27b444a82e769, type: 2}
+  asksForAttention: 0
 --- !u!114 &5709213908407677834
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3392,6 +3452,7 @@ GameObject:
   - component: {fileID: 50000080}
   - component: {fileID: 7030112069622189981}
   - component: {fileID: 50000081}
+  - component: {fileID: 348000979813529435}
   m_Layer: 5
   m_Name: Australia
   m_TagString: Untagged
@@ -3479,10 +3540,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.86, g: 0.86, b: 0.86, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -3513,6 +3574,20 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &348000979813529435
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 50000077}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: 22a6e37c359edf7f2ac27b444a82e769, type: 2}
+  asksForAttention: 0
 --- !u!114 &7030112069622189981
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3675,6 +3750,7 @@ GameObject:
   - component: {fileID: 50000089}
   - component: {fileID: 4446621767148330784}
   - component: {fileID: 50000090}
+  - component: {fileID: 454129602597238184}
   m_Layer: 5
   m_Name: Canada East
   m_TagString: Untagged
@@ -3762,10 +3838,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.86, g: 0.86, b: 0.86, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -3796,6 +3872,20 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &454129602597238184
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 50000086}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: 22a6e37c359edf7f2ac27b444a82e769, type: 2}
+  asksForAttention: 0
 --- !u!114 &4446621767148330784
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3958,6 +4048,7 @@ GameObject:
   - component: {fileID: 50000098}
   - component: {fileID: 4584927635302274825}
   - component: {fileID: 50000099}
+  - component: {fileID: 39838048470204950}
   m_Layer: 5
   m_Name: China Mainland
   m_TagString: Untagged
@@ -4045,10 +4136,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.86, g: 0.86, b: 0.86, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -4079,6 +4170,20 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &39838048470204950
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 50000095}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: 22a6e37c359edf7f2ac27b444a82e769, type: 2}
+  asksForAttention: 0
 --- !u!114 &4584927635302274825
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4241,6 +4346,7 @@ GameObject:
   - component: {fileID: 50000107}
   - component: {fileID: 5608269454277280643}
   - component: {fileID: 50000108}
+  - component: {fileID: 784326305402318987}
   m_Layer: 5
   m_Name: Europe
   m_TagString: Untagged
@@ -4328,10 +4434,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.86, g: 0.86, b: 0.86, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -4362,6 +4468,20 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &784326305402318987
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 50000104}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: 22a6e37c359edf7f2ac27b444a82e769, type: 2}
+  asksForAttention: 0
 --- !u!114 &5608269454277280643
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4524,6 +4644,7 @@ GameObject:
   - component: {fileID: 50000116}
   - component: {fileID: 4758059098743177908}
   - component: {fileID: 50000117}
+  - component: {fileID: 318318098047894589}
   m_Layer: 5
   m_Name: Hong Kong
   m_TagString: Untagged
@@ -4611,10 +4732,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.86, g: 0.86, b: 0.86, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -4645,6 +4766,20 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &318318098047894589
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 50000113}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: 22a6e37c359edf7f2ac27b444a82e769, type: 2}
+  asksForAttention: 0
 --- !u!114 &4758059098743177908
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4807,6 +4942,7 @@ GameObject:
   - component: {fileID: 50000125}
   - component: {fileID: 2540094788578344608}
   - component: {fileID: 50000126}
+  - component: {fileID: 446053811827198228}
   m_Layer: 5
   m_Name: India
   m_TagString: Untagged
@@ -4894,10 +5030,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.86, g: 0.86, b: 0.86, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -4928,6 +5064,20 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &446053811827198228
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 50000122}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: 22a6e37c359edf7f2ac27b444a82e769, type: 2}
+  asksForAttention: 0
 --- !u!114 &2540094788578344608
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5090,6 +5240,7 @@ GameObject:
   - component: {fileID: 50000134}
   - component: {fileID: 2966520726114583861}
   - component: {fileID: 50000135}
+  - component: {fileID: 110486024760839058}
   m_Layer: 5
   m_Name: Japan
   m_TagString: Untagged
@@ -5177,10 +5328,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.86, g: 0.86, b: 0.86, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -5211,6 +5362,20 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &110486024760839058
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 50000131}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: 22a6e37c359edf7f2ac27b444a82e769, type: 2}
+  asksForAttention: 0
 --- !u!114 &2966520726114583861
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5373,6 +5538,7 @@ GameObject:
   - component: {fileID: 50000143}
   - component: {fileID: 6495471238747123499}
   - component: {fileID: 50000144}
+  - component: {fileID: 634710057397017029}
   m_Layer: 5
   m_Name: South Africa
   m_TagString: Untagged
@@ -5460,10 +5626,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.86, g: 0.86, b: 0.86, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -5494,6 +5660,20 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &634710057397017029
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 50000140}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: 22a6e37c359edf7f2ac27b444a82e769, type: 2}
+  asksForAttention: 0
 --- !u!114 &6495471238747123499
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5656,6 +5836,7 @@ GameObject:
   - component: {fileID: 50000152}
   - component: {fileID: 1060095047845471616}
   - component: {fileID: 50000153}
+  - component: {fileID: 571179234122420189}
   m_Layer: 5
   m_Name: South America
   m_TagString: Untagged
@@ -5743,10 +5924,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.86, g: 0.86, b: 0.86, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -5777,6 +5958,20 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &571179234122420189
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 50000149}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: 22a6e37c359edf7f2ac27b444a82e769, type: 2}
+  asksForAttention: 0
 --- !u!114 &1060095047845471616
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5939,6 +6134,7 @@ GameObject:
   - component: {fileID: 50000161}
   - component: {fileID: 7086733903202499957}
   - component: {fileID: 50000162}
+  - component: {fileID: 194935178392569270}
   m_Layer: 5
   m_Name: South Korea
   m_TagString: Untagged
@@ -6026,10 +6222,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.86, g: 0.86, b: 0.86, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -6060,6 +6256,20 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &194935178392569270
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 50000158}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: 22a6e37c359edf7f2ac27b444a82e769, type: 2}
+  asksForAttention: 0
 --- !u!114 &7086733903202499957
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6222,6 +6432,7 @@ GameObject:
   - component: {fileID: 50000170}
   - component: {fileID: 4712834735901184171}
   - component: {fileID: 50000171}
+  - component: {fileID: 917379086878757068}
   m_Layer: 5
   m_Name: Turkey
   m_TagString: Untagged
@@ -6309,10 +6520,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.86, g: 0.86, b: 0.86, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -6343,6 +6554,20 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &917379086878757068
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 50000167}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: 22a6e37c359edf7f2ac27b444a82e769, type: 2}
+  asksForAttention: 0
 --- !u!114 &4712834735901184171
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6505,6 +6730,7 @@ GameObject:
   - component: {fileID: 50000179}
   - component: {fileID: 414504665021387105}
   - component: {fileID: 50000180}
+  - component: {fileID: 190261014159292754}
   m_Layer: 5
   m_Name: United Arab Emirates
   m_TagString: Untagged
@@ -6592,10 +6818,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.86, g: 0.86, b: 0.86, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -6626,6 +6852,20 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &190261014159292754
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 50000176}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: 22a6e37c359edf7f2ac27b444a82e769, type: 2}
+  asksForAttention: 0
 --- !u!114 &414504665021387105
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6788,6 +7028,7 @@ GameObject:
   - component: {fileID: 50000188}
   - component: {fileID: 5956012348907906867}
   - component: {fileID: 50000189}
+  - component: {fileID: 399979983749526326}
   m_Layer: 5
   m_Name: US East
   m_TagString: Untagged
@@ -6875,10 +7116,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.86, g: 0.86, b: 0.86, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -6909,6 +7150,20 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &399979983749526326
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 50000185}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: 22a6e37c359edf7f2ac27b444a82e769, type: 2}
+  asksForAttention: 0
 --- !u!114 &5956012348907906867
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7071,6 +7326,7 @@ GameObject:
   - component: {fileID: 50000197}
   - component: {fileID: 6774959949107039755}
   - component: {fileID: 50000198}
+  - component: {fileID: 240071533015912347}
   m_Layer: 5
   m_Name: US West
   m_TagString: Untagged
@@ -7158,10 +7414,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.86, g: 0.86, b: 0.86, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -7192,6 +7448,20 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &240071533015912347
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 50000194}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: 22a6e37c359edf7f2ac27b444a82e769, type: 2}
+  asksForAttention: 0
 --- !u!114 &6774959949107039755
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7354,6 +7624,7 @@ GameObject:
   - component: {fileID: 50000206}
   - component: {fileID: 228952121815753596}
   - component: {fileID: 50000207}
+  - component: {fileID: 660463772331222844}
   m_Layer: 5
   m_Name: US South Central
   m_TagString: Untagged
@@ -7441,10 +7712,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.86, g: 0.86, b: 0.86, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -7475,6 +7746,20 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &660463772331222844
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 50000203}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: 22a6e37c359edf7f2ac27b444a82e769, type: 2}
+  asksForAttention: 0
 --- !u!114 &228952121815753596
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9074,6 +9359,7 @@ GameObject:
   - component: {fileID: 2427380790281479589}
   - component: {fileID: 9206654398625512925}
   - component: {fileID: 3771250400598633102}
+  - component: {fileID: 423788845584885888}
   m_Layer: 5
   m_Name: Close
   m_TagString: Untagged
@@ -9097,9 +9383,9 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 55, y: 55}
+  m_AnchoredPosition: {x: 15, y: 15}
   m_SizeDelta: {x: 80, y: 80}
-  m_Pivot: {x: 1, y: 1}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2655827322850129849
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -9160,10 +9446,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.92, g: 0.92, b: 0.92, a: 1}
+    m_HighlightedColor: {r: 0.9, g: 0.9, b: 0.9, a: 1}
     m_PressedColor: {r: 0.72, g: 0.72, b: 0.72, a: 1}
     m_SelectedColor: {r: 0.92, g: 0.92, b: 0.92, a: 1}
-    m_DisabledColor: {r: 0.52, g: 0.52, b: 0.52, a: 0.5}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -9182,6 +9468,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &423788845584885888
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6107945785338870058}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: a676068d4203a316f33bfebe4945f4e6, type: 2}
+  asksForAttention: 0
 --- !u!114 &9206654398625512925
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11974,6 +12274,7 @@ GameObject:
   - component: {fileID: 7807154066908505567}
   - component: {fileID: 51000005}
   - component: {fileID: 51000006}
+  - component: {fileID: 712484379029986186}
   m_Layer: 5
   m_Name: Leave Button
   m_TagString: Untagged
@@ -11998,9 +12299,9 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0}
   m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: -374, y: 42}
+  m_AnchoredPosition: {x: -484, y: 77}
   m_SizeDelta: {x: 220, y: 70}
-  m_Pivot: {x: 1, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &51000003
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -12061,10 +12362,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.9, g: 0.9, b: 0.9, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -12083,6 +12384,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &712484379029986186
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 51000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: a676068d4203a316f33bfebe4945f4e6, type: 2}
+  asksForAttention: 0
 --- !u!114 &7807154066908505567
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12850,6 +13165,7 @@ GameObject:
   - component: {fileID: 51000031}
   - component: {fileID: 2086606567574244662}
   - component: {fileID: 51000032}
+  - component: {fileID: 583423243978981367}
   m_Layer: 5
   m_Name: Pawn Button
   m_TagString: Untagged
@@ -12936,7 +13252,7 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.9, g: 0.9, b: 0.9, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
     m_DisabledColor: {r: 1, g: 1, b: 1, a: 1}
@@ -12958,6 +13274,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &583423243978981367
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 51000028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: 47ab7db1b698df150158b26403ead924, type: 2}
+  asksForAttention: 0
 --- !u!114 &2086606567574244662
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -12984,6 +13314,7 @@ GameObject:
   - component: {fileID: 1470376836071281251}
   - component: {fileID: 51000042}
   - component: {fileID: 51000043}
+  - component: {fileID: 728652826705539160}
   m_Layer: 5
   m_Name: Kick Button
   m_TagString: Untagged
@@ -13071,10 +13402,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.9, g: 0.9, b: 0.9, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -13093,6 +13424,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &728652826705539160
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 51000038}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: a676068d4203a316f33bfebe4945f4e6, type: 2}
+  asksForAttention: 0
 --- !u!114 &1470376836071281251
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13407,6 +13752,7 @@ GameObject:
   - component: {fileID: 51000055}
   - component: {fileID: 3393911415973067195}
   - component: {fileID: 51000056}
+  - component: {fileID: 560764767024506162}
   m_Layer: 5
   m_Name: Pawn Button
   m_TagString: Untagged
@@ -13493,7 +13839,7 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.9, g: 0.9, b: 0.9, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
     m_DisabledColor: {r: 1, g: 1, b: 1, a: 1}
@@ -13515,6 +13861,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &560764767024506162
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 51000052}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: 47ab7db1b698df150158b26403ead924, type: 2}
+  asksForAttention: 0
 --- !u!114 &3393911415973067195
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13541,6 +13901,7 @@ GameObject:
   - component: {fileID: 6670339380934051178}
   - component: {fileID: 51000066}
   - component: {fileID: 51000067}
+  - component: {fileID: 762997393250967374}
   m_Layer: 5
   m_Name: Kick Button
   m_TagString: Untagged
@@ -13628,10 +13989,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.9, g: 0.9, b: 0.9, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -13650,6 +14011,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &762997393250967374
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 51000062}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: a676068d4203a316f33bfebe4945f4e6, type: 2}
+  asksForAttention: 0
 --- !u!114 &6670339380934051178
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -13964,6 +14339,7 @@ GameObject:
   - component: {fileID: 51000079}
   - component: {fileID: 6323950824014326052}
   - component: {fileID: 51000080}
+  - component: {fileID: 68781407732833978}
   m_Layer: 5
   m_Name: Pawn Button
   m_TagString: Untagged
@@ -14050,7 +14426,7 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.9, g: 0.9, b: 0.9, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
     m_DisabledColor: {r: 1, g: 1, b: 1, a: 1}
@@ -14072,6 +14448,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &68781407732833978
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 51000076}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: 47ab7db1b698df150158b26403ead924, type: 2}
+  asksForAttention: 0
 --- !u!114 &6323950824014326052
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14098,6 +14488,7 @@ GameObject:
   - component: {fileID: 2001734386122344565}
   - component: {fileID: 51000090}
   - component: {fileID: 51000091}
+  - component: {fileID: 962193854915447957}
   m_Layer: 5
   m_Name: Kick Button
   m_TagString: Untagged
@@ -14185,10 +14576,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.9, g: 0.9, b: 0.9, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -14207,6 +14598,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &962193854915447957
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 51000086}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: a676068d4203a316f33bfebe4945f4e6, type: 2}
+  asksForAttention: 0
 --- !u!114 &2001734386122344565
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14521,6 +14926,7 @@ GameObject:
   - component: {fileID: 51000103}
   - component: {fileID: 4183269732286769607}
   - component: {fileID: 51000104}
+  - component: {fileID: 373612239701173615}
   m_Layer: 5
   m_Name: Pawn Button
   m_TagString: Untagged
@@ -14607,7 +15013,7 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.9, g: 0.9, b: 0.9, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
     m_DisabledColor: {r: 1, g: 1, b: 1, a: 1}
@@ -14629,6 +15035,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &373612239701173615
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 51000100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: 47ab7db1b698df150158b26403ead924, type: 2}
+  asksForAttention: 0
 --- !u!114 &4183269732286769607
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -14655,6 +15075,7 @@ GameObject:
   - component: {fileID: 6459624546102155514}
   - component: {fileID: 51000114}
   - component: {fileID: 51000115}
+  - component: {fileID: 85196135095023919}
   m_Layer: 5
   m_Name: Kick Button
   m_TagString: Untagged
@@ -14742,10 +15163,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.9, g: 0.9, b: 0.9, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -14764,6 +15185,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &85196135095023919
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 51000110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: a676068d4203a316f33bfebe4945f4e6, type: 2}
+  asksForAttention: 0
 --- !u!114 &6459624546102155514
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15078,6 +15513,7 @@ GameObject:
   - component: {fileID: 51000127}
   - component: {fileID: 5573141915884342208}
   - component: {fileID: 51000128}
+  - component: {fileID: 975308035832583645}
   m_Layer: 5
   m_Name: Pawn Button
   m_TagString: Untagged
@@ -15164,7 +15600,7 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.9, g: 0.9, b: 0.9, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
     m_DisabledColor: {r: 1, g: 1, b: 1, a: 1}
@@ -15186,6 +15622,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &975308035832583645
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 51000124}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: 47ab7db1b698df150158b26403ead924, type: 2}
+  asksForAttention: 0
 --- !u!114 &5573141915884342208
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15212,6 +15662,7 @@ GameObject:
   - component: {fileID: 634643788163383299}
   - component: {fileID: 51000138}
   - component: {fileID: 51000139}
+  - component: {fileID: 365617265687215401}
   m_Layer: 5
   m_Name: Kick Button
   m_TagString: Untagged
@@ -15299,10 +15750,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.9, g: 0.9, b: 0.9, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -15321,6 +15772,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &365617265687215401
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 51000134}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: a676068d4203a316f33bfebe4945f4e6, type: 2}
+  asksForAttention: 0
 --- !u!114 &634643788163383299
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15635,6 +16100,7 @@ GameObject:
   - component: {fileID: 51000151}
   - component: {fileID: 7225096771931921808}
   - component: {fileID: 51000152}
+  - component: {fileID: 466384301796480800}
   m_Layer: 5
   m_Name: Pawn Button
   m_TagString: Untagged
@@ -15721,7 +16187,7 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.9, g: 0.9, b: 0.9, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
     m_DisabledColor: {r: 1, g: 1, b: 1, a: 1}
@@ -15743,6 +16209,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &466384301796480800
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 51000148}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: 47ab7db1b698df150158b26403ead924, type: 2}
+  asksForAttention: 0
 --- !u!114 &7225096771931921808
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -15769,6 +16249,7 @@ GameObject:
   - component: {fileID: 1412142485821023725}
   - component: {fileID: 51000162}
   - component: {fileID: 51000163}
+  - component: {fileID: 760270322359674855}
   m_Layer: 5
   m_Name: Kick Button
   m_TagString: Untagged
@@ -15856,10 +16337,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.9, g: 0.9, b: 0.9, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -15878,6 +16359,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &760270322359674855
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 51000158}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: a676068d4203a316f33bfebe4945f4e6, type: 2}
+  asksForAttention: 0
 --- !u!114 &1412142485821023725
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16192,6 +16687,7 @@ GameObject:
   - component: {fileID: 51000175}
   - component: {fileID: 8269625599807189064}
   - component: {fileID: 51000176}
+  - component: {fileID: 1014734662028206059}
   m_Layer: 5
   m_Name: Pawn Button
   m_TagString: Untagged
@@ -16278,7 +16774,7 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.9, g: 0.9, b: 0.9, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
     m_DisabledColor: {r: 1, g: 1, b: 1, a: 1}
@@ -16300,6 +16796,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1014734662028206059
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 51000172}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: 47ab7db1b698df150158b26403ead924, type: 2}
+  asksForAttention: 0
 --- !u!114 &8269625599807189064
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16326,6 +16836,7 @@ GameObject:
   - component: {fileID: 4231239202945467516}
   - component: {fileID: 51000186}
   - component: {fileID: 51000187}
+  - component: {fileID: 354283753481637750}
   m_Layer: 5
   m_Name: Kick Button
   m_TagString: Untagged
@@ -16413,10 +16924,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.9, g: 0.9, b: 0.9, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -16435,6 +16946,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &354283753481637750
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 51000182}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: a676068d4203a316f33bfebe4945f4e6, type: 2}
+  asksForAttention: 0
 --- !u!114 &4231239202945467516
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16749,6 +17274,7 @@ GameObject:
   - component: {fileID: 51000199}
   - component: {fileID: 4582691728748297686}
   - component: {fileID: 51000200}
+  - component: {fileID: 970283705637029842}
   m_Layer: 5
   m_Name: Pawn Button
   m_TagString: Untagged
@@ -16835,7 +17361,7 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.9, g: 0.9, b: 0.9, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
     m_DisabledColor: {r: 1, g: 1, b: 1, a: 1}
@@ -16857,6 +17383,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &970283705637029842
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 51000196}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: 47ab7db1b698df150158b26403ead924, type: 2}
+  asksForAttention: 0
 --- !u!114 &4582691728748297686
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -16883,6 +17423,7 @@ GameObject:
   - component: {fileID: 4930709322747216125}
   - component: {fileID: 51000210}
   - component: {fileID: 51000211}
+  - component: {fileID: 975396637370224028}
   m_Layer: 5
   m_Name: Kick Button
   m_TagString: Untagged
@@ -16970,10 +17511,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.9, g: 0.9, b: 0.9, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -16992,6 +17533,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &975396637370224028
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 51000206}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: a676068d4203a316f33bfebe4945f4e6, type: 2}
+  asksForAttention: 0
 --- !u!114 &4930709322747216125
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17306,6 +17861,7 @@ GameObject:
   - component: {fileID: 51000223}
   - component: {fileID: 1562981851954485138}
   - component: {fileID: 51000224}
+  - component: {fileID: 659591787742329579}
   m_Layer: 5
   m_Name: Pawn Button
   m_TagString: Untagged
@@ -17392,7 +17948,7 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.9, g: 0.9, b: 0.9, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
     m_DisabledColor: {r: 1, g: 1, b: 1, a: 1}
@@ -17414,6 +17970,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &659591787742329579
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 51000220}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: 47ab7db1b698df150158b26403ead924, type: 2}
+  asksForAttention: 0
 --- !u!114 &1562981851954485138
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -17440,6 +18010,7 @@ GameObject:
   - component: {fileID: 7297601094412705771}
   - component: {fileID: 51000234}
   - component: {fileID: 51000235}
+  - component: {fileID: 815622876387137900}
   m_Layer: 5
   m_Name: Kick Button
   m_TagString: Untagged
@@ -17527,10 +18098,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_HighlightedColor: {r: 0.9, g: 0.9, b: 0.9, a: 1}
     m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
     m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -17549,6 +18120,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &815622876387137900
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 51000230}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: a676068d4203a316f33bfebe4945f4e6, type: 2}
+  asksForAttention: 0
 --- !u!114 &7297601094412705771
 MonoBehaviour:
   m_ObjectHideFlags: 0

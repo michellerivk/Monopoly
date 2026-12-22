@@ -7,45 +7,24 @@ public sealed class PropertyDetailsView : MonoBehaviour, IPropertyDetailsView
 {
     private static readonly Color InkColor = new(0.09f, 0.10f, 0.12f, 1f);
 
-    private Image header;
-    private TextMeshProUGUI propertyName;
-    private TextMeshProUGUI subtitle;
-    private TextMeshProUGUI ownerText;
-    private Image ownerColor;
-    private TextMeshProUGUI purchasePrice;
-    private TextMeshProUGUI mortgageValue;
-    private TextMeshProUGUI rentRows;
-    private Button closeButton;
-    private Button developmentButton;
-    private Button financeButton;
+    [SerializeField] private Image header;
+    [SerializeField] private TextMeshProUGUI propertyName;
+    [SerializeField] private TextMeshProUGUI subtitle;
+    [SerializeField] private TextMeshProUGUI ownerText;
+    [SerializeField] private Image ownerColor;
+    [SerializeField] private TextMeshProUGUI purchasePrice;
+    [SerializeField] private TextMeshProUGUI mortgageValue;
+    [SerializeField] private TextMeshProUGUI rentRows;
+    [SerializeField] private Button closeButton;
+    [SerializeField] private Button developmentButton;
+    [SerializeField] private Button financeButton;
 
     public event Action CloseRequested;
     public event Action DevelopmentRequested;
     public event Action FinanceRequested;
 
-    public void Initialize(
-        Image header,
-        TextMeshProUGUI propertyName,
-        TextMeshProUGUI subtitle,
-        TextMeshProUGUI ownerText,
-        Image ownerColor,
-        TextMeshProUGUI purchasePrice,
-        TextMeshProUGUI mortgageValue,
-        TextMeshProUGUI rentRows,
-        Button closeButton,
-        Button developmentButton, Button financeButton)
+    private void Awake()
     {
-        this.header = header;
-        this.propertyName = propertyName;
-        this.subtitle = subtitle;
-        this.ownerText = ownerText;
-        this.ownerColor = ownerColor;
-        this.purchasePrice = purchasePrice;
-        this.mortgageValue = mortgageValue;
-        this.rentRows = rentRows;
-        this.closeButton = closeButton;
-        this.developmentButton = developmentButton;
-        this.financeButton = financeButton;
         closeButton.onClick.AddListener(NotifyCloseRequested);
         developmentButton.onClick.AddListener(NotifyDevelopmentRequested);
         financeButton.onClick.AddListener(NotifyFinanceRequested);
@@ -97,7 +76,6 @@ public sealed class PropertyDetailsView : MonoBehaviour, IPropertyDetailsView
         {
             closeButton.onClick.RemoveListener(NotifyCloseRequested);
         }
-
 
         if (developmentButton != null)
         {

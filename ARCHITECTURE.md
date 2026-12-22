@@ -724,7 +724,7 @@ flowchart LR
 ### Button sounds, music and settings
 
 - `UiSoundTrigger` sits on every button and toggle, **above** the Button in the list of components, because the click can close the window. It plays nothing itself. It asks the nearest `UiSounds` above it, which holds the hover, click and disabled sounds.
-- There is one `UiSounds` on the menu's Canvas, one on GameplayHUD and one on the Online Match Panel. Buttons built by `GameplayUIFactory` get a trigger too.
+- There is one `UiSounds` on the menu's Canvas, one on GameplayHUD and one on the Online Match Panel. All buttons are authored in prefabs and scenes.
 - An invisible button, such as the area around a dialog, is silent under the pointer. Its transition is set to None.
 - A track without a clip is silence, because a scene may have no music. Only the Inspector warns about it.
 - `MusicPlayer` has a source of its own, so a sound can never replace the music. A new track starts after the old one has faded out.
@@ -732,7 +732,7 @@ flowchart LR
 - `AudioSettingsWindow` and its `VolumeRow`s only show and change `AudioVolumeControl`. The window is a prefab, so a match can use it later.
 - The sounds and tracks are in `Assets/Data/Audio`.
 
-**A new button or toggle** needs a `UiSoundTrigger` above its Button or Toggle component. `AudioInPrefabsTests` names every one that was forgotten.
+**A new button or toggle** needs a `UiSoundTrigger` above its Button or Toggle component. `AudioInPrefabsTests` names every one that was forgotten. It also needs a `ButtonFeedback`, see section 18.
 
 ### Match sounds
 
@@ -791,7 +791,7 @@ private void Explode() => player.PlayAt(explosion, transform.position);
 
 **Built on 22 December 2026.** Unity loads it without errors, and all 114 buttons and toggles in the two scenes find their sounds. The user ran the 15 new tests in Unity, and all passed.
 
-- Changed scripts: `SceneSwitcher` (new event), `GameplayUIFactory` (trigger on its buttons) and `MainMenuButtons` (`OpenSettings`). The last one was not in the plan, but the SETTINGS button had nothing to call.
+- Changed scripts: `SceneSwitcher` (new event), `GameplayUIFactory` (trigger on its buttons; the script was removed later, see section 18) and `MainMenuButtons` (`OpenSettings`). The last one was not in the plan, but the SETTINGS button had nothing to call.
 - The prefabs and scenes only gained components. No existing object was moved or changed, except that the SETTINGS button now opens the window.
 - Two older tests counted every AudioSource in the audio prefab. They now read the player's own list, because the music source was added.
 - **Corrected in A5:** the empty match music logged a warning whenever Gameplay opened. Tests that open the scene themselves and allow no warnings would have failed in a full run. Empty music is now silent.
@@ -890,3 +890,55 @@ The board stands in a modelled room instead of on a painted background, so the c
 | --- | --- | --- |
 | Colour strength of the stripes, lamp side / far side | 32 / 46 | 33 / 43 |
 | Shadow strength, right die / pawns on the table | 21% / 27% | 29% / 39% |
+
+## 18. Windows and visual feedback
+
+### Window style
+
+Every window except the drawn Chance and Community Chest cards has the same style: a cream panel with a coral border, a red sign with the title, and rounded buttons. The parts are in `Assets/Art/Player Setup Screen`.
+
+| Part | Sprite | Setting |
+| --- | --- | --- |
+| Panel | `Panel` | Sliced, pixels per unit 1.4 for windows, 3 to 5 for small panels |
+| Title sign | `TitleWithoutText` | Sliced, 464 x 76, 34 above the top edge |
+| Button | `Bigger Background` | Sliced, pixels per unit 2.25 |
+| Close | `Glossy Red X Close Button_0` | Tint #F5BBB3 |
+
+**22 December 2026:** the last four old windows were changed. The purchase card is still in `Gameplay`. The property card, the mortgage and debt window and the message bar were built by scripts while the game ran. They are now the prefabs `Property Details Card`, `Property Finance Window` and `Game Message` in `Assets/Prefabs/UI/Game Panels`, placed in `Gameplay` and connected in the Inspector. The six factory files, `GameplayUIFactory` among them, were removed.
+
+`MoneyText` writes every amount as "$1,500". `TwoColumnText` puts a label on the left and its value on the right of the same line.
+
+### Button feedback
+
+`Assets/GameFeedback` is a reusable assembly like `GameAudio`. It knows nothing about Monopoly or Fusion.
+
+- `ButtonFeedback` sits on every visible button and toggle. The button grows under the pointer, sinks when pressed, and fades its text while it cannot be used. The colours stay in the Button component.
+- `ButtonMotion` works out the size and can be tested without Unity.
+- `ButtonFeelSO` holds the values. The assets are in `Assets/Data/Feedback`.
+- A button is only drawn larger or smaller. Its layout does not change, and a click never waits for the movement. While the button sinks, its clickable area stays as large as before.
+- Closing a window resets its buttons, so none is still large when the window opens again.
+- `Asks For Attention` lets a button pulse while it can be used and nobody points at it. Only Roll Dice uses it.
+
+| Asset | Used by | Hover / pressed |
+| --- | --- | --- |
+| `Button Feel` | Most buttons | 105% / 96% |
+| `Large Button Feel` | Buttons at least 500 wide | 103% / 98% |
+| `List Button Feel` | Region list and trade properties | Colour only |
+| `Lobby Pawn Button Feel` | Pawns in the online room | 105% / 96%, never faded, because the colour shows the player's pawn |
+
+A button that cannot be used has 60% of its brightness and 65% opacity. HOW TO PLAY is switched off until it has a window.
+
+**A new button or toggle** needs a `ButtonFeedback` with one of these assets, a Target Graphic, and its pivot in the middle, so that it grows evenly. `ButtonFeedbackCoverageTests` names every one that was forgotten.
+
+### Button feedback record
+
+**22 December 2026.** Part 1 of three. Parts 2 (match) and 3 (main menu) follow after the user has tried this one.
+
+| Check | Result |
+| --- | --- |
+| Buttons and toggles with feedback, prefabs and both scenes | 259 of 259 |
+| Buttons that moved when their pivot was centred | 0 of 266. The unused place saved for two trade buttons changed, but their grid sets the real one |
+| Missing scripts and broken links | 0 |
+| `ButtonMotionTests`, without Unity | 7 of 7 |
+| `ButtonFeedbackCoverageTests` in the Test Runner | Not run yet, part of the final run |
+| Movement in a running match | Not seen yet, the user tries it |

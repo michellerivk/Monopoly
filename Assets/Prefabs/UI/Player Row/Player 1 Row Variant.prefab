@@ -10,7 +10,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3953936596340200962, guid: 4affc7ab76209c442856045f7d21104f, type: 3}
       propertyPath: m_Pivot.x
-      value: 1
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 3953936596340200962, guid: 4affc7ab76209c442856045f7d21104f, type: 3}
       propertyPath: m_AnchorMax.x
@@ -38,7 +38,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3953936596340200962, guid: 4affc7ab76209c442856045f7d21104f, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -144
+      value: -294.93177
       objectReference: {fileID: 0}
     - target: {fileID: 3953936596340200962, guid: 4affc7ab76209c442856045f7d21104f, type: 3}
       propertyPath: m_AnchoredPosition.y

@@ -802,6 +802,7 @@ GameObject:
   - component: {fileID: 230008}
   - component: {fileID: 7834899403138219194}
   - component: {fileID: 250008}
+  - component: {fileID: 528112068379140558}
   m_Layer: 5
   m_Name: Auction Bid Button
   m_TagString: Untagged
@@ -892,7 +893,7 @@ MonoBehaviour:
     m_HighlightedColor: {r: 0.85, g: 1, b: 1, a: 1}
     m_PressedColor: {r: 0.65, g: 0.8, b: 0.8, a: 1}
     m_SelectedColor: {r: 0.85, g: 1, b: 1, a: 1}
-    m_DisabledColor: {r: 0.45, g: 0.45, b: 0.45, a: 0.65}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -911,6 +912,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &528112068379140558
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100008}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: a676068d4203a316f33bfebe4945f4e6, type: 2}
+  asksForAttention: 0
 --- !u!114 &7834899403138219194
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1073,6 +1088,7 @@ GameObject:
   - component: {fileID: 230010}
   - component: {fileID: 7520783179413113713}
   - component: {fileID: 250010}
+  - component: {fileID: 1005887371700304745}
   m_Layer: 5
   m_Name: Auction Withdraw Button
   m_TagString: Untagged
@@ -1163,7 +1179,7 @@ MonoBehaviour:
     m_HighlightedColor: {r: 0.85, g: 1, b: 1, a: 1}
     m_PressedColor: {r: 0.65, g: 0.8, b: 0.8, a: 1}
     m_SelectedColor: {r: 0.85, g: 1, b: 1, a: 1}
-    m_DisabledColor: {r: 0.45, g: 0.45, b: 0.45, a: 0.65}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -1182,6 +1198,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1005887371700304745
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: a676068d4203a316f33bfebe4945f4e6, type: 2}
+  asksForAttention: 0
 --- !u!114 &7520783179413113713
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1344,6 +1374,7 @@ GameObject:
   - component: {fileID: 230012}
   - component: {fileID: 4465610084408274171}
   - component: {fileID: 250012}
+  - component: {fileID: 1013312366550105247}
   m_Layer: 5
   m_Name: Auction Continue Button
   m_TagString: Untagged
@@ -1434,7 +1465,7 @@ MonoBehaviour:
     m_HighlightedColor: {r: 0.85, g: 1, b: 1, a: 1}
     m_PressedColor: {r: 0.65, g: 0.8, b: 0.8, a: 1}
     m_SelectedColor: {r: 0.85, g: 1, b: 1, a: 1}
-    m_DisabledColor: {r: 0.45, g: 0.45, b: 0.45, a: 0.65}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -1453,6 +1484,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1013312366550105247
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100012}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: a676068d4203a316f33bfebe4945f4e6, type: 2}
+  asksForAttention: 0
 --- !u!114 &4465610084408274171
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -1,0 +1,10 @@
+{
+    "name": "GameFeedback",
+    "rootNamespace": "GameFeedback",
+    "references": [
+        "UnityEngine.UI"
+    ],
+    "overrideReferences": true,
+    "precompiledReferences": [],
+    "autoReferenced": true
+}

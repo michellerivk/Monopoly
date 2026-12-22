@@ -45,7 +45,7 @@ public sealed class StreetRentFormattingStrategy : IPropertyRentFormattingStrate
         int count = Mathf.Min(labels.Length, property.RentTierCount);
         for (int index = 0; index < count; index++)
         {
-            RentRowText.Append(rows, labels[index], $"${property.GetRent(index)}");
+            RentRowText.Append(rows, labels[index], MoneyText.Format(property.GetRent(index)));
         }
 
         return rows.ToString().TrimEnd();
@@ -62,7 +62,7 @@ public sealed class RailroadRentFormattingStrategy : IPropertyRentFormattingStra
         for (int index = 0; index < property.RentTierCount; index++)
         {
             string label = index == 0 ? "1 railroad" : $"{index + 1} railroads";
-            RentRowText.Append(rows, label, $"${property.GetRent(index)}");
+            RentRowText.Append(rows, label, MoneyText.Format(property.GetRent(index)));
         }
 
         return rows.ToString().TrimEnd();
@@ -90,6 +90,6 @@ internal static class RentRowText
 {
     public static void Append(StringBuilder rows, string label, string value)
     {
-        rows.Append(label).Append("\t").Append(value).AppendLine();
+        rows.Append(TwoColumnText.Row(label, value)).Append('\n');
     }
 }

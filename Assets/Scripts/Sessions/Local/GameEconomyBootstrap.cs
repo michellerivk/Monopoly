@@ -10,7 +10,7 @@ public sealed class GameEconomyBootstrap : MonoBehaviour
     [SerializeField] private BoardView boardView;
     [SerializeField] private CardResolutionController cards;
     [SerializeField] private PropertyDetailsController details;
-    [SerializeField] private Transform canvasParent;
+    [SerializeField] private PropertyFinanceView financeView;
     [SerializeField] private LocalSaveStatus saveStatus;
     [SerializeField] private CanvasGroup[] gameplayCanvases;
     [SerializeField] private BoardSpaceInteractionRouter boardInteraction;
@@ -28,7 +28,7 @@ public sealed class GameEconomyBootstrap : MonoBehaviour
     private void Awake()
     {
         if (resolver == null || session == null || turns == null || boardView == null || cards == null ||
-            details == null || canvasParent == null || boardInteraction == null || gameplayCanvases == null)
+            details == null || financeView == null || boardInteraction == null || gameplayCanvases == null)
             throw new InvalidOperationException($"{name}'s economy references are incomplete.");
         resolver.InitializePayments(new RequiredPaymentService(new BankruptcySettlementService(resolver.BoardState, cards)));
         TradeBootstrap tradeBootstrap = GetComponent<TradeBootstrap>();
@@ -100,8 +100,7 @@ public sealed class GameEconomyBootstrap : MonoBehaviour
     {
         eventPresenter.ShowPawns();
         BoardState board = resolver.BoardState;
-        PropertyFinanceView view = new PropertyFinanceViewFactory().Create(canvasParent);
-        finance = new PropertyFinanceController(view,
+        finance = new PropertyFinanceController(financeView,
             new PropertyFinancePresenter(board, board.Mortgages, financeRules, resolver.Payments),
             resolver.Payments, resolver.BindCurrentDebt, resolver.GetPropertyCommandIndex, board, session,
             turns, resolver.Presentation, details,

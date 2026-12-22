@@ -3,7 +3,8 @@ using UnityEngine;
 
 public sealed class GameMessageController : MonoBehaviour
 {
-    [SerializeField] private RectTransform canvasRoot;
+    [SerializeField] private GameMessageView messageView;
+    [SerializeField] private GameMessageQueue queue;
     [SerializeField] private BoardSpaceResolver boardSpaceResolver;
     [SerializeField] private TurnController turnController;
     [SerializeField] private LocalGameSession localGameSession;
@@ -15,20 +16,12 @@ public sealed class GameMessageController : MonoBehaviour
 
     private void Awake()
     {
-        if (canvasRoot == null)
-        {
-            throw new InvalidOperationException($"{name} has no HUD canvas assigned.");
-        }
-
-        if (boardSpaceResolver == null || turnController == null || localGameSession == null)
+        if (messageView == null || queue == null || boardSpaceResolver == null || turnController == null || localGameSession == null)
         {
             throw new InvalidOperationException($"{name}'s message dependencies are incomplete.");
         }
 
-        IGameMessageViewFactory viewFactory = new GameMessageViewFactory();
-        IGameMessageView view = viewFactory.Create(canvasRoot);
-        GameMessageQueue queue = gameObject.AddComponent<GameMessageQueue>();
-        queue.Initialize(view, displaySeconds, fadeSeconds);
+        queue.Initialize(messageView, displaySeconds, fadeSeconds);
         messageQueue = queue;
         formatter = new GameMessageFormatter();
     }

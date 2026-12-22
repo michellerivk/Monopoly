@@ -1,31 +1,32 @@
 using System;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 public sealed class PropertyFinanceView : MonoBehaviour
 {
-    private TextMeshProUGUI heading;
-    private TextMeshProUGUI summary;
-    private TextMeshProUGUI property;
-    private TextMeshProUGUI status;
-    private readonly Dictionary<FinanceAction, Button> buttons = new();
-    public event Action<FinanceAction> ActionRequested;
-
-    public void Initialize(TextMeshProUGUI heading, TextMeshProUGUI summary,
-        TextMeshProUGUI property, TextMeshProUGUI status)
+    [Serializable]
+    private struct ActionButton
     {
-        this.heading = heading;
-        this.summary = summary;
-        this.property = property;
-        this.status = status;
+        public FinanceAction action;
+        public Button button;
     }
 
-    public void AddButton(FinanceAction action, Button button)
+    [SerializeField] private TextMeshProUGUI heading;
+    [SerializeField] private TextMeshProUGUI summary;
+    [SerializeField] private TextMeshProUGUI property;
+    [SerializeField] private TextMeshProUGUI status;
+    [SerializeField] private ActionButton[] actionButtons;
+
+    public event Action<FinanceAction> ActionRequested;
+
+    private void Awake()
     {
-        buttons.Add(action, button);
-        button.onClick.AddListener(() => ActionRequested?.Invoke(action));
+        foreach (ActionButton entry in actionButtons)
+        {
+            FinanceAction action = entry.action;
+            entry.button.onClick.AddListener(() => ActionRequested?.Invoke(action));
+        }
     }
 
     public void Render(PropertyFinanceModel model)
@@ -34,11 +35,11 @@ public sealed class PropertyFinanceView : MonoBehaviour
         summary.text = model.Summary;
         property.text = model.Property;
         status.text = model.Status;
-        foreach (var pair in buttons)
+        foreach (ActionButton entry in actionButtons)
         {
-            pair.Value.interactable = model.Enabled[pair.Key];
-            bool debtOnly = pair.Key == FinanceAction.PayDebt || pair.Key == FinanceAction.DeclareBankruptcy;
-            pair.Value.gameObject.SetActive(debtOnly ? model.IsDebt : pair.Key != FinanceAction.Close || !model.IsDebt);
+            entry.button.interactable = model.Enabled[entry.action];
+            bool debtOnly = entry.action == FinanceAction.PayDebt || entry.action == FinanceAction.DeclareBankruptcy;
+            entry.button.gameObject.SetActive(debtOnly ? model.IsDebt : entry.action != FinanceAction.Close || !model.IsDebt);
         }
     }
 

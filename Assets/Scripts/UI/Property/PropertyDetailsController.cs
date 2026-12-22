@@ -3,7 +3,7 @@ using UnityEngine;
 
 public sealed class PropertyDetailsController : MonoBehaviour
 {
-    [SerializeField] private RectTransform canvasRoot;
+    [SerializeField] private PropertyDetailsView detailsView;
     [SerializeField] private BoardSpaceResolver boardSpaceResolver;
     [SerializeField] private LocalGameSession localGameSession;
     [SerializeField] private TurnController turnController;
@@ -20,19 +20,13 @@ public sealed class PropertyDetailsController : MonoBehaviour
 
     private void Awake()
     {
-        if (canvasRoot == null)
-        {
-            throw new InvalidOperationException($"{name} has no HUD canvas assigned.");
-        }
-
-        if (boardSpaceResolver == null || localGameSession == null ||
+        if (detailsView == null || boardSpaceResolver == null || localGameSession == null ||
             turnController == null || interactionSourceBehaviour == null)
         {
             throw new InvalidOperationException($"{name}'s property-details dependencies are incomplete.");
         }
 
-        IPropertyDetailsViewFactory viewFactory = new PropertyDetailsViewFactory();
-        view = viewFactory.Create(canvasRoot);
+        view = detailsView;
         presenter = new PropertyDetailsPresenter(
             boardSpaceResolver.BoardState,
             new PawnPlayerColorProvider(localGameSession),

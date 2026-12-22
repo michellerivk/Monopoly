@@ -33,10 +33,10 @@ public sealed class PropertyDetailsPresenter : IPropertyDetailsPresenter
             property.DisplayName.ToUpperInvariant(),
             subtitle,
             owner == null ? "Owner:  Unowned" : $"Owner:  {owner.DisplayName}",
-            $"Purchase price                         ${property.PurchasePrice}",
+            TwoColumnText.Row("Purchase price", MoneyText.Format(property.PurchasePrice)),
             mortgages?.IsMortgaged(property) == true
                 ? $"MORTGAGED | Repay ${MortgageRepaymentCost.Calculate(property.MortgageValue)}"
-                : $"Mortgage value                      ${property.MortgageValue}",
+                : TwoColumnText.Row("Mortgage value", MoneyText.Format(property.MortgageValue)),
             mortgages?.IsMortgaged(property) == true ? "No rent while mortgaged." : rentFormatter.Format(property),
             property.PropertyColor,
             owner == null ? new Color(0.45f, 0.46f, 0.48f, 1f) : colorProvider.GetColor(owner));

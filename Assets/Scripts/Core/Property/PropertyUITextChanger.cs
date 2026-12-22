@@ -6,14 +6,15 @@ public class PropertyUITextChanger : MonoBehaviour
 {
     [Header("Headline")]
     [SerializeField] private Image propertyHeadline;
-    [SerializeField] private TextMeshProUGUI propertyHeadlineText;
     [SerializeField] private TextMeshProUGUI propertyName;
     [SerializeField] private TextMeshProUGUI propertyGroup;
 
     public void SetHeadlineColor(Color color)
     {
         propertyHeadline.color = color;
-        propertyHeadlineText.color = color.grayscale > 0.5f ? Color.black : Color.white;
+        Color textColor = color.grayscale > 0.5f ? Color.black : Color.white;
+        propertyName.color = textColor;
+        propertyGroup.color = textColor;
     }
 
     [Header("Prices Texts")]
@@ -50,7 +51,7 @@ public class PropertyUITextChanger : MonoBehaviour
         }
         else if (property.RentCalculation == RentCalculation.RailroadOwnedCount)
         {
-            propertyRent.text = $"<size=70%>{property.GetRent(0)}$ \u00d7 railroads owned</size>";
+            propertyRent.text = $"<size=70%>{MoneyText.Format(property.GetRent(0))} \u00d7 railroads owned</size>";
         }
     }
 
@@ -63,11 +64,11 @@ public class PropertyUITextChanger : MonoBehaviour
     private void ChangePropertyUITexts(int purchase, int rent,
                                       int mortgage, int balance, int balanceAfter)
     {
-        purchasePrice.text = $"{purchase}$";
-        propertyRent.text = $"{rent}$";
-        mortgageValue.text = $"{mortgage}$";
-        playerBalance.text = $"{balance}$";
-        afterPurchaseBalance.text = $"{balanceAfter}$";
-        buyForXDollars.text = $"Buy for {purchase}$";
+        purchasePrice.text = MoneyText.Format(purchase);
+        propertyRent.text = MoneyText.Format(rent);
+        mortgageValue.text = MoneyText.Format(mortgage);
+        playerBalance.text = MoneyText.Format(balance);
+        afterPurchaseBalance.text = MoneyText.Format(balanceAfter);
+        buyForXDollars.text = $"Buy for {MoneyText.Format(purchase)}";
     }
 }

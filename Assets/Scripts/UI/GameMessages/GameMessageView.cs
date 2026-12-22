@@ -3,14 +3,8 @@ using UnityEngine;
 
 public sealed class GameMessageView : MonoBehaviour, IGameMessageView
 {
-    private CanvasGroup canvasGroup;
-    private TextMeshProUGUI messageText;
-
-    public void Initialize(CanvasGroup group, TextMeshProUGUI label)
-    {
-        canvasGroup = group;
-        messageText = label;
-    }
+    [SerializeField] private CanvasGroup canvasGroup;
+    [SerializeField] private TextMeshProUGUI messageText;
 
     public void Show(string message)
     {

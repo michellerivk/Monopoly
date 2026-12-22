@@ -512,6 +512,7 @@ GameObject:
   - component: {fileID: 8300000000000025402}
   - component: {fileID: 8300000000000026379}
   - component: {fileID: 8300000000000027356}
+  - component: {fileID: 754762821423067787}
   m_Layer: 5
   m_Name: Close
   m_TagString: Untagged
@@ -610,10 +611,10 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
-    m_HighlightedColor: {r: 0.92, g: 0.92, b: 0.92, a: 1}
+    m_HighlightedColor: {r: 0.9, g: 0.9, b: 0.9, a: 1}
     m_PressedColor: {r: 0.72, g: 0.72, b: 0.72, a: 1}
     m_SelectedColor: {r: 0.92, g: 0.92, b: 0.92, a: 1}
-    m_DisabledColor: {r: 0.52, g: 0.52, b: 0.52, a: 0.5}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -632,6 +633,20 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &754762821423067787
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8300000000000022471}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: a676068d4203a316f33bfebe4945f4e6, type: 2}
+  asksForAttention: 0
 --- !u!1 &8300000000000028333
 GameObject:
   m_ObjectHideFlags: 0
@@ -1503,6 +1518,7 @@ GameObject:
   - component: {fileID: 8300000000000063505}
   - component: {fileID: 8300000000000068390}
   - component: {fileID: 8300000000000069367}
+  - component: {fileID: 1079053672209176694}
   m_Layer: 5
   m_Name: On
   m_TagString: Untagged
@@ -1605,7 +1621,7 @@ MonoBehaviour:
     m_HighlightedColor: {r: 0.85, g: 1, b: 1, a: 1}
     m_PressedColor: {r: 0.65, g: 0.8, b: 0.8, a: 1}
     m_SelectedColor: {r: 0.85, g: 1, b: 1, a: 1}
-    m_DisabledColor: {r: 0.45, g: 0.45, b: 0.45, a: 0.65}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -1628,6 +1644,20 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_IsOn: 1
+--- !u!114 &1079053672209176694
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8300000000000060574}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: a676068d4203a316f33bfebe4945f4e6, type: 2}
+  asksForAttention: 0
 --- !u!1 &8300000000000064482
 GameObject:
   m_ObjectHideFlags: 0
@@ -2437,6 +2467,7 @@ GameObject:
   - component: {fileID: 8300000000000102585}
   - component: {fileID: 8300000000000107470}
   - component: {fileID: 8300000000000108447}
+  - component: {fileID: 674411217669946092}
   m_Layer: 5
   m_Name: On
   m_TagString: Untagged
@@ -2539,7 +2570,7 @@ MonoBehaviour:
     m_HighlightedColor: {r: 0.85, g: 1, b: 1, a: 1}
     m_PressedColor: {r: 0.65, g: 0.8, b: 0.8, a: 1}
     m_SelectedColor: {r: 0.85, g: 1, b: 1, a: 1}
-    m_DisabledColor: {r: 0.45, g: 0.45, b: 0.45, a: 0.65}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -2562,6 +2593,20 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_IsOn: 1
+--- !u!114 &674411217669946092
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8300000000000099654}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: a676068d4203a316f33bfebe4945f4e6, type: 2}
+  asksForAttention: 0
 --- !u!1 &8300000000000103562
 GameObject:
   m_ObjectHideFlags: 0
@@ -3371,6 +3416,7 @@ GameObject:
   - component: {fileID: 8300000000000141665}
   - component: {fileID: 8300000000000146550}
   - component: {fileID: 8300000000000147527}
+  - component: {fileID: 571083592866901751}
   m_Layer: 5
   m_Name: On
   m_TagString: Untagged
@@ -3473,7 +3519,7 @@ MonoBehaviour:
     m_HighlightedColor: {r: 0.85, g: 1, b: 1, a: 1}
     m_PressedColor: {r: 0.65, g: 0.8, b: 0.8, a: 1}
     m_SelectedColor: {r: 0.85, g: 1, b: 1, a: 1}
-    m_DisabledColor: {r: 0.45, g: 0.45, b: 0.45, a: 0.65}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -3496,6 +3542,20 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_IsOn: 1
+--- !u!114 &571083592866901751
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8300000000000138734}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: a676068d4203a316f33bfebe4945f4e6, type: 2}
+  asksForAttention: 0
 --- !u!1 &8300000000000142642
 GameObject:
   m_ObjectHideFlags: 0
@@ -4305,6 +4365,7 @@ GameObject:
   - component: {fileID: 8300000000000180745}
   - component: {fileID: 8300000000000185630}
   - component: {fileID: 8300000000000186607}
+  - component: {fileID: 856361147037064734}
   m_Layer: 5
   m_Name: On
   m_TagString: Untagged
@@ -4407,7 +4468,7 @@ MonoBehaviour:
     m_HighlightedColor: {r: 0.85, g: 1, b: 1, a: 1}
     m_PressedColor: {r: 0.65, g: 0.8, b: 0.8, a: 1}
     m_SelectedColor: {r: 0.85, g: 1, b: 1, a: 1}
-    m_DisabledColor: {r: 0.45, g: 0.45, b: 0.45, a: 0.65}
+    m_DisabledColor: {r: 0.6, g: 0.6, b: 0.6, a: 0.65}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -4430,6 +4491,20 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_IsOn: 1
+--- !u!114 &856361147037064734
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8300000000000177814}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 682aa0fca91972624ccaf52a7910e2bd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
+  settings: {fileID: 11400000, guid: a676068d4203a316f33bfebe4945f4e6, type: 2}
+  asksForAttention: 0
 --- !u!1 &8300000000000181722
 GameObject:
   m_ObjectHideFlags: 0
