@@ -20,10 +20,10 @@ internal sealed class LocalTradeDecisionView : ITradeDecisionView
 
     public event Action ResultReady;
 
-    public event Action Restored
+    public event Action Changed
     {
-        add => trade.Restored += value;
-        remove => trade.Restored -= value;
+        add => trade.Changed += value;
+        remove => trade.Changed -= value;
     }
 
     public IGameCommandBinding BindProposer() => commands.Bind(trade.Proposer, trade.DecisionId);

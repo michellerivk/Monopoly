@@ -89,6 +89,8 @@ internal sealed class LocalLandingResolution : IDisposable
         PurchaseDecision purchase = progress.Purchase;
         if (purchase == null) throw new InvalidOperationException("There is no outstanding purchase.");
         progress.Purchase = null;
+        // On the host nobody clicked its card when a guest decided, so the card has to hear about it.
+        resolver.AnnouncePurchaseClosed();
         PlayerState buyer = roster.FindPlayer(purchase.BuyerId);
         PropertyDefinitionSO property = FindProperty(purchase.SpaceId);
         if (!resolver.PropertyRules.Acquisition.ApplyDecision(buyer, property, shouldPurchase))

@@ -70,7 +70,7 @@ public class LocalGameSession : MonoBehaviour, ILocalMatchView
     }
 
     // Decides a move that came from another player of an online match.
-    internal GameCommandResult Execute(int seat, GameCommand move) => commands.Dispatch(new GameCommandActor(seat), move);
+    public GameCommandResult Execute(int seat, GameCommand move) => commands.Dispatch(new GameCommandActor(seat), move);
 
     // Whether the person at this computer plays as this player.
     internal bool IsLocal(PlayerState player) => !IsOnline || LocalPlayer == player;

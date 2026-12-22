@@ -29,7 +29,7 @@ internal sealed class LocalTradeCommandHandler : IGameCommandHandler
     public ITradeOfferReader Current => session;
     public PlayerState Proposer { get; private set; }
     public Guid DecisionId { get; private set; }
-    public event Action Restored;
+    public event Action Changed;
 
     public TradeSnapshot Capture(LocalMatchContentCatalog content)
     {
@@ -55,9 +55,17 @@ internal sealed class LocalTradeCommandHandler : IGameCommandHandler
         session = TradeOfferSession.Restore(service, snapshot.Stage, offer);
     }
 
-    public void AnnounceRestored() => notifications.Notify(Restored);
+    public void AnnounceRestored() => notifications.Notify(Changed);
 
+    // The host also carries out the moves of its guests, so every accepted move is announced.
     public GameCommandStatus Execute(GameCommandActor actor, GameCommand command)
+    {
+        GameCommandStatus status = Apply(actor, command);
+        if (status == GameCommandStatus.Accepted) notifications.Notify(Changed);
+        return status;
+    }
+
+    private GameCommandStatus Apply(GameCommandActor actor, GameCommand command)
     {
         if (command.Kind == GameCommandKind.OpenTrade) return Open(actor, command);
         if (turns.LogicalPhase != LogicalTurnPhase.Trading) return GameCommandStatus.WrongPhase;

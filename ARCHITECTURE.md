@@ -1,6 +1,6 @@
 # Monopoly architecture
 
-**Status, 21 December 2026.** Local Hotseat is complete. Milestones 2 to 9 are done: the online lobby, playing online, coming back to a match, and a match that survives its host. All 348 tests and a connection check with two real connections passed. Only checks by hand are missing: two windows, two computers and a release build. Milestone 10, nine players and a release build, is built: both connection checks passed, and one corrected test and the release build are still open.
+**Status, 22 December 2026.** Local Hotseat is complete. Milestones 2 to 9 are done: the online lobby, playing online, coming back to a match, and a match that survives its host. All 348 tests and a connection check with two real connections passed. Only checks by hand are missing: two windows, two computers and a release build. Milestone 10, nine players and a release build, is built: both connection checks and all 365 tests passed. Playing by hand showed that the host's own windows did not follow the decisions of a guest. That is fixed and covered by tests. Only the release build is still open.
 
 | Label | Meaning |
 | --- | --- |
@@ -319,7 +319,7 @@ A later camera reads events and the pawn lookup. It is local to each client and 
 | 7 | Online commands and UI: **done, all 329 tests and the real connection check passed** | A full match can be finished online, with duplicate and out-of-order messages tested |
 | 8 | Reconnection and automatic actions: **done, 337 tests and the connection check passed** | A player can close the game, reopen it and reclaim their seat |
 | 9 | Host migration in a match: **done, 348 tests and the connection check passed** | Play continues after the host leaves during each kind of decision |
-| 10 | 9-player layout, polish and release tests: **built, one corrected test and the release build are open** | A long 9-player match works in a release build |
+| 10 | 9-player layout, polish and release tests: **built and tested, the release build is open** | A long 9-player match works in a release build |
 
 ### Workflow
 
@@ -533,7 +533,7 @@ Details worth knowing:
 
 ### Milestone 10 record: nine players and a release build
 
-**Built.** On 21 December 2026 both connection checks passed, and 361 of 362 tests passed. The remaining test, `TheOverviewShowsEveryone`, rolled for a random player who does not sit at that computer. It is corrected and has to run again. The release build is still open.
+**Built.** On 21 December 2026 both connection checks passed, and 361 of 362 tests passed. The remaining test, `TheOverviewShowsEveryone`, rolled for a random player who does not sit at that computer. The mistake was in the test, not in the game. It was corrected and passed on 22 December. The release build is still open.
 
 1. **Room for every pawn on a space.** A pawn is 0.58 wide and a space 1.00 by 1.45, so nine pawns hide each other today. One pawn stands in the middle at full size. Two to four stand in a square and five to nine in three rows, both slightly smaller. A plain class calculates the places, so it needs no scene to be tested.
 2. **An overview of all players.** Online everyone sees only their own money today. An authored panel with nine rows shows color, name, money, whose turn it is, and who is away or bankrupt. It also works in local games.
@@ -554,6 +554,24 @@ Details worth knowing:
 | Online play was limited to the Editor and development builds, a lock from an early milestone | Removed, together with its failure code |
 | The Debug Roll button would have appeared in a finished build | Hidden unless it is a development build |
 | Every copy of a finished build shared one saved seat, so two windows on one computer would mix up their players | One file per copy of the game folder |
+
+#### Found while playing by hand
+
+On 22 December 2026 the user played a match in two Editor windows. After a guest bought a railroad, the property card stayed open on the host and covered the board, so nobody could go on.
+
+A window closes itself when its own player clicks. A guest follows the state that arrives from the host. The host itself has neither when it carries out a guest's move, so the rules have to announce the change. Cards, auctions and debts already did.
+
+| Finding | Fix |
+| --- | --- |
+| The property card stayed open on the host after a guest bought or declined | `LocalLandingResolution` announces that the purchase is closed |
+| A trade offer from a guest never appeared on the host, so nobody could answer it | `LocalTradeCommandHandler` announces every accepted trade move |
+
+The automatic checks missed both, because they looked at the rules and at the guests' screens, not at the host's windows. `HostWindowTests` now cover them.
+
+**Run with these fixes, 22 December 2026:** 364 tests, 353 passed, in 5 minutes 22 seconds. The new test of the property card passed. The other 11 had two causes. Both were corrected, and all 13 affected tests passed when they ran again:
+
+- Ten tests failed because the mouse pointer rested on the board while a scene closed. Unity then reported to a board that was already gone. `BoardSpaceInteractionRouter` now checks for that, and a new test covers it.
+- The new trade test expected a locked Accept button for a spectator, but the game hides it. The mistake was in the test.
 
 #### Deviation
 
@@ -595,7 +613,7 @@ Tests live in [`Assets/Tests/Editor`](Assets/Tests/Editor). They include rule te
 
 **Nine players, passed in 77 seconds.** All nine were in the room after 15.7 s and in the match 1.8 s after Start. A move reached everyone in 0.35 s on average and 0.4 s at most. When the host's window closed without a goodbye, a guest took over after 3.1 s and all eight played on after 3.9 s. The largest state was 9.9 KB. The two-player check passed again in 26 seconds.
 
-**Milestone 10 run:** 362 tests, 361 passed, in 5 minutes 39 seconds. 600 moves with nine players kept every pawn visible, and the largest state was 9.5 KB.
+**Milestone 10 run:** 362 tests, 361 passed, in 5 minutes 39 seconds. The last one passed on its own after its correction. 600 moves with nine players kept every pawn visible, and the largest state was 9.5 KB.
 
 | Area | Planned coverage |
 | --- | --- |

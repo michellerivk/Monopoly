@@ -27,5 +27,17 @@ namespace Monopoly.Tests
                 Assert.That(Time.timeScale, Is.EqualTo(1f));
             }
         }
+
+        // Unity reports that the pointer left a space even while the scene with that space closes.
+        [UnityEngine.TestTools.UnityTest]
+        public IEnumerator ThePointerCanLeaveASpaceWhileTheBoardCloses()
+        {
+            yield return MatchSnapshotTestDriver.Load(2);
+            BoardSpaceInteractionRouter closed = Object.FindAnyObjectByType<BoardSpaceInteractionRouter>();
+            PropertyDefinitionSO property = MatchSnapshotTestDriver.PropertyAt(3);
+            yield return GameplayFlowScene.ReplaceScene();
+            Assert.That(closed == null, Is.True, "The first board has to be gone.");
+            Assert.DoesNotThrow(() => closed.Exit(property));
+        }
     }
 }

@@ -49,7 +49,7 @@ public sealed class TradeController : IDisposable
         board.DevelopmentLevelChanged += HandleDevelopment;
         board.MortgageChanged += HandleMortgage;
         trade.ResultReady += HoldResult;
-        trade.Restored += QueueCurrentTrade;
+        trade.Changed += QueueCurrentTrade;
         view.SetVisible(false);
         ShowCurrentTrade();
     }
@@ -262,6 +262,6 @@ public sealed class TradeController : IDisposable
         board.DevelopmentLevelChanged -= HandleDevelopment;
         board.MortgageChanged -= HandleMortgage;
         trade.ResultReady -= HoldResult;
-        trade.Restored -= QueueCurrentTrade;
+        trade.Changed -= QueueCurrentTrade;
     }
 }
