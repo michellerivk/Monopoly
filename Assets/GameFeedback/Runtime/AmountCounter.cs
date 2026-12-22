@@ -14,6 +14,8 @@ namespace GameFeedback
 
         public AmountCounter(CountFeel feel) => this.feel = feel;
 
+        // The amount it counts to.
+        public int Target => target;
         public int Shown { get; private set; }
         public int Change { get; private set; }
         public bool IsMoving => Shown != target || ChangeVisibility > 0f;

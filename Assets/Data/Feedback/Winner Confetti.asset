@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6088cedaee2cd07cc53afb199179a83, type: 3}
+  m_Name: Winner Confetti
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.UiParticleSO
+  feel:
+    picture: {fileID: 21300000, guid: aedfdd762b876162dab699c8d5709f5f, type: 3}
+    colors: 
+    - {r: 0.949, g: 0.5451, b: 0.5098, a: 1}
+    - {r: 0.9843, g: 0.7961, b: 0.4196, a: 1}
+    - {r: 0.5608, g: 0.7961, b: 0.6902, a: 1}
+    - {r: 0.5412, g: 0.7216, b: 0.902, a: 1}
+    - {r: 0.9686, g: 0.7176, b: 0.7725, a: 1}
+    - {r: 1, g: 0.9569, b: 0.8784, a: 1}
+    burst: 0
+    perSecond: 26
+    limit: 240
+    seconds: {x: 5, y: 7.5}
+    speed: {x: 110, y: 240}
+    direction: -90
+    spread: 22
+    gravity: 25
+    drag: 0
+    size: {x: 16, y: 30}
+    endSize: 1
+    spin: 300
+    fadeIn: 0.02
+    fadeOut: 0.12

@@ -20,8 +20,8 @@ public sealed class DicePairView : MonoBehaviour
 
     public event Action<DiceRoll> RollAnimationFinished;
 
-    // Raised once for each die.
-    public event Action DieHitTable;
+    // Raised once for each die, with its place.
+    public event Action<Vector3> DieHitTable;
 
     private void Awake()
     {
@@ -124,7 +124,7 @@ public sealed class DicePairView : MonoBehaviour
         dieB.RollTo(roll.DieB);
     }
 
-    private void HandleDieHitTable() => DieHitTable?.Invoke();
+    private void HandleDieHitTable(Vector3 place) => DieHitTable?.Invoke(place);
 
     private void HandleDieFinished()
     {

@@ -24,7 +24,7 @@ public sealed class GameplayAudioPresenter : MonoBehaviour
     {
         resolver.Presentation.Notifications.EventPublished += Present;
         dice.DieHitTable += PlayDieHit;
-        foreach (PawnController pawn in game.PawnControllers) pawn.Landed += PlayStep;
+        foreach (PawnController pawn in game.PawnControllers) pawn.LandingSoundDue += PlayStep;
     }
 
     private void OnDisable()
@@ -33,7 +33,7 @@ public sealed class GameplayAudioPresenter : MonoBehaviour
         if (dice != null) dice.DieHitTable -= PlayDieHit;
         if (game == null) return;
         foreach (PawnController pawn in game.PawnControllers)
-            if (pawn != null) pawn.Landed -= PlayStep;
+            if (pawn != null) pawn.LandingSoundDue -= PlayStep;
     }
 
     // The rules are often ahead of the animations, so a sound waits for its turn like everything else on screen.
@@ -45,7 +45,7 @@ public sealed class GameplayAudioPresenter : MonoBehaviour
 
     private void PlayStep() => Play(sounds.PawnStep);
 
-    private void PlayDieHit() => Play(sounds.DieHit);
+    private void PlayDieHit(Vector3 _) => Play(sounds.DieHit);
 
     private void Play(SoundEffectSO sound)
     {

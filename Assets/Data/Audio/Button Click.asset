@@ -13,14 +13,14 @@ MonoBehaviour:
   m_Name: Button Click
   m_EditorClassIdentifier: GameAudio::GameAudio.SoundEffectSO
   clips:
-  - {fileID: 8300000, guid: 284faf9956dccb31c7ce7cf72e1caf5d, type: 3}
+  - {fileID: 8300000, guid: b457f73bdcf8ebd838a56e10d43ad417, type: 3}
   output: {fileID: 24300030, guid: e03eadba79d5ca32fc339c601aa50742, type: 2}
   priority: 1
   loop: 0
   volume: 1
   volumeVariation: 0
   pitch: 1
-  pitchVariation: 0.03
+  pitchVariation: 0.02
   spatialBlend: 0
   minimumDistance: 1
   maximumDistance: 50

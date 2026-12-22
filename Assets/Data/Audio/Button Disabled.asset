@@ -13,13 +13,13 @@ MonoBehaviour:
   m_Name: Button Disabled
   m_EditorClassIdentifier: GameAudio::GameAudio.SoundEffectSO
   clips:
-  - {fileID: 8300000, guid: 4cce5ece1e265628a752573c930f3f89, type: 3}
+  - {fileID: 8300000, guid: b457f73bdcf8ebd838a56e10d43ad417, type: 3}
   output: {fileID: 24300030, guid: e03eadba79d5ca32fc339c601aa50742, type: 2}
   priority: 1
   loop: 0
-  volume: 0.49
+  volume: 0.4
   volumeVariation: 0
-  pitch: 1
+  pitch: 0.7
   pitchVariation: 0
   spatialBlend: 0
   minimumDistance: 1

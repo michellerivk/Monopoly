@@ -1,8 +1,13 @@
 using System;
+using System.Collections;
+using UnityEngine;
 
 // Turns match events into animations, in the order they happened. The rules never call the screen themselves.
 internal sealed class MatchEventPresenter : IDisposable
 {
+    // Long enough to see and hear the last step before a window covers the board.
+    private const float RestAfterMoveSeconds = 0.25f;
+
     private readonly LocalTurnPresentation queue;
     private readonly PresentedTurn turn;
     private readonly LocalGameSession game;
@@ -75,6 +80,12 @@ internal sealed class MatchEventPresenter : IDisposable
             bool isLast = step == moved.Path.Count - 1;
             queue.Play(() => spaces.Step(moved.PlayerId, space, isLast));
         }
+        queue.Play(Rest(RestAfterMoveSeconds));
+    }
+
+    private static IEnumerator Rest(float seconds)
+    {
+        for (float left = seconds; left > 0f; left -= Time.deltaTime) yield return null;
     }
 
     private LocalCommandBinding Bind(TurnPhaseChangedEvent change) =>

@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: Button Hover
   m_EditorClassIdentifier: GameAudio::GameAudio.SoundEffectSO
   clips:
-  - {fileID: 8300000, guid: d02556d8a2ad1db892f27d7e65eeb7fd, type: 3}
+  - {fileID: 8300000, guid: 3aafa965cc1d843640cd337a96061f68, type: 3}
   output: {fileID: 24300030, guid: e03eadba79d5ca32fc339c601aa50742, type: 2}
   priority: 0
   loop: 0
-  volume: 0.4
+  volume: 0.36
   volumeVariation: 0
   pitch: 1
   pitchVariation: 0.03

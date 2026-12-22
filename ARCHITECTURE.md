@@ -598,7 +598,7 @@ The user decided on 22 December 2026 to do this once the whole game is finished.
 
 ## 13. Tests
 
-**No full test runs until the last part of the game** (the user's decision on 22 December 2026). The last one passed with 457 tests, at the end of audio Milestone A6. The final run has to cover everything built after that, together with the two Photon checks and the release build. The project now has 503 tests. Run All leaves out the two Photon checks, so the final run has to end with 501 passed, 0 failed and 2 skipped.
+**No full test runs until the last part of the game** (the user's decision on 22 December 2026). The last one passed with 457 tests, at the end of audio Milestone A6. The final run has to cover everything built after that, together with the two Photon checks and the release build. The project now has 513 tests. Run All leaves out the two Photon checks, so the final run has to end with 511 passed, 0 failed and 2 skipped.
 
 Tests live in [`Assets/Tests/Editor`](Assets/Tests/Editor). They include rule tests and scene flows that enter Play Mode and load Gameplay. Online tests cover failure mapping, messages, room codes, player names and the room lifecycle without a Photon connection.
 
@@ -740,8 +740,14 @@ flowchart LR
 - [`MatchSoundsSO`](Assets/Scripts/Core/Audio/MatchSoundsSO.cs) says which sound belongs to which event. The asset is `Assets/Data/Audio/Match Sounds.asset`.
 - [`GameplayAudioPresenter`](Assets/Scripts/Core/Audio/GameplayAudioPresenter.cs) puts each sound into the presentation queue, so it is heard when the screen gets there.
 - **It subscribes before the windows do** (execution order -95). An auction or trade result holds back everything that is queued after it, so a later sound would wait until the window closes.
-- Pawn steps and dice follow the animation: `PawnController.Landed` for every hop that was not cut short, and `DicePairView.DieHitTable` once per die. The roll clips in `Assets/Animation/Dice` have an event for it at 0.74 s.
+- Pawn steps and dice follow the animation: `PawnController.LandingSoundDue` just before a pawn touches a space, and `DicePairView.DieHitTable` once per die. The roll clips in `Assets/Animation/Dice` have an event for it at 0.74 s.
 - A restored state plays no events, so it stays silent.
+
+**Steps in time with the pawn.** The step was heard late for two reasons: it started only when the hop was completely over, and Unity held every sound back by about 85 ms.
+
+- `HopMotion` (in GameFeedback) describes a hop. The pawn touches down at 84% of it and then settles. `PawnView` asks for the sound 0.045 s before that (`soundLead` on the pawn prefab).
+- The sound buffer in the project settings is 512 instead of 1024 samples, which holds a sound back by about 43 ms. If sounds ever crackle on a slow computer, set it back and raise `soundLead` to about 0.085.
+- After the last step, the next window waits 0.25 s (`MatchEventPresenter`).
 
 **A new match event** has to be added to `MatchEventJson`, `MatchSoundsSO` and one of the two lists in `MatchSoundsTests`. Raise `MessageFormat.ProtocolVersion` as well, because an older version cannot read it.
 
@@ -970,11 +976,14 @@ A button that cannot be used has 60% of its brightness and 65% opacity.
 ### Main menu
 
 - `DriftFeedback` moves a cloud slowly through its parent's area. What leaves on one side comes back on the other. The four clouds have different speeds, set on each cloud. A mask keeps them inside the picture.
-- `WobbleFeedback` shakes the two dice for one second after every four seconds of rest. The three lines beside them grow at the same time. The banknotes stay still.
+- `WobbleFeedback` shakes the two dice for one second after every four seconds of rest. The drawn lines beside them are gone, here and on every card and board icon, because the user did not like them.
 - `AppearFeedback` lets the six menu buttons fade in and rise into place, one after another, in 0.75 s. It plays when the menu scene opens. The buttons can be clicked from the start.
+- `RelayFeedback` lets the hat, dog, train and car change corners again and again. They hop along 24 authored stops in `Frame/Stops`, one for each square of the frame, and rest for 4 s in between. `RelayMotion` does the maths.
+- `FloatFeedback` lets the titles, the menu buttons, the banknotes and the four pieces float gently. It only adds its own part to a position, so the entrance of the buttons and the relay still work. Give neighbours a different phase.
+- `UiParticles` shows dust under the pieces, smoke from the train and sparkles in the sky.
 - `FeedbackClock` gives all of them, and `PopFeedback`, the same time step. After a long loading frame a movement still starts at its beginning.
-- The values are in `Assets/Data/Feedback`: `Menu Buttons Appear Feel`, `Dice Wobble Feel` and `Dice Lines Wobble Feel`.
-- The pictures are in `Assets/Art/Main Menu/Moving Parts`. They were cut out of `Board Background.png` and `Board Frame.png`. The two originals are unchanged and no longer used by the menu.
+- The values are in `Assets/Data/Feedback`: `Menu Buttons Appear Feel`, `Dice Wobble Feel`, `Menu Pieces Relay Feel`, the four `Float Feel` assets and the particles that start with `Menu`.
+- The pictures are in `Assets/Art/Main Menu/Moving Parts`. They were cut out of `Board Background.png` and `Board Frame.png`. The two originals are unchanged and no longer used by the menu. The four pieces have a thin cream edge, so they stay readable on the coloured squares.
 
 **A new menu button** needs a `CanvasGroup` and a place in the list of `AppearFeedback` on `MenuCard/Buttons`.
 
@@ -988,6 +997,34 @@ A button that cannot be used has 60% of its brightness and 65% opacity.
 | Missing scripts and broken links | 0 |
 | `AppearMotionTests`, `WobbleMotionTests` and `DriftPathTests`, without Unity | 7 of 7 |
 | Movement in the running menu | Not seen yet, the user tries it |
+
+### Particles
+
+There are two kinds, because Unity's own particles stay behind windows that are drawn over the whole screen.
+
+| Where | How | Used for |
+| --- | --- | --- |
+| In windows | `UiParticles` with a settings asset in `Assets/Data/Feedback` | Money won (green) and lost (red), sparkles behind a drawn card, confetti for the winner, the main menu |
+| On the board | `ParticleBurst` in the prefab `Assets/Prefabs/Effects/Match Effects` | Steps, dice, a bought property, building, passing GO, jail, bankruptcy |
+
+- `UiParticles` draws all its particles as one picture and `ParticleBurst` uses authored particle systems, so nothing is created while the game runs.
+- [`GameplayEffectsPresenter`](Assets/Scripts/Core/Effects/GameplayEffectsPresenter.cs) works like the presenter of the sounds: it listens to match events and puts each effect into the presentation queue. Rules and online play know nothing about it.
+- `MoneyLabel` plays its burst only when an amount changes. A restored match or a change of the player shows none.
+- The particle systems have to loop without giving off anything themselves, and simulate in world space. `MatchEffectsTests` checks that.
+- The pictures in `Assets/Art/Particles` are white, and every effect gives them its colour.
+- Effects never use `UnityEngine.Random`, because the dice do.
+
+**A new effect on the board** needs a child with a `ParticleBurst` in the prefab, a field in the presenter and a line in its `Present` method.
+
+**22 December 2026.** Lines removed, menu brought to life, particles added.
+
+| Check | Result |
+| --- | --- |
+| Missing scripts, broken links and empty references | 0 |
+| `HopMotionTests`, `FloatMotionTests`, `RelayMotionTests`, `UiParticleMotionTests` and `AmountCounterTests`, without Unity | 14 of 14 |
+| Pictures of the menu at several moments and of every effect | Look right |
+| `MatchEffectsTests` | Needs Unity, part of the final test run |
+| Movement and sound in the running game | Not seen or heard yet, the user tries it |
 
 ## 19. The camera
 

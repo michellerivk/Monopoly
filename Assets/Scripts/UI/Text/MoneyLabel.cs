@@ -11,6 +11,10 @@ public sealed class MoneyLabel : MonoBehaviour
     [SerializeField] private TMP_Text amount;
     [SerializeField] private TMP_Text change;
     [SerializeField] private CanvasGroup changeGroup;
+    [Tooltip("Can be empty.")]
+    [SerializeField] private UiParticles gainEffect;
+    [Tooltip("Can be empty.")]
+    [SerializeField] private UiParticles lossEffect;
 
     private AmountCounter counter;
     private AmountCounter Counter => counter ??= new AmountCounter(settings.Feel);
@@ -43,8 +47,16 @@ public sealed class MoneyLabel : MonoBehaviour
             return;
         }
 
+        int difference = money - Counter.Target;
         Counter.CountTo(money);
         Refresh();
+        ShowEffect(difference);
+    }
+
+    private void ShowEffect(int difference)
+    {
+        UiParticles effect = difference > 0 ? gainEffect : lossEffect;
+        if (difference != 0 && effect != null) effect.Play();
     }
 
     private void Refresh()

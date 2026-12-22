@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d6088cedaee2cd07cc53afb199179a83, type: 3}
+  m_Name: Row Money Gained Particles
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.UiParticleSO
+  feel:
+    picture: {fileID: 21300000, guid: 6b6997c3a3565390ba4b71f49edc0fee, type: 3}
+    colors: 
+    - {r: 0.498, g: 0.8157, b: 0.5412, a: 1}
+    - {r: 0.3098, g: 0.6824, b: 0.3843, a: 1}
+    - {r: 0.6627, g: 0.8902, b: 0.6588, a: 1}
+    burst: 12
+    perSecond: 0
+    limit: 48
+    seconds: {x: 0.7, y: 1.15}
+    speed: {x: 40, y: 130}
+    direction: 90
+    spread: 65
+    gravity: -20
+    drag: 1.2
+    size: {x: 15, y: 25}
+    endSize: 0.7
+    spin: 140
+    fadeIn: 0.03
+    fadeOut: 0.45

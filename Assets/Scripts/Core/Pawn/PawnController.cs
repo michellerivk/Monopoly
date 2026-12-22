@@ -12,6 +12,9 @@ public class PawnController : MonoBehaviour
     public int CurrentSpaceIndex => PlayerState.CurrentSpaceIndex;
     public int PlayerId => PlayerState.PlayerId;
     public bool IsMoving { get; private set; }
+
+    // Where the pawn is on screen right now, which can be behind the rules.
+    public Vector3 ShownPosition => pawnView.transform.position;
     internal int PassGoReward => passGoReward;
 
     public event Action<PlayerState, int> PassedGo;
@@ -19,10 +22,24 @@ public class PawnController : MonoBehaviour
     // A hop has ended on a space. A hop that is cut short does not count.
     public event Action Landed;
 
+    public event Action LandingSoundDue;
+
+    // The pawn touches a space at this position, shortly before the hop ends.
+    public event Action<Vector3> TouchedDown;
+
     private void Awake()
     {
         if (boardView == null || pawnView == null)
             throw new InvalidOperationException($"{name}'s pawn presentation references are incomplete.");
+        pawnView.LandingSoundDue += ReportLandingSound;
+        pawnView.TouchedDown += ReportTouchDown;
+    }
+
+    private void OnDestroy()
+    {
+        if (pawnView is null) return;
+        pawnView.LandingSoundDue -= ReportLandingSound;
+        pawnView.TouchedDown -= ReportTouchDown;
     }
 
     public void Initialize(PlayerState playerState)
@@ -64,6 +81,10 @@ public class PawnController : MonoBehaviour
     internal void ShowPassGo() => PassedGo?.Invoke(PlayerState, passGoReward);
 
     internal void PlaceAt(int spaceIndex, PawnSpot spot) => pawnView.Place(PositionOf(spaceIndex, spot), spot.Size);
+
+    private void ReportLandingSound() => LandingSoundDue?.Invoke();
+
+    private void ReportTouchDown() => TouchedDown?.Invoke(ShownPosition);
 
     private Vector3 PositionOf(int spaceIndex, PawnSpot spot)
     {
