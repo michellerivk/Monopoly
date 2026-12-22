@@ -8,10 +8,12 @@ internal sealed class LocalEconomyCommandHandler : IGameCommandHandler
     private readonly MortgageService mortgages;
     private readonly PropertyDevelopmentService development;
     private readonly PropertyDevelopmentSaleService sales;
+    private readonly LocalMatchContentCatalog content;
+    private readonly IMatchEventRecorder events;
 
     public LocalEconomyCommandHandler(TurnController turns, RequiredPaymentService payments,
         LocalCommandCatalog catalog, MortgageService mortgages, PropertyDevelopmentService development,
-        PropertyDevelopmentSaleService sales)
+        PropertyDevelopmentSaleService sales, LocalMatchContentCatalog content, IMatchEventRecorder events)
     {
         this.turns = turns;
         this.payments = payments;
@@ -19,6 +21,8 @@ internal sealed class LocalEconomyCommandHandler : IGameCommandHandler
         this.mortgages = mortgages;
         this.development = development;
         this.sales = sales;
+        this.content = content;
+        this.events = events;
     }
 
     public IReadOnlyList<GameCommandKind> Kinds { get; } = new[]
@@ -52,8 +56,22 @@ internal sealed class LocalEconomyCommandHandler : IGameCommandHandler
             GameCommandKind.DeclareBankruptcy => payments.TryDeclareBankruptcy(),
             _ => false
         };
-        return accepted ? GameCommandStatus.Accepted : GameCommandStatus.RuleRejected;
+        if (!accepted) return GameCommandStatus.RuleRejected;
+
+        MatchEvent change = Describe(command.Kind, player, property);
+        if (change != null) events.Record(change);
+        return GameCommandStatus.Accepted;
     }
+
+    // Paying a debt and going bankrupt announce themselves.
+    private MatchEvent Describe(GameCommandKind kind, PlayerState player, PropertyDefinitionSO property) => kind switch
+    {
+        GameCommandKind.MortgageProperty => new MortgageChangedEvent(player.PlayerId, content.IdOf(property), true),
+        GameCommandKind.RedeemMortgage => new MortgageChangedEvent(player.PlayerId, content.IdOf(property), false),
+        GameCommandKind.BuyDevelopment => new DevelopmentChangedEvent(player.PlayerId, content.IdOf(property), true),
+        GameCommandKind.SellDevelopment => new DevelopmentChangedEvent(player.PlayerId, content.IdOf(property), false),
+        _ => null
+    };
 
     private bool Allows(GameCommandKind kind, bool hasDebt)
     {

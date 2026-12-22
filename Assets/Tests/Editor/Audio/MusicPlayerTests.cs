@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text.RegularExpressions;
 using GameAudio;
 using NUnit.Framework;
 using UnityEditor;
@@ -97,13 +96,13 @@ namespace Monopoly.Tests
             var empty = ScriptableObject.CreateInstance<MusicTrackSO>();
             empty.name = "Empty";
             created.Add(empty);
-            LogAssert.Expect(LogType.Warning, new Regex("Empty has no clip"));
             player.Play(empty);
             yield return Until(() => !source.isPlaying);
 
             Assert.DoesNotThrow(() => player.Play(null));
             yield return null;
             Assert.That(source.isPlaying, Is.False);
+            LogAssert.NoUnexpectedReceived();
         }
 
         private bool IsAtFullVolume() => Mathf.Abs(source.volume - FullVolume) < 0.001f;

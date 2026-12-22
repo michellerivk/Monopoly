@@ -155,6 +155,7 @@ internal sealed class LocalLandingResolution : IDisposable
         }
 
         progress.Landing = landing.At(LandingProgressStage.AwaitingAuction);
+        events.Record(new AuctionStartedEvent(content.IdOf(property)));
         auctions.Begin(bidder, property, landing.Id);
     }
 

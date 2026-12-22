@@ -111,6 +111,7 @@ internal sealed class LocalTradeCommandHandler : IGameCommandHandler
         TradeOffer offer = new(Proposer, recipient, terms.OfferedCash, terms.RequestedCash, offered, requested);
         if (!session.Propose(offer).IsAllowed) return GameCommandStatus.RuleRejected;
         DecisionId = Guid.NewGuid();
+        notifications.Record(new TradeOfferedEvent(Proposer.PlayerId, recipient.PlayerId));
         return GameCommandStatus.Accepted;
     }
 

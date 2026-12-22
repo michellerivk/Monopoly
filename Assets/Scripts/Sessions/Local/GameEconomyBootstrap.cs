@@ -69,7 +69,8 @@ public sealed class GameEconomyBootstrap : MonoBehaviour
         ITradeService tradeService = new TradeService(new TradeOfferValidator(tradeRules), new TradeSettlementService(board));
         LocalTradeCommandHandler trade = new(turns, catalog, tradeService, notifications);
         LocalTurnCommandHandler turn = new(turns);
-        LocalEconomyCommandHandler economy = new(turns, resolver.Payments, catalog, mortgages, development, sales);
+        LocalEconomyCommandHandler economy = new(turns, resolver.Payments, catalog, mortgages, development, sales,
+            content, notifications);
         auctionCommands = new LocalAuctionCommandHandler(session, turns, board, notifications);
         landingResolution = new LocalLandingResolution(resolver, turns, catalog, content, progress, cards.Authority,
             auctionCommands, notifications);

@@ -18,6 +18,9 @@ public sealed class DieView : MonoBehaviour
 
     public event Action RollFinished;
 
+    // The falling die has touched the table. It still bounces a little after that.
+    public event Action HitTable;
+
     private void Awake()
     {
         if (animator == null)
@@ -60,6 +63,12 @@ public sealed class DieView : MonoBehaviour
         animator.SetInteger(FaceParameter, face);
         animator.ResetTrigger(RollParameter);
         animator.SetTrigger(RollParameter);
+    }
+
+    // Called by an Animation Event in the roll clips of the Gameplay scene.
+    public void OnHitTable()
+    {
+        if (IsRolling) HitTable?.Invoke();
     }
 
     // Called by an Animation Event on the final frame of every generated roll clip.

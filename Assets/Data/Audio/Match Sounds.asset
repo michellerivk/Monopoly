@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6fced2272c536eeb3e940200a3388419, type: 3}
+  m_Name: Match Sounds
+  m_EditorClassIdentifier: Assembly-CSharp::MatchSoundsSO
+  pawnStep: {fileID: 11400000, guid: 627e1b6bdbbffbefe5a618b25f80c918, type: 2}
+  dieHit: {fileID: 11400000, guid: 6d99b219e6abf5bc5cd09cdcb58e2c83, type: 2}
+  turnStarted: {fileID: 11400000, guid: 903055ab1c69c536b513233429a39e69, type: 2}
+  passedGo: {fileID: 11400000, guid: 3d5b358d3734d87741824003d050fcd7, type: 2}
+  propertyBought: {fileID: 11400000, guid: da298d1867966d2e4db47a168cdaaaca, type: 2}
+  rentPaid: {fileID: 11400000, guid: cb8aed7c281db65a88fed88be0e3871e, type: 2}
+  taxPaid: {fileID: 11400000, guid: a879cbc311f6c5329c73a20024f605c7, type: 2}
+  cardDrawn: {fileID: 11400000, guid: ce3b0904707c16e251c404497ff94dde, type: 2}
+  sentToJail: {fileID: 11400000, guid: eb7e0fc4150bfd729a9ba651dc418164, type: 2}
+  leftJail: {fileID: 11400000, guid: e507cd6f19f535c5333c67d24adf1fe3, type: 2}
+  jailRollFailed: {fileID: 11400000, guid: 783570a5c116556a92af049184e1fc3d, type: 2}
+  buildingBought: {fileID: 11400000, guid: b3fa86eed1f6409db35b59bb92880566, type: 2}
+  buildingSold: {fileID: 11400000, guid: 55b26490d4ad90b851263b898754ba87, type: 2}
+  propertyMortgaged: {fileID: 11400000, guid: 518416e3e0977779c900947c079e889c, type: 2}
+  mortgageRedeemed: {fileID: 11400000, guid: e2aeaef532c463eeeb0401875ff074c1, type: 2}
+  auctionStarted: {fileID: 11400000, guid: f0b00435f7feb59a8f3b20d15ccd99b5, type: 2}
+  auctionBid: {fileID: 11400000, guid: 1f6ae7b866b05fedb28156e4e05287fc, type: 2}
+  auctionWon: {fileID: 11400000, guid: e536be9064a06594b4e545c31e9d42da, type: 2}
+  auctionUnsold: {fileID: 11400000, guid: 9a24ff1b1647653d134c185dd82ff372, type: 2}
+  tradeOffered: {fileID: 11400000, guid: 7c9589add6b61e1bb08c3720987f10c5, type: 2}
+  tradeAccepted: {fileID: 11400000, guid: 51d2b54a2fe0bcb9987cd923765aa911, type: 2}
+  tradeDeclined: {fileID: 11400000, guid: b2e2326406c0378ca519dce20e9ac147, type: 2}
+  playerBankrupt: {fileID: 11400000, guid: 1e546c576ded94f5853ec434b8f1b4ab, type: 2}
+  matchWon: {fileID: 11400000, guid: 2f35a2e6c51ffaa40a20ba32e011babc, type: 2}

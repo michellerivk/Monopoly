@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7d7f59e435f95eae355f74c8d2db22af, type: 3}
+  m_Name: Property Bought
+  m_EditorClassIdentifier: GameAudio::GameAudio.SoundEffectSO
+  clips:
+  - {fileID: 8300000, guid: fa4377f5748307dcc9ab63f3aaac3085, type: 3}
+  output: {fileID: 24300020, guid: e03eadba79d5ca32fc339c601aa50742, type: 2}
+  priority: 1
+  loop: 0
+  volume: 0.6
+  volumeVariation: 0
+  pitch: 1
+  pitchVariation: 0
+  spatialBlend: 0
+  minimumDistance: 1
+  maximumDistance: 50
+  rolloff: 0

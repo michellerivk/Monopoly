@@ -20,6 +20,9 @@ public sealed class DicePairView : MonoBehaviour
 
     public event Action<DiceRoll> RollAnimationFinished;
 
+    // Raised once for each die.
+    public event Action DieHitTable;
+
     private void Awake()
     {
         if (dieA == null || dieB == null)
@@ -45,6 +48,8 @@ public sealed class DicePairView : MonoBehaviour
     {
         dieA.RollFinished += HandleDieFinished;
         dieB.RollFinished += HandleDieFinished;
+        dieA.HitTable += HandleDieHitTable;
+        dieB.HitTable += HandleDieHitTable;
     }
 
     private void OnDisable()
@@ -52,11 +57,13 @@ public sealed class DicePairView : MonoBehaviour
         if (dieA != null)
         {
             dieA.RollFinished -= HandleDieFinished;
+            dieA.HitTable -= HandleDieHitTable;
         }
 
         if (dieB != null)
         {
             dieB.RollFinished -= HandleDieFinished;
+            dieB.HitTable -= HandleDieHitTable;
         }
     }
 
@@ -116,6 +123,8 @@ public sealed class DicePairView : MonoBehaviour
         dieA.RollTo(roll.DieA);
         dieB.RollTo(roll.DieB);
     }
+
+    private void HandleDieHitTable() => DieHitTable?.Invoke();
 
     private void HandleDieFinished()
     {

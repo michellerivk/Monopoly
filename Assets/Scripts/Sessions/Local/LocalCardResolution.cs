@@ -43,6 +43,7 @@ internal sealed class LocalCardResolution
         CardDefinitionSO card = GetDeck(kind).DrawNext();
         progress.Card = new CardProgress(Guid.NewGuid(), landing.Id, landing.PlayerId, content.IdOf(card), kind,
             CardProgressStage.AwaitingAcknowledgement, 1, 0, null);
+        resolver.Presentation.Notifications.Record(new CardDrawnEvent(landing.PlayerId, progress.Card.CardId));
         Publish();
     }
 

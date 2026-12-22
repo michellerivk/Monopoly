@@ -16,6 +16,9 @@ public class PawnController : MonoBehaviour
 
     public event Action<PlayerState, int> PassedGo;
 
+    // A hop has ended on a space. A hop that is cut short does not count.
+    public event Action Landed;
+
     private void Awake()
     {
         if (boardView == null || pawnView == null)
@@ -35,11 +38,19 @@ public class PawnController : MonoBehaviour
 
         Vector3 destination = PositionOf(spaceIndex, spot);
         IEnumerator animation = pawnView.AnimateTo(destination, spot.Size, hops);
+        bool arrived = false;
         try
         {
             IsMoving = true;
-            while (isActiveAndEnabled && pawnView != null && pawnView.isActiveAndEnabled && animation.MoveNext())
+            while (isActiveAndEnabled && pawnView != null && pawnView.isActiveAndEnabled)
+            {
+                if (!animation.MoveNext())
+                {
+                    arrived = true;
+                    break;
+                }
                 yield return null;
+            }
         }
         finally
         {
@@ -47,6 +58,7 @@ public class PawnController : MonoBehaviour
             if (pawnView != null) pawnView.Place(destination, spot.Size);
             IsMoving = false;
         }
+        if (hops && arrived) Landed?.Invoke();
     }
 
     internal void ShowPassGo() => PassedGo?.Invoke(PlayerState, passGoReward);

@@ -39,13 +39,8 @@ namespace GameAudio
             Begin(null);
         }
 
-        // No track means silence.
-        public void Play(MusicTrackSO track)
-        {
-            bool isSilent = track != null && track.Clip == null;
-            if (isSilent) Debug.LogWarning($"{track.name} has no clip to play.", track);
-            wanted = isSilent ? null : track;
-        }
+        // A game can have places without music, so no track or a track without a clip is silence.
+        public void Play(MusicTrackSO track) => wanted = track == null || track.Clip == null ? null : track;
 
         public void Stop() => wanted = null;
 

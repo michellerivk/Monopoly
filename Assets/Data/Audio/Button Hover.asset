@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7d7f59e435f95eae355f74c8d2db22af, type: 3}
   m_Name: Button Hover
   m_EditorClassIdentifier: GameAudio::GameAudio.SoundEffectSO
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 9ab2981b3a26bd6fdb370d35991a7b5c, type: 3}
   output: {fileID: 24300030, guid: e03eadba79d5ca32fc339c601aa50742, type: 2}
   priority: 0
   loop: 0

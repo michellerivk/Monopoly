@@ -15,6 +15,7 @@ namespace Monopoly.Tests
     public sealed class UiSoundTests : PlayModeFlowFixture
     {
         private readonly List<Object> created = new();
+        private readonly TestSounds testSounds = new();
         private AudioSource[] sources;
         private Button button;
 
@@ -29,9 +30,9 @@ namespace Monopoly.Tests
             created.Add(window);
             UiSounds sounds = window.AddComponent<UiSounds>();
             Change(sounds, "player", value => value.objectReferenceValue = player);
-            Change(sounds, "hover", value => value.objectReferenceValue = Sound("Hover"));
-            Change(sounds, "click", value => value.objectReferenceValue = Sound("Click"));
-            Change(sounds, "disabled", value => value.objectReferenceValue = Sound("Disabled"));
+            Change(sounds, "hover", value => value.objectReferenceValue = testSounds.Create("Hover"));
+            Change(sounds, "click", value => value.objectReferenceValue = testSounds.Create("Click"));
+            Change(sounds, "disabled", value => value.objectReferenceValue = testSounds.Create("Disabled"));
 
             var owner = new GameObject("Button", typeof(RectTransform), typeof(Image), typeof(UiSoundTrigger), typeof(Button));
             owner.transform.SetParent(window.transform, false);
@@ -44,6 +45,7 @@ namespace Monopoly.Tests
         {
             foreach (Object item in created.Where(item => item != null)) Object.DestroyImmediate(item);
             created.Clear();
+            testSounds.Dispose();
         }
 
         [UnityTest]
@@ -116,18 +118,6 @@ namespace Monopoly.Tests
             ExecuteEvents.Execute(button.gameObject, pointer, ExecuteEvents.pointerClickHandler);
         }
 
-        private string[] Heard() => sources.Where(source => source.isPlaying).Select(source => source.clip.name)
-            .OrderBy(name => name).ToArray();
-
-        private SoundEffectSO Sound(string name)
-        {
-            AudioClip clip = AudioClip.Create(name, 5 * 44100, 1, 44100, false);
-            var sound = ScriptableObject.CreateInstance<SoundEffectSO>();
-            created.Add(clip);
-            created.Add(sound);
-            Change(sound, "clips", list => list.arraySize = 1);
-            Change(sound, "clips", list => list.GetArrayElementAtIndex(0).objectReferenceValue = clip);
-            return sound;
-        }
+        private string[] Heard() => testSounds.Heard(sources);
     }
 }

@@ -60,10 +60,13 @@ internal sealed class LocalAuctionCommandHandler : IGameCommandHandler, IDisposa
         PlayerState bidder = Auction.CurrentBidder;
         if (bidder == null || bidder.PlayerId != actor.SeatId || bidder.IsBankrupt) return GameCommandStatus.WrongActor;
 
-        bool accepted = command.Kind == GameCommandKind.PlaceAuctionBid
+        bool isBid = command.Kind == GameCommandKind.PlaceAuctionBid;
+        bool accepted = isBid
             ? Auction.CanBid(bidder, command.Bid.Value) && Auction.TryBid(bidder, command.Bid.Value)
             : Auction.CanWithdraw(bidder) && Auction.TryWithdraw(bidder);
         if (!accepted) return GameCommandStatus.RuleRejected;
+
+        if (isBid) notifications.Record(new AuctionBidEvent(bidder.PlayerId, command.Bid.Value));
 
         UpdateDecision();
         return GameCommandStatus.Accepted;

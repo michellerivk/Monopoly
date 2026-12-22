@@ -45,6 +45,10 @@ internal static class MatchEventJson
                 writer.WriteNumber("PlayerId", failed.PlayerId);
                 writer.WriteNumber("TurnsRemaining", failed.TurnsRemaining);
                 break;
+            case CardDrawnEvent drawn:
+                writer.WriteNumber("PlayerId", drawn.PlayerId);
+                writer.WriteString("CardId", drawn.CardId);
+                break;
             case CardAcknowledgedEvent card:
                 writer.WriteNumber("PlayerId", card.PlayerId);
                 writer.WriteString("CardId", card.CardId);
@@ -64,9 +68,30 @@ internal static class MatchEventJson
                 writer.WriteNumber("PlayerId", tax.PlayerId);
                 writer.WriteNumber("Amount", tax.Amount);
                 break;
+            case DevelopmentChangedEvent development:
+                writer.WriteNumber("PlayerId", development.PlayerId);
+                writer.WriteString("SpaceId", development.SpaceId);
+                writer.WriteBoolean("Built", development.Built);
+                break;
+            case MortgageChangedEvent mortgage:
+                writer.WriteNumber("PlayerId", mortgage.PlayerId);
+                writer.WriteString("SpaceId", mortgage.SpaceId);
+                writer.WriteBoolean("Mortgaged", mortgage.Mortgaged);
+                break;
+            case AuctionStartedEvent opened:
+                writer.WriteString("SpaceId", opened.SpaceId);
+                break;
+            case AuctionBidEvent bid:
+                writer.WriteNumber("PlayerId", bid.PlayerId);
+                writer.WriteNumber("Amount", bid.Amount);
+                break;
             case AuctionEndedEvent auction:
                 WriteOptional(writer, "WinnerId", auction.WinnerId);
                 writer.WriteNumber("Price", auction.Price);
+                break;
+            case TradeOfferedEvent offer:
+                writer.WriteNumber("ProposerId", offer.ProposerId);
+                writer.WriteNumber("RecipientId", offer.RecipientId);
                 break;
             case TradeAnsweredEvent trade:
                 writer.WriteNumber("ProposerId", trade.ProposerId);
@@ -92,6 +117,7 @@ internal static class MatchEventJson
         int Number(string name) => json.GetProperty(name).GetInt32();
         int? Optional(string name) => CheckpointBoardJson.OptionalInt(json.GetProperty(name));
         string Text(string name) => json.GetProperty(name).GetString();
+        bool Flag(string name) => json.GetProperty(name).GetBoolean();
 
         return Text("Type") switch
         {
@@ -106,13 +132,18 @@ internal static class MatchEventJson
             nameof(SentToJailEvent) => new SentToJailEvent(Number("PlayerId")),
             nameof(LeftJailEvent) => new LeftJailEvent(Number("PlayerId"), (JailExit)Number("Exit"), Number("FinePaid")),
             nameof(JailRollFailedEvent) => new JailRollFailedEvent(Number("PlayerId"), Number("TurnsRemaining")),
+            nameof(CardDrawnEvent) => new CardDrawnEvent(Number("PlayerId"), Text("CardId")),
             nameof(CardAcknowledgedEvent) => new CardAcknowledgedEvent(Number("PlayerId"), Text("CardId")),
             nameof(PropertyBoughtEvent) => new PropertyBoughtEvent(Number("PlayerId"), Text("SpaceId"), Number("Price")),
             nameof(RentPaidEvent) => new RentPaidEvent(Number("PayerId"), Number("OwnerId"), Text("SpaceId"), Number("Amount")),
             nameof(TaxPaidEvent) => new TaxPaidEvent(Number("PlayerId"), Number("Amount")),
+            nameof(DevelopmentChangedEvent) => new DevelopmentChangedEvent(Number("PlayerId"), Text("SpaceId"), Flag("Built")),
+            nameof(MortgageChangedEvent) => new MortgageChangedEvent(Number("PlayerId"), Text("SpaceId"), Flag("Mortgaged")),
+            nameof(AuctionStartedEvent) => new AuctionStartedEvent(Text("SpaceId")),
+            nameof(AuctionBidEvent) => new AuctionBidEvent(Number("PlayerId"), Number("Amount")),
             nameof(AuctionEndedEvent) => new AuctionEndedEvent(Optional("WinnerId"), Number("Price")),
-            nameof(TradeAnsweredEvent) => new TradeAnsweredEvent(Number("ProposerId"), Number("RecipientId"),
-                json.GetProperty("Accepted").GetBoolean()),
+            nameof(TradeOfferedEvent) => new TradeOfferedEvent(Number("ProposerId"), Number("RecipientId")),
+            nameof(TradeAnsweredEvent) => new TradeAnsweredEvent(Number("ProposerId"), Number("RecipientId"), Flag("Accepted")),
             nameof(PlayerEliminatedEvent) => new PlayerEliminatedEvent(Number("PlayerId")),
             nameof(BankruptcySettledEvent) => new BankruptcySettledEvent(Number("DebtorId"), Optional("CreditorId")),
             nameof(MatchEndedEvent) => new MatchEndedEvent(Optional("WinnerId")),

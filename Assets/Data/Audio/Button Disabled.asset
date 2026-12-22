@@ -12,7 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7d7f59e435f95eae355f74c8d2db22af, type: 3}
   m_Name: Button Disabled
   m_EditorClassIdentifier: GameAudio::GameAudio.SoundEffectSO
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 832fec02780ce0e64536b6a0f1ae1743, type: 3}
   output: {fileID: 24300030, guid: e03eadba79d5ca32fc339c601aa50742, type: 2}
   priority: 1
   loop: 0
