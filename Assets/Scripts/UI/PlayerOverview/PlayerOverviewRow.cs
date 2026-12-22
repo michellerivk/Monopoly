@@ -12,7 +12,7 @@ public sealed class PlayerOverviewRow : MonoBehaviour
     [SerializeField] private Image pawn;
     [SerializeField] private TMP_Text playerName;
     [SerializeField] private TMP_Text status;
-    [SerializeField] private TMP_Text money;
+    [SerializeField] private MoneyLabel money;
     [Tooltip("How visible a player is who is away or out of the match.")]
     [SerializeField, Range(0.1f, 1f)] private float missingAlpha = 0.7f;
 
@@ -29,7 +29,9 @@ public sealed class PlayerOverviewRow : MonoBehaviour
         playerName.fontStyle = isLocalPlayer ? FontStyles.Bold : FontStyles.Normal;
     }
 
-    public void ShowMoney(int amount) => money.text = MoneyText.Format(amount);
+    public void ShowMoney(int amount) => money.Show(amount);
+
+    public void CountMoneyTo(int amount) => money.CountTo(amount);
 
     public void ShowTurn(bool isTheirTurn) => turnMarker.SetActive(isTheirTurn);
 

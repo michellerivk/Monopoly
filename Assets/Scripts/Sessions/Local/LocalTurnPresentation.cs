@@ -11,6 +11,9 @@ internal sealed class LocalTurnPresentation : IGameplayPresentationQueue
     private bool draining;
 
     public bool IsMatchOver { get; private set; }
+
+    // True while a saved or missed state is shown. Nothing may count or move towards it.
+    public bool IsJumping { get; private set; }
     public LocalMatchNotifications Notifications { get; }
 
     public LocalTurnPresentation() => Notifications = new LocalMatchNotifications(Run);
@@ -25,6 +28,13 @@ internal sealed class LocalTurnPresentation : IGameplayPresentationQueue
             batchDepth--;
             Drain();
         }
+    }
+
+    public void Jump(Action showState)
+    {
+        IsJumping = true;
+        try { showState(); }
+        finally { IsJumping = false; }
     }
 
     public void Show(Action cue) => Notifications.Schedule(() =>

@@ -147,6 +147,7 @@ GameObject:
   m_Component:
   - component: {fileID: 400002}
   - component: {fileID: 222002}
+  - component: {fileID: 1032327602828143134}
   m_Layer: 5
   m_Name: Choice Panel
   m_TagString: Untagged
@@ -2873,3 +2874,17 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &1032327602828143134
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100002}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 757b4696a775030a5f5963bdd6ee649c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.PopFeedback
+  settings: {fileID: 11400000, guid: c3b5545117f0b03e12c6eada9a89f62f, type: 2}
+  playsWhenShown: 1

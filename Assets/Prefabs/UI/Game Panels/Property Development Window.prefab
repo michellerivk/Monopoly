@@ -394,6 +394,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8426072565408067934}
   - component: {fileID: 7084133344307568076}
+  - component: {fileID: 661660767964722447}
   m_Layer: 0
   m_Name: Development Card
   m_TagString: Untagged
@@ -3426,3 +3427,17 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 1689510800966460050, guid: 10501721525a010469433b432f393756, type: 3}
   m_PrefabInstance: {fileID: 8820862514342076114}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &661660767964722447
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 725381302693820937}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 757b4696a775030a5f5963bdd6ee649c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.PopFeedback
+  settings: {fileID: 11400000, guid: c3b5545117f0b03e12c6eada9a89f62f, type: 2}
+  playsWhenShown: 1

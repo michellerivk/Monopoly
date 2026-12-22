@@ -53,14 +53,14 @@ internal sealed class MatchStateUpdater
             if (previous.Debt?.DecisionId != current.Debt?.DecisionId) resolver.Payments.AnnounceRestored();
         });
 
-    private void ShowAtOnce(MatchSnapshot previous, MatchSnapshot current)
+    private void ShowAtOnce(MatchSnapshot previous, MatchSnapshot current) => resolver.Presentation.Jump(() =>
     {
         presenter.ShowCurrentState(turns.DescribePhase());
         AnnounceState(previous, current);
         resolver.Payments.AnnounceRestored();
         if (game.IsGameOver) game.AnnounceEnd();
         else game.AnnounceTurn(game.ActivePlayerIndex);
-    }
+    });
 
     private void AnnounceState(MatchSnapshot previous, MatchSnapshot current)
     {

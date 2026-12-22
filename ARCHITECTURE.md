@@ -932,7 +932,7 @@ A button that cannot be used has 60% of its brightness and 65% opacity. HOW TO P
 
 ### Button feedback record
 
-**22 December 2026.** Part 1 of three. Parts 2 (match) and 3 (main menu) follow after the user has tried this one.
+**22 December 2026.** Part 1 of three.
 
 | Check | Result |
 | --- | --- |
@@ -942,3 +942,48 @@ A button that cannot be used has 60% of its brightness and 65% opacity. HOW TO P
 | `ButtonMotionTests`, without Unity | 7 of 7 |
 | `ButtonFeedbackCoverageTests` in the Test Runner | Not run yet, part of the final run |
 | Movement in a running match | Not seen yet, the user tries it |
+
+### Money, windows and the turn sign
+
+- `MoneyLabel` counts an amount to its new value in 0.6 s and shows the change in green or red, such as "+$200". It is used by the player's own money and by every row of the player list. `AmountCounter` does the counting and can be tested without Unity.
+- `PopFeedback` lets a window grow into place in 0.15 s when it opens. Windows still close at once. It sits on the card itself, so the dark background behind it does not move.
+- The same component lets the turn sign bounce when a turn starts. In an online match it bounces only for the player at that computer.
+- The rules never wait for any of this. Buttons work while a window is still growing.
+- **Restored matches:** `LocalTurnPresentation.Jump` marks the moment in which a saved or missed state is shown. Money is then shown at once, and the turn sign stays still.
+- When a local game moves on to the next player, their money is shown at once, because it is a different amount and not a change.
+- The values are in `Assets/Data/Feedback`: `Money Count Feel`, `Window Pop Feel` and `Turn Sign Pop Feel`.
+
+**A new window** needs a `PopFeedback` with `Window Pop Feel` on its card.
+
+**Limit:** everything one move changes is shown as one amount. A player who passes GO and pays $25 rent with the same roll sees "+$175".
+
+**22 December 2026.** Part 2 of three.
+
+| Check | Result |
+| --- | --- |
+| Windows that pop in | All 13 window prefabs, the purchase card and the property list |
+| Missing scripts, broken links and empty references | 0 |
+| `AmountCounterTests` and `PopMotionTests`, without Unity | 7 of 7 |
+| Movement in a running match | Not seen yet, the user tries it |
+
+### Main menu
+
+- `DriftFeedback` moves a cloud slowly through its parent's area. What leaves on one side comes back on the other. The four clouds have different speeds, set on each cloud. A mask keeps them inside the picture.
+- `WobbleFeedback` shakes the two dice for one second after every four seconds of rest. The three lines beside them grow at the same time. The banknotes stay still.
+- `AppearFeedback` lets the six menu buttons fade in and rise into place, one after another, in 0.75 s. It plays when the menu scene opens. The buttons can be clicked from the start.
+- `FeedbackClock` gives all of them, and `PopFeedback`, the same time step. After a long loading frame a movement still starts at its beginning.
+- The values are in `Assets/Data/Feedback`: `Menu Buttons Appear Feel`, `Dice Wobble Feel` and `Dice Lines Wobble Feel`.
+- The pictures are in `Assets/Art/Main Menu/Moving Parts`. They were cut out of `Board Background.png` and `Board Frame.png`. The two originals are unchanged and no longer used by the menu.
+
+**A new menu button** needs a `CanvasGroup` and a place in the list of `AppearFeedback` on `MenuCard/Buttons`.
+
+**Fixed on the way:** the "Join Game" button coloured the "MAIN MENU" sign instead of itself, so the sign was grey. The menu buttons also turned grey while the cards slid. `MainMenuCardNavigation` now only blocks clicks during the slide.
+
+**22 December 2026.** Part 3 of three.
+
+| Check | Result |
+| --- | --- |
+| Menu at rest compared with the old picture | The same: outside the middle column 41 pixels differ |
+| Missing scripts and broken links | 0 |
+| `AppearMotionTests`, `WobbleMotionTests` and `DriftPathTests`, without Unity | 7 of 7 |
+| Movement in the running menu | Not seen yet, the user tries it |

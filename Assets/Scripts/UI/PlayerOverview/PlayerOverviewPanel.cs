@@ -61,10 +61,15 @@ public sealed class PlayerOverviewPanel : MonoBehaviour
     private void RefreshMoney()
     {
         int[] money = players.Select(player => player.Money).ToArray();
+        bool atOnce = resolver.Presentation.IsJumping;
         resolver.Presentation.Show(() =>
         {
             if (this == null) return;
-            for (int seat = 0; seat < money.Length; seat++) rows[seat].ShowMoney(money[seat]);
+            for (int seat = 0; seat < money.Length; seat++)
+            {
+                if (atOnce) rows[seat].ShowMoney(money[seat]);
+                else rows[seat].CountMoneyTo(money[seat]);
+            }
         });
     }
 

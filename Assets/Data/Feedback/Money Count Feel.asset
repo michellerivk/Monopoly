@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 06be4dc9a2a4316d4ac4423014241092, type: 3}
+  m_Name: Money Count Feel
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.CountFeelSO
+  feel:
+    countSeconds: 0.6
+    changeSeconds: 1.8
+    fadeSeconds: 0.4
+    gain: {r: 0.102, g: 0.459, b: 0.29, a: 1}
+    loss: {r: 0.631, g: 0.055, b: 0.027, a: 1}

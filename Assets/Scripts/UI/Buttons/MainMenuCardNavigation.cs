@@ -55,10 +55,11 @@ public sealed class MainMenuCardNavigation : MonoBehaviour
         ApplyCardState();
     }
 
+    // A card that slides cannot be clicked, but its buttons keep their colours.
     private void ApplyCardState()
     {
-        SetCardState(menuCard, sliding || !showingOnline, !showingOnline && !sliding && !modalOpen);
-        SetCardState(onlineCard, sliding || showingOnline, showingOnline && !sliding && !modalOpen);
+        SetCardState(menuCard, sliding || !showingOnline);
+        SetCardState(onlineCard, sliding || showingOnline);
     }
 
     private static bool HasFinished(Animator animator, int state)
@@ -67,11 +68,11 @@ public sealed class MainMenuCardNavigation : MonoBehaviour
         return info.shortNameHash == state && info.normalizedTime >= 1f;
     }
 
-    private static void SetCardState(CanvasGroup card, bool visible, bool interactive)
+    private void SetCardState(CanvasGroup card, bool visible)
     {
         card.alpha = visible ? 1f : 0f;
-        card.interactable = interactive;
-        card.blocksRaycasts = interactive;
+        card.interactable = visible && !modalOpen;
+        card.blocksRaycasts = visible && !modalOpen && !sliding;
     }
 
     private static void ClearSelection() => EventSystem.current?.SetSelectedGameObject(null);

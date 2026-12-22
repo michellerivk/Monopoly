@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 563974012195363356}
   - component: {fileID: 558579091834304923}
   - component: {fileID: 846944966806439988}
+  - component: {fileID: 529145829456518583}
   m_Layer: 5
   m_Name: Property Details Card
   m_TagString: Untagged
@@ -2032,3 +2033,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: GameFeedback::GameFeedback.ButtonFeedback
   settings: {fileID: 11400000, guid: a676068d4203a316f33bfebe4945f4e6, type: 2}
   asksForAttention: 0
+--- !u!114 &529145829456518583
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1099025059832330682}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 757b4696a775030a5f5963bdd6ee649c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.PopFeedback
+  settings: {fileID: 11400000, guid: c3b5545117f0b03e12c6eada9a89f62f, type: 2}
+  playsWhenShown: 1

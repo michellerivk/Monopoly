@@ -1,3 +1,4 @@
+using GameFeedback;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -10,16 +11,17 @@ public class PlayerHUDController : MonoBehaviour
     [SerializeField] private BoardSpaceResolver boardSpaceResolver;
     [SerializeField] private TextMeshProUGUI currentPlayerText;
     [SerializeField] private TextMeshProUGUI playerNameText;
-    [SerializeField] private TextMeshProUGUI playerMoney;
+    [SerializeField] private MoneyLabel playerMoney;
     [SerializeField] private TextMeshProUGUI propertiesHeading;
     [SerializeField] private Image currentPlayerColor;
     [SerializeField] private Image playerColor;
+    [SerializeField] private PopFeedback turnSign;
 
     private PlayerState displayedPlayer;
 
     private void OnEnable()
     {
-        localGameSession.TurnStarted += ShowTurn;
+        localGameSession.TurnStarted += HandleTurnStarted;
         boardSpaceResolver.BoardState.OwnershipChanged += HandleOwnershipChanged;
         boardSpaceResolver.BoardState.Mortgages.Changed += HandleMortgageChanged;
 
@@ -32,7 +34,7 @@ public class PlayerHUDController : MonoBehaviour
 
     private void OnDisable()
     {
-        localGameSession.TurnStarted -= ShowTurn;
+        localGameSession.TurnStarted -= HandleTurnStarted;
         boardSpaceResolver.BoardState.OwnershipChanged -= HandleOwnershipChanged;
         boardSpaceResolver.BoardState.Mortgages.Changed -= HandleMortgageChanged;
         UnsubscribeFromDisplayedPlayer();
@@ -50,6 +52,13 @@ public class PlayerHUDController : MonoBehaviour
 
     private void HandleMortgageChanged(PropertyDefinitionSO property, bool mortgaged) => RefreshProperties();
 
+    private void HandleTurnStarted(PlayerState current)
+    {
+        ShowTurn(current);
+        // Online the sign only calls the player who sits at this computer.
+        if (localGameSession.IsLocal(current) && !boardSpaceResolver.Presentation.IsJumping) turnSign.Play();
+    }
+
     // A local game shows the player whose turn it is. Online everyone sees themselves.
     private void ShowTurn(PlayerState current)
     {
@@ -61,13 +70,15 @@ public class PlayerHUDController : MonoBehaviour
 
     private void ShowPlayer(PlayerState player)
     {
+        // Only a change of the same player's money is counted.
+        bool isSamePlayer = player == displayedPlayer;
         UnsubscribeFromDisplayedPlayer();
 
         displayedPlayer = player;
         displayedPlayer.OnMoneyChanged += RefreshMoney;
 
-        RefreshMoney();
-        
+        QueueMoney(atOnce: !isSamePlayer || boardSpaceResolver.Presentation.IsJumping);
+
         bool isYou = player == localGameSession.LocalPlayer;
         playerNameText.text = isYou ? $"You · {player.DisplayName}" : player.DisplayName;
         propertiesHeading.text = isYou ? "Your properties" : $"{player.DisplayName}'s properties";
@@ -102,7 +113,9 @@ public class PlayerHUDController : MonoBehaviour
         propertiesWindow.Refresh(displayedPlayer, boardDefinition, boardSpaceResolver.BoardState.Mortgages);
     }
 
-    private void RefreshMoney()
+    private void RefreshMoney() => QueueMoney(atOnce: boardSpaceResolver.Presentation.IsJumping);
+
+    private void QueueMoney(bool atOnce)
     {
         if (displayedPlayer == null)
         {
@@ -113,7 +126,9 @@ public class PlayerHUDController : MonoBehaviour
         int money = player.Money;
         boardSpaceResolver.Presentation.Show(() =>
         {
-            if (isActiveAndEnabled && displayedPlayer == player) playerMoney.text = money.ToString();
+            if (!isActiveAndEnabled || displayedPlayer != player) return;
+            if (atOnce) playerMoney.Show(money);
+            else playerMoney.CountTo(money);
         });
     }
 }

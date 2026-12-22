@@ -105,6 +105,7 @@ GameObject:
   - component: {fileID: 400001}
   - component: {fileID: 222001}
   - component: {fileID: 230001}
+  - component: {fileID: 90359392526000556}
   m_Layer: 5
   m_Name: Card Surface
   m_TagString: Untagged
@@ -670,3 +671,17 @@ MonoBehaviour:
   m_VerticalAlignment: 512
   m_TextWrappingMode: 0
   m_RaycastTarget: 0
+--- !u!114 &90359392526000556
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 757b4696a775030a5f5963bdd6ee649c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameFeedback::GameFeedback.PopFeedback
+  settings: {fileID: 11400000, guid: c3b5545117f0b03e12c6eada9a89f62f, type: 2}
+  playsWhenShown: 1
