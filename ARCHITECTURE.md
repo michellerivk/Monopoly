@@ -840,6 +840,9 @@ The board stands in a modelled room instead of on a painted background, so the c
 ### Light and shadows
 
 - **Every shadow comes from `Lamp Light`**, a warm spot light 10 units straight above the lamp. All shadows therefore point away from the lamp you see. It hangs above the shade, because light from the real bulb would be too flat. The lamp itself, the window, the curtains and the walls cast no shadow, so they cannot block it.
+- **`Lamp Light Mask` evens out the lamp's light.** It is the light's cookie: a picture that dims the light close to the lamp, so the lamp can be strong enough for the far side of the table. It only fits the light's present position, direction and 100 degree angle. After moving the light, make a new mask or remove it and lower the intensity to about 160.
+- **Place objects so that a side turned away from the lamp faces the camera.** Objects that show only lit sides look flat. Books and plant are turned and placed for this, and small enough that their shadow falls on visible table.
+- The contact shading in `PC_Renderer` (Screen Space Ambient Occlusion) has intensity 0.6 and radius 0.5. Much stronger values make the dice and the edges of the spaces look dirty.
 - `Lamp Glow` is a small light at the shade without shadows.
 - The shadow bias of `Lamp Light` is 1 and its normal bias 0.3. Look at the edges of the spaces after changing them or moving the light: wrong values leave faint streaks there.
 - **Hollow things let light through.** Mug, flower pot and `DieBody` therefore cast two-sided shadows, and coffee and soil cast shadows too. Without this, the mug's shadow was only a ring and the dice shadows had pale spots.
@@ -878,3 +881,12 @@ The board stands in a modelled room instead of on a painted background, so the c
 | --- | --- | --- |
 | Lights that cast shadows | 2 | 1 |
 | Colour strength of the stripes, lamp side / far side | 36 / 45 | 32 / 46 |
+
+### Books and plant look flat
+
+**22 December 2026, after the user saw the corrected shadows.** Only a quarter of the lamplight on the dice reached the books, only their lit sides were visible, and their shadow fell off the screen. The lamp got a light mask and more strength, the window light went from 0.45 to 0.3, and books and plant were moved, turned and made slightly smaller.
+
+| Check | Before | Now |
+| --- | --- | --- |
+| Colour strength of the stripes, lamp side / far side | 32 / 46 | 33 / 43 |
+| Shadow strength, right die / pawns on the table | 21% / 27% | 29% / 39% |

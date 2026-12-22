@@ -494,7 +494,7 @@ Light:
   serializedVersion: 13
   m_Type: 0
   m_Color: {r: 1, g: 0.86, b: 0.68, a: 1}
-  m_Intensity: 160
+  m_Intensity: 600
   m_Range: 70
   m_SpotAngle: 100
   m_InnerSpotAngle: 80
@@ -525,7 +525,7 @@ Light:
       e32: 0
       e33: 1
     m_UseCullingMatrixOverride: 0
-  m_Cookie: {fileID: 0}
+  m_Cookie: {fileID: 2800000, guid: 60cf2b2123e5e7f429a9be003725dbc7, type: 3}
   m_DrawHalo: 0
   m_Flare: {fileID: 0}
   m_RenderMode: 0
@@ -1399,15 +1399,15 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 595619665880716862}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 11.2, y: -0.385, z: -1.2}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalRotation: {x: 0, y: -0.382683, z: 0, w: 0.92388}
+  m_LocalPosition: {x: 9.2, y: -0.385, z: -0.3}
+  m_LocalScale: {x: 0.72, y: 0.72, z: 0.72}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 852757994480465705}
   - {fileID: 127511009848547371}
   m_Father: {fileID: 961193931971029252}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: -45, z: 0}
 --- !u!1 &793355283200505081
 GameObject:
   m_ObjectHideFlags: 0
