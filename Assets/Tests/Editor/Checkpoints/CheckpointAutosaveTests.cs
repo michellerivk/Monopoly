@@ -41,5 +41,24 @@ namespace Monopoly.Tests
             Assert.That(autosave.SaveIfChanged(7).Succeeded, Is.True);
             Assert.That(attempts, Is.EqualTo(2));
         }
+
+        [Test]
+        public void TellsWhetherPlayersCanComeBackToTheMatch()
+        {
+            CheckpointStatus next = CheckpointStatus.Saved;
+            CheckpointAutosave fresh = new(0, () => new CheckpointSaveResult(next, string.Empty));
+            Assert.That(fresh.State, Is.EqualTo(MatchSaveState.NotSaved));
+            fresh.SaveIfChanged(1);
+            Assert.That(fresh.State, Is.EqualTo(MatchSaveState.Saved));
+            next = CheckpointStatus.StorageUnavailable;
+            fresh.SaveIfChanged(2);
+            Assert.That(fresh.State, Is.EqualTo(MatchSaveState.LastSaveFailed));
+            next = CheckpointStatus.Saved;
+            fresh.SaveIfChanged(3);
+            Assert.That(fresh.State, Is.EqualTo(MatchSaveState.Saved));
+
+            CheckpointAutosave continued = new(5, () => new CheckpointSaveResult(next, string.Empty));
+            Assert.That(continued.State, Is.EqualTo(MatchSaveState.Saved));
+        }
     }
 }

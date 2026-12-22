@@ -598,7 +598,7 @@ The user decided on 22 December 2026 to do this once the whole game is finished.
 
 ## 13. Tests
 
-**No full test runs until the last part of the game** (the user's decision on 22 December 2026). The last one passed with 457 tests, at the end of audio Milestone A6. The final run has to cover everything built after that, together with the two Photon checks and the release build. The project now has 499 tests. Run All leaves out the two Photon checks, so the final run has to end with 497 passed, 0 failed and 2 skipped.
+**No full test runs until the last part of the game** (the user's decision on 22 December 2026). The last one passed with 457 tests, at the end of audio Milestone A6. The final run has to cover everything built after that, together with the two Photon checks and the release build. The project now has 503 tests. Run All leaves out the two Photon checks, so the final run has to end with 501 passed, 0 failed and 2 skipped.
 
 Tests live in [`Assets/Tests/Editor`](Assets/Tests/Editor). They include rule tests and scene flows that enter Play Mode and load Gameplay. Online tests cover failure mapping, messages, room codes, player names and the room lifecycle without a Photon connection.
 
@@ -1040,4 +1040,25 @@ A button that cannot be used has 60% of its brightness and 65% opacity.
 | `PropertyRentCalculatorTests` and `HowToPlayWindowTests` | Need Unity, part of the final test run |
 | Clicking through the window in Play Mode | Not seen yet, the user tries it |
 
-**Limits:** the window opens only from the main menu, because a match has no menu yet. The number of houses and hotels is not limited, unlike in the original game.
+**Limits:** the window opens only from the main menu. The number of houses and hotels is not limited, unlike in the original game.
+
+## 21. From a match to the main menu
+
+| Match | Way out | Coming back |
+| --- | --- | --- |
+| Local, still running | **MAIN MENU** at the top right, then a question with **KEEP PLAYING** and **MAIN MENU** | **CONTINUE LOCAL GAME** |
+| Online, still running | **LEAVE** at the same place, as before | **RETURN TO YOUR MATCH** |
+| Finished | **Main Menu** on the screen with the results, as before | Not needed |
+
+- **The window** is `Assets/Prefabs/UI/Local Match Exit`, placed in `Gameplay`. `LocalMatchExit` opens it, closes it and starts the scene change. It hides itself in an online match and when the match ends.
+- **It is above every match window** (canvas order 95), so players can also leave during an auction, a trade or a debt. Only the results, the save notice (both 100) and the loading screen (1000) are higher.
+- **The question tells the truth about the save.** `CheckpointAutosave.State` knows whether the match is saved, isn't saved yet, or whether the last save failed. `MatchSaveMessages` holds the three texts.
+- Leaving saves nothing extra: the autosave already runs after every move. A match in which nobody has moved yet isn't saved, and neither is one started directly from the Gameplay scene in the Editor.
+
+| Check, 22 December 2026 | Result |
+| --- | --- |
+| References, sounds and button effects of the placed window | Complete |
+| All texts, with each of the three messages | Full size, at most two lines |
+| `CheckpointAutosaveTests`, `MatchSaveMessagesTests` | 4 of 4, without Unity |
+| `LocalMatchExitTests` | Needs Unity, part of the final test run |
+| Leaving and continuing in Play Mode | Not seen yet, the user tries it |

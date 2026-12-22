@@ -25,6 +25,9 @@ public sealed class GameEconomyBootstrap : MonoBehaviour
 
     internal IGameCommandDispatcher CommandDispatcher { get; private set; }
 
+    // A match without autosave is never saved.
+    internal MatchSaveState SaveState => autosave?.State ?? MatchSaveState.NotSaved;
+
     private void Awake()
     {
         if (resolver == null || session == null || turns == null || boardView == null || cards == null ||
