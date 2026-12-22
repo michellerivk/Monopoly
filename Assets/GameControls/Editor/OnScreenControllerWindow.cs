@@ -44,7 +44,7 @@ namespace GameControls.Editor
             rootVisualElement.Add(body);
 
             body.Add(new ControllerStick("Left stick: move", new Rect(35f, 25f, 90f, 90f), way => controller?.MoveLeftStick(way)));
-            body.Add(new ControllerStick("Right stick", new Rect(245f, 125f, 90f, 90f), way => controller?.MoveRightStick(way)));
+            body.Add(new ControllerStick("Right stick: scroll", new Rect(245f, 125f, 90f, 90f), way => controller?.MoveRightStick(way)));
 
             AddButton(body, "\u25B2", "D-pad: up", new Rect(125f, 115f, 32f, 32f), 6f, Dark, GamepadButton.DpadUp);
             AddButton(body, "\u25BC", "D-pad: down", new Rect(125f, 179f, 32f, 32f), 6f, Dark, GamepadButton.DpadDown);
@@ -97,7 +97,7 @@ namespace GameControls.Editor
 
             note.text = controller == null
                 ? "Press Play first. Then these buttons work like a real controller."
-                : "Drag the stick or click the arrows to move. A selects, B goes back.";
+                : "Drag the stick or click the arrows to move. A selects, B goes back.\nIn a match, Y goes to the board and \u2261 leaves.";
         }
     }
 }

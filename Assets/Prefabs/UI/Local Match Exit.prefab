@@ -157,6 +157,7 @@ GameObject:
   - component: {fileID: 630052505125764124}
   - component: {fileID: 1115879081194011781}
   - component: {fileID: 835508271363233474}
+  - component: {fileID: 639182603378745141}
   m_Layer: 5
   m_Name: Exit Match Button
   m_TagString: Untagged
@@ -453,6 +454,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 714183997285855483}
+  - component: {fileID: 898340562035368659}
   m_Layer: 5
   m_Name: Window
   m_TagString: Untagged
@@ -1782,3 +1784,36 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &898340562035368659
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 232512728186209972}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cec8c923ae691a07194fd5e4929a960c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameControls::GameControls.ControlArea
+  state: {fileID: 11400000, guid: ca532a3574bf75f307e5d18c4576c835, type: 2}
+  startingPoints:
+  - {fileID: 728428197900786085}
+  waitsForStart: 0
+  backButton: {fileID: 728428197900786085}
+  remembersChoice: 0
+--- !u!114 &639182603378745141
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 751822676669803205}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5de6172a013fa7a1bab3524db8f77d79, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameControls::GameControls.ControlShortcut
+  state: {fileID: 11400000, guid: ca532a3574bf75f307e5d18c4576c835, type: 2}
+  action: {fileID: 53032743323741042, guid: f8dc7611901d58c77a79a2fa37800f4c, type: 3}
+  button: {fileID: 630052505125764124}

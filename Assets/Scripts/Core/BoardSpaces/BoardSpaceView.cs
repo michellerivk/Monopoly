@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 
+[RequireComponent(typeof(Collider))]
 public sealed class BoardSpaceView : MonoBehaviour
 {
     [Tooltip("Optional position where a pawn should stand. Uses this GameObject's transform when empty.")]
@@ -13,6 +14,16 @@ public sealed class BoardSpaceView : MonoBehaviour
     public int BoardIndex { get; private set; } = -1;
     public BoardSpaceSO Definition { get; private set; }
     public Transform PawnAnchor => pawnAnchor != null ? pawnAnchor : transform;
+    // The part of the board that belongs to this space, seen from above: x and z of the scene.
+    public Rect Area
+    {
+        get
+        {
+            Bounds bounds = GetComponent<Collider>().bounds;
+            return new Rect(bounds.min.x, bounds.min.z, bounds.size.x, bounds.size.z);
+        }
+    }
+    public float Top => GetComponent<Collider>().bounds.max.y;
 
     public void Initialize(
         int boardIndex,

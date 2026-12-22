@@ -2,8 +2,8 @@ using UnityEngine;
 
 namespace GameControls
 {
-    // Lets the frame glide from one button to the next and breathe gently around it.
-    internal sealed class FrameMotion
+    // Lets a frame glide from one place to the next and breathe gently around it.
+    public sealed class FrameMotion
     {
         private readonly FrameFeel feel;
         private Rect place;

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace GameControls
 {
     // Finds what lies next to something on the screen. What is straight ahead wins over what is off to the side.
-    internal static class DirectionSearch
+    public static class DirectionSearch
     {
         public const int Nothing = -1;
 
@@ -37,7 +37,8 @@ namespace GameControls
             return best;
         }
 
-        private static Vector2 Straighten(Vector2 direction)
+        // Up, down, left or right.
+        public static Vector2 Straighten(Vector2 direction)
         {
             if (direction == Vector2.zero) return Vector2.zero;
 

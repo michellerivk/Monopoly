@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 1071576455931087188}
   - component: {fileID: 1330890768837547397}
   - component: {fileID: 2398608439540045758}
+  - component: {fileID: 227774261692904764}
   m_Layer: 0
   m_Name: Property Development Window
   m_TagString: Untagged
@@ -3441,3 +3442,22 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 1689510800966460050, guid: 10501721525a010469433b432f393756, type: 3}
   m_PrefabInstance: {fileID: 8820862514342076114}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &227774261692904764
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 52434134713621512}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cec8c923ae691a07194fd5e4929a960c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameControls::GameControls.ControlArea
+  state: {fileID: 11400000, guid: ca532a3574bf75f307e5d18c4576c835, type: 2}
+  startingPoints:
+  - {fileID: 3080293448571570580}
+  - {fileID: 7852576213601905859}
+  waitsForStart: 0
+  backButton: {fileID: 7852576213601905859}
+  remembersChoice: 0

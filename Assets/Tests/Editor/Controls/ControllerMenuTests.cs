@@ -1,6 +1,4 @@
 using System.Collections;
-using GameControls;
-using GameControls.Editor;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -11,23 +9,15 @@ using UnityEngine.TestTools;
 namespace Monopoly.Tests
 {
     // Plays the main menu with a controller that has no hardware.
-    public sealed class ControllerMenuTests : PlayModeFlowFixture
+    public sealed class ControllerMenuTests : ControllerFlowFixture
     {
-        private const float Patience = 10f;
-
-        private VirtualController controller;
-
         [UnitySetUp]
         public IEnumerator OpenTheMenu()
         {
             SceneManager.LoadScene("MainMenu");
             yield return WaitFor(() => SceneManager.GetActiveScene().name == "MainMenu" && EventSystem.current != null);
-            controller = new VirtualController();
-            yield return Frames(3);
+            yield return PlugIn();
         }
-
-        [TearDown]
-        public void Unplug() => controller?.Dispose();
 
         [UnityTest]
         public IEnumerator ALocalGameStartsWithoutAMouse()
@@ -61,37 +51,6 @@ namespace Monopoly.Tests
             yield return Tap(GamepadButton.East);
             Assert.That(Selected, Is.EqualTo("Settings Button"));
             Assert.That(Object.FindAnyObjectByType<AudioSettingsWindow>(), Is.Null);
-        }
-
-        private static string Selected
-        {
-            get
-            {
-                GameObject selected = EventSystem.current.currentSelectedGameObject;
-                return selected == null ? null : selected.name;
-            }
-        }
-
-        private IEnumerator Tap(GamepadButton button)
-        {
-            controller.Press(button);
-            yield return Frames(3);
-            controller.Release(button);
-            yield return Frames(3);
-        }
-
-        // Counts frames of the game. The Editor can update more often than the game does.
-        private static IEnumerator Frames(int count)
-        {
-            int last = Time.frameCount + count;
-            yield return WaitFor(() => Time.frameCount >= last);
-        }
-
-        private static IEnumerator WaitFor(System.Func<bool> condition)
-        {
-            float deadline = Time.realtimeSinceStartup + Patience;
-            while (!condition() && Time.realtimeSinceStartup < deadline) yield return null;
-            Assert.That(condition(), Is.True, "The game did not get there in time.");
         }
     }
 }

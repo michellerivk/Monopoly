@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 222000}
   - component: {fileID: 230000}
   - component: {fileID: 290000}
+  - component: {fileID: 924686918435273963}
   m_Layer: 5
   m_Name: Card Popup
   m_TagString: Untagged
@@ -753,3 +754,21 @@ MonoBehaviour:
       m_Calls: []
   settings: {fileID: 11400000, guid: 330aa9c18702c54a66957c6ff0ae43ed, type: 2}
   playWhenShown: 1
+--- !u!114 &924686918435273963
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cec8c923ae691a07194fd5e4929a960c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameControls::GameControls.ControlArea
+  state: {fileID: 11400000, guid: ca532a3574bf75f307e5d18c4576c835, type: 2}
+  startingPoints:
+  - {fileID: 250006}
+  waitsForStart: 0
+  backButton: {fileID: 0}
+  remembersChoice: 0

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
@@ -12,35 +13,58 @@ namespace GameControls
         [SerializeField] private InputSystemUIInputModule module;
         [Tooltip("Not set in the input module, because Unity would open a text field with it.")]
         [SerializeField] private InputActionReference back;
+        [SerializeField] private InputActionReference scroll;
+        [Tooltip("Buttons that only have a meaning in this game.")]
+        [SerializeField] private InputActionReference[] shortcuts;
         [Tooltip("Pixels in one frame. A mouse on a table is never completely still.")]
         [SerializeField, Min(0f)] private float mouseMovement = 3f;
 
         public Vector2 Direction => module.move.action.ReadValue<Vector2>();
 
+        public Vector2 Scroll => scroll.action.ReadValue<Vector2>();
+
         public bool WentBack => back.action.WasPerformedThisFrame();
+
+        public bool Submitted => module.submit.action.WasPerformedThisFrame();
+
+        // What was used last. The arrow keys move through the menus too, but they come with a whole keyboard.
+        public bool IsGamepad { get; private set; }
+
+        private InputAction[] OwnActions => shortcuts.Append(back).Append(scroll).Select(own => own.action).ToArray();
 
         private void Awake()
         {
-            if (module == null || back == null)
+            if (module == null || back == null || scroll == null || shortcuts == null || shortcuts.Contains(null))
                 throw new InvalidOperationException($"{name}'s control input is incomplete.");
         }
 
-        private void OnEnable() => back.action.Enable();
+        private void OnEnable()
+        {
+            foreach (InputAction action in OwnActions) action.Enable();
+        }
 
-        private void OnDisable() => back.action.Disable();
+        private void OnDisable()
+        {
+            foreach (InputAction action in OwnActions) action.Disable();
+        }
 
         public InputUse Read()
         {
             InputAction used = FindUsedAction();
             bool byKeyboard = used?.activeControl?.device is Keyboard;
-            return new InputUse(used != null && !byKeyboard, byKeyboard, IsMouseUsed());
+            var use = new InputUse(used != null && !byKeyboard, byKeyboard, IsMouseUsed());
+            if (use.Controller) IsGamepad = true;
+            else if (use.Keyboard || use.Mouse) IsGamepad = false;
+            return use;
         }
 
         private InputAction FindUsedAction()
         {
             if (WentBack) return back.action;
-            if (module.submit.action.WasPerformedThisFrame()) return module.submit.action;
-            return Direction != Vector2.zero ? module.move.action : null;
+            if (Submitted) return module.submit.action;
+            if (Direction != Vector2.zero) return module.move.action;
+            if (Scroll != Vector2.zero) return scroll.action;
+            return shortcuts.Select(shortcut => shortcut.action).FirstOrDefault(action => action.WasPerformedThisFrame());
         }
 
         private bool IsMouseUsed()

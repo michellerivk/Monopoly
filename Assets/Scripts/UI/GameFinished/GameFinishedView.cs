@@ -1,7 +1,6 @@
 using System;
 using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 public sealed class GameFinishedView : MonoBehaviour, IGameFinishedView
@@ -73,14 +72,7 @@ public sealed class GameFinishedView : MonoBehaviour, IGameFinishedView
         rentCollected.text = model.RentCollected;
     }
 
-    public void SetVisible(bool visible)
-    {
-        screen.SetActive(visible);
-        if (visible && EventSystem.current != null)
-        {
-            EventSystem.current.SetSelectedGameObject(playAgainButton.gameObject);
-        }
-    }
+    public void SetVisible(bool visible) => screen.SetActive(visible);
 
     public void SetNavigationInteractable(bool interactable)
     {

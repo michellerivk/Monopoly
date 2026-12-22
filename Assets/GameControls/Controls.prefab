@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 585472473948799114}
   - component: {fileID: 613961202688634584}
   - component: {fileID: 436413921300725369}
+  - component: {fileID: 260150566026692283}
   m_Layer: 0
   m_Name: Controls
   m_TagString: Untagged
@@ -69,17 +70,17 @@ MonoBehaviour:
   m_MoveRepeatDelay: 0.5
   m_MoveRepeatRate: 0.1
   m_XRTrackingOrigin: {fileID: 0}
-  m_ActionsAsset: {fileID: -944628639613478452, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
-  m_PointAction: {fileID: -1654692200621890270, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
-  m_MoveAction: {fileID: -8784545083839296357, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
-  m_SubmitAction: {fileID: 392368643174621059, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_ActionsAsset: {fileID: -944628639613478452, guid: f8dc7611901d58c77a79a2fa37800f4c, type: 3}
+  m_PointAction: {fileID: -2405692241795010187, guid: f8dc7611901d58c77a79a2fa37800f4c, type: 3}
+  m_MoveAction: {fileID: 5284475354937081755, guid: f8dc7611901d58c77a79a2fa37800f4c, type: 3}
+  m_SubmitAction: {fileID: 8892879275581757460, guid: f8dc7611901d58c77a79a2fa37800f4c, type: 3}
   m_CancelAction: {fileID: 0}
-  m_LeftClickAction: {fileID: 3001919216989983466, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
-  m_MiddleClickAction: {fileID: -2185481485913320682, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
-  m_RightClickAction: {fileID: -4090225696740746782, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
-  m_ScrollWheelAction: {fileID: 6240969308177333660, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
-  m_TrackedDevicePositionAction: {fileID: 6564999863303420839, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
-  m_TrackedDeviceOrientationAction: {fileID: 7970375526676320489, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  m_LeftClickAction: {fileID: 2448100078558813579, guid: f8dc7611901d58c77a79a2fa37800f4c, type: 3}
+  m_MiddleClickAction: {fileID: 674084077781149017, guid: f8dc7611901d58c77a79a2fa37800f4c, type: 3}
+  m_RightClickAction: {fileID: 2986910955251083662, guid: f8dc7611901d58c77a79a2fa37800f4c, type: 3}
+  m_ScrollWheelAction: {fileID: 4467146032959173151, guid: f8dc7611901d58c77a79a2fa37800f4c, type: 3}
+  m_TrackedDevicePositionAction: {fileID: 0}
+  m_TrackedDeviceOrientationAction: {fileID: 0}
   m_DeselectOnBackgroundClick: 1
   m_PointerBehavior: 0
   m_CursorLockBehavior: 0
@@ -97,7 +98,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: GameControls::GameControls.ControlInput
   module: {fileID: 1041280785650816156}
-  back: {fileID: 7727032971491509709, guid: ca9f5fa95ffab41fb9a615ab714db018, type: 3}
+  back: {fileID: 2564830343428017166, guid: f8dc7611901d58c77a79a2fa37800f4c, type: 3}
+  scroll: {fileID: 5478425076164611639, guid: f8dc7611901d58c77a79a2fa37800f4c, type: 3}
+  shortcuts:
+  - {fileID: -8101142325276527498, guid: f8dc7611901d58c77a79a2fa37800f4c, type: 3}
+  - {fileID: 53032743323741042, guid: f8dc7611901d58c77a79a2fa37800f4c, type: 3}
   mouseMovement: 3
 --- !u!114 &585472473948799114
 MonoBehaviour:
@@ -114,6 +119,7 @@ MonoBehaviour:
   events: {fileID: 1112869526303278756}
   state: {fileID: 11400000, guid: ca532a3574bf75f307e5d18c4576c835, type: 2}
   input: {fileID: 655845863109468680}
+  lists: {fileID: 260150566026692283}
   frame: {fileID: 202118575997413638}
 --- !u!114 &613961202688634584
 MonoBehaviour:
@@ -322,3 +328,20 @@ MonoBehaviour:
     breath: 2
     breathSeconds: 1.4
     glideSeconds: 0.12
+--- !u!114 &260150566026692283
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 191803303494027094}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3ef3d73ff8fdf1b6e8323f830dc272c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameControls::GameControls.ControlScroll
+  events: {fileID: 1112869526303278756}
+  state: {fileID: 11400000, guid: ca532a3574bf75f307e5d18c4576c835, type: 2}
+  input: {fileID: 655845863109468680}
+  speed: 1100
+  margin: 14

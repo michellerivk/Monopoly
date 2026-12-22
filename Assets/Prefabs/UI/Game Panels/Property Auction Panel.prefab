@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 400000}
   - component: {fileID: 114900}
+  - component: {fileID: 976731811558427438}
   m_Layer: 5
   m_Name: Property Auction Panel
   m_TagString: Untagged
@@ -62,6 +63,7 @@ MonoBehaviour:
   bidButton: {fileID: 250008}
   withdrawButton: {fileID: 250010}
   continueButton: {fileID: 250012}
+  controls: {fileID: 11400000, guid: ca532a3574bf75f307e5d18c4576c835, type: 2}
 --- !u!1 &100001
 GameObject:
   m_ObjectHideFlags: 0
@@ -2449,7 +2451,7 @@ MonoBehaviour:
   m_LineLimit: 1
   isAlert: 0
   m_InputValidator: {fileID: 0}
-  m_ShouldActivateOnSelect: 1
+  m_ShouldActivateOnSelect: 0
 --- !u!1 &191000
 GameObject:
   m_ObjectHideFlags: 0
@@ -2888,3 +2890,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: GameFeedback::GameFeedback.PopFeedback
   settings: {fileID: 11400000, guid: c3b5545117f0b03e12c6eada9a89f62f, type: 2}
   playsWhenShown: 1
+--- !u!114 &976731811558427438
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cec8c923ae691a07194fd5e4929a960c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameControls::GameControls.ControlArea
+  state: {fileID: 11400000, guid: ca532a3574bf75f307e5d18c4576c835, type: 2}
+  startingPoints:
+  - {fileID: 250012}
+  - {fileID: 290000}
+  - {fileID: 250010}
+  waitsForStart: 0
+  backButton: {fileID: 0}
+  remembersChoice: 0

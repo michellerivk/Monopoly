@@ -1,7 +1,6 @@
 using System;
 using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 public sealed class JailChoiceView : MonoBehaviour, IJailChoiceView
@@ -58,26 +57,7 @@ public sealed class JailChoiceView : MonoBehaviour, IJailChoiceView
         useCardButton.interactable = model.CanUseCard;
     }
 
-    public void SetVisible(bool visible)
-    {
-        bool wasVisible = gameObject.activeSelf;
-        gameObject.SetActive(visible);
-        if (EventSystem.current == null)
-        {
-            return;
-        }
-
-        if (visible && !wasVisible)
-        {
-            EventSystem.current.SetSelectedGameObject(
-                payButton.interactable ? payButton.gameObject : rollButton.gameObject);
-        }
-        else if (!visible && EventSystem.current.currentSelectedGameObject != null &&
-                 EventSystem.current.currentSelectedGameObject.transform.IsChildOf(transform))
-        {
-            EventSystem.current.SetSelectedGameObject(null);
-        }
-    }
+    public void SetVisible(bool visible) => gameObject.SetActive(visible);
 
     private void NotifyPayRequested()
     {

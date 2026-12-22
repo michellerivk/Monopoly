@@ -112,6 +112,7 @@ public sealed class PropertyDetailsController : MonoBehaviour
     {
         isPinned = true;
         Display(property);
+        view.SetPinned(true);
     }
 
     private void HandleOwnershipChanged(PropertyDefinitionSO property, PlayerState owner)
@@ -143,6 +144,7 @@ public sealed class PropertyDetailsController : MonoBehaviour
     private void Close()
     {
         isPinned = false;
+        view.SetPinned(false);
         displayedProperty = null;
         view.SetVisible(false);
     }

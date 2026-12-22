@@ -19,8 +19,8 @@ namespace Monopoly.Tests
         {
             Assert.That(areas.Top, Is.Null);
 
-            areas.Open("menu");
-            areas.Open("settings");
+            areas.Open("menu", 0);
+            areas.Open("settings", 0);
             Assert.That(areas.Top, Is.EqualTo("settings"));
 
             areas.Close("settings");
@@ -30,8 +30,8 @@ namespace Monopoly.Tests
         [Test]
         public void ClosingAnAreaBelowLeavesTheTopAlone()
         {
-            areas.Open("menu");
-            areas.Open("settings");
+            areas.Open("menu", 0);
+            areas.Open("settings", 0);
             areas.Close("menu");
             Assert.That(areas.Top, Is.EqualTo("settings"));
 
@@ -42,13 +42,24 @@ namespace Monopoly.Tests
         [Test]
         public void OpeningTwiceCountsOnce()
         {
-            areas.Open("menu");
-            areas.Open("settings");
-            areas.Open("menu");
+            areas.Open("menu", 0);
+            areas.Open("settings", 0);
+            areas.Open("menu", 0);
             Assert.That(areas.Top, Is.EqualTo("menu"));
 
             areas.Close("menu");
             Assert.That(areas.Top, Is.EqualTo("settings"));
+        }
+
+        [Test]
+        public void AHigherLayerStaysOnTopOfWhatOpensLater()
+        {
+            areas.Open("settings", 95);
+            areas.Open("menu", 0);
+            Assert.That(areas.Top, Is.EqualTo("settings"));
+
+            areas.Close("settings");
+            Assert.That(areas.Top, Is.EqualTo("menu"));
         }
     }
 }

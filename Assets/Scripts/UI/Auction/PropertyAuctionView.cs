@@ -1,7 +1,7 @@
 using System;
+using GameControls;
 using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 public sealed class PropertyAuctionView : MonoBehaviour, IPropertyAuctionView
@@ -18,6 +18,7 @@ public sealed class PropertyAuctionView : MonoBehaviour, IPropertyAuctionView
     [SerializeField] private Button bidButton;
     [SerializeField] private Button withdrawButton;
     [SerializeField] private Button continueButton;
+    [SerializeField] private ControlStateSO controls;
 
     public event Action BidRequested;
     public event Action WithdrawRequested;
@@ -30,7 +31,7 @@ public sealed class PropertyAuctionView : MonoBehaviour, IPropertyAuctionView
     {
         if (title == null || propertyName == null || propertyStripe == null || propertyDetails == null ||
             highestBid == null || bidder == null || cash == null || status == null || bidAmount == null ||
-            bidButton == null || withdrawButton == null || continueButton == null)
+            bidButton == null || withdrawButton == null || continueButton == null || controls == null)
         {
             throw new InvalidOperationException($"{name}'s auction view references are incomplete.");
         }
@@ -54,7 +55,6 @@ public sealed class PropertyAuctionView : MonoBehaviour, IPropertyAuctionView
     public void Render(PropertyAuctionModel model)
     {
         if (model == null) throw new ArgumentNullException(nameof(model));
-        bool wasResult = continueButton.gameObject.activeSelf;
         title.text = model.Title;
         propertyName.richText = false;
         propertyName.text = model.PropertyName;
@@ -74,27 +74,14 @@ public sealed class PropertyAuctionView : MonoBehaviour, IPropertyAuctionView
         bidButton.gameObject.SetActive(!model.ShowResult);
         withdrawButton.gameObject.SetActive(!model.ShowResult);
         continueButton.gameObject.SetActive(model.ShowResult);
-        if (model.ShowResult && !wasResult && isActiveAndEnabled && EventSystem.current != null)
-        {
-            EventSystem.current.SetSelectedGameObject(continueButton.gameObject);
-        }
     }
 
     public void SetVisible(bool visible)
     {
         bool wasVisible = gameObject.activeSelf;
         gameObject.SetActive(visible);
-        if (EventSystem.current == null) return;
-        if (visible && !wasVisible)
-        {
-            EventSystem.current.SetSelectedGameObject(continueButton.gameObject.activeSelf
-                ? continueButton.gameObject : bidAmount.gameObject);
-        }
-        else if (!visible && EventSystem.current.currentSelectedGameObject != null &&
-                 EventSystem.current.currentSelectedGameObject.transform.IsChildOf(transform))
-        {
-            EventSystem.current.SetSelectedGameObject(null);
-        }
+        // With a keyboard, the bid can be typed at once.
+        if (visible && !wasVisible && !controls.UsesController) bidAmount.ActivateInputField();
     }
 
     private void NotifyBidRequested()

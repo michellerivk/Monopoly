@@ -1168,16 +1168,16 @@ Xbox, PlayStation and Switch Pro controllers on PC. Unity's Input System already
 | Part | Afterwards | State |
 | --- | --- | --- |
 | 1. Menus | A local game can be started with only a controller | Built on 22 December 2026, the user tries it |
-| 2. Match | A whole local match, including the board, trades and bids | Open |
+| 2. Match | A whole local match, including the board, trades and bids | Built on 22 December 2026, the user tries it |
 | 3. Typing and hints | Names, room codes, online play and button icons | Open |
 
 ### Part 1: menus
 
-- **`Assets/GameControls/Controls.prefab`** replaces the EventSystem of `MainMenu`. It holds the same EventSystem and input module, the selection, the frame, the mouse pointer and the sound. `Gameplay` still has its own EventSystem until part 2.
+- **`Assets/GameControls/Controls.prefab`** replaces the EventSystem of `MainMenu`. It holds the same EventSystem and input module, the selection, the frame, the mouse pointer and the sound.
 - **`ControlArea`** marks a window: menu card, online card, Settings, How to Play, player setup, pawn choice, online room, region list and loading screen. `Control State.asset` knows which of them are open.
 - **Back** presses the window's close button. In an online room it does nothing, so nobody leaves by accident.
 - **The input module's Cancel is empty on purpose.** Unity opens a selected text field when Cancel is pressed. `ControlInput` reads the button itself.
-- **Text fields** are no longer opened by moving onto them, only by pressing A or clicking. Otherwise the stick would get stuck in them. The on-screen keyboard follows in part 3.
+- **Text fields** are no longer opened by moving onto them, only by pressing A or clicking. Otherwise the stick would get stuck in them. Amounts got a number pad in part 2; the keyboard for names follows in part 3.
 - **Settings** has its navigation linked by hand: from a slider down to its switch, then to the next row, because left and right move the slider. All other windows use the automatic order.
 - **Trying it without a controller:** **Window > Game Controls > On-Screen Controller** opens a controller that can be clicked in Play Mode. It is not part of a build.
 
@@ -1187,3 +1187,24 @@ Xbox, PlayStation and Switch Pro controllers on PC. Unity's Input System already
 | Tests that run without Unity: `AreaStackTests`, `DirectionSearchTests`, `InputUseTests`, `FrameMotionTests` | 19 of 19 |
 | `ControlReachTests`, `ControllerMenuTests` | Need Unity, not run yet |
 | Playing with the on-screen controller or a real one | Not seen yet, the user tries it |
+
+### Part 2: match
+
+- **`Gameplay`** now uses `Controls.prefab` instead of its own EventSystem. Every match window has a `ControlArea`. The one on the highest canvas has the selection; on the same canvas it is the one that opened last.
+- **Back never decides.** Purchase, auction, jail and card windows have no back button. In a trade, Back closes the draft, but it never declines an offer.
+- **Nothing is selected while the dice roll or a pawn moves.** The selection returns to Roll Dice or End Turn as soon as one of them can be used.
+- **The board:** Y puts a marker on the first property from the current player's space onwards and shows its card. The stick moves it, A keeps the card open to reach its buttons, B or Y leaves.
+- **Amounts:** `Number Pad.prefab` opens when a controller presses A on a cash or bid field. B closes it like OK, and the amount stays. With a mouse or keyboard nothing changes.
+- **Lists:** the right stick scrolls, and a list follows the selected row. Rows that are scrolled out of sight can only be reached from inside their list; before that, the stick could land on rows hidden behind the buttons.
+- **Menu button:** opens the question before leaving the match, with Keep Playing selected.
+- **`Game Controls.inputactions`** belongs to the module and replaces the project-wide actions for the menus.
+
+| Check, 22 December 2026 | Result |
+| --- | --- |
+| Every button of 19 match views and ten menu views can be reached from the starting button | Checked in the Editor on copies of the scenes, none missing |
+| Pictures of the board marker, purchase, trade and number pad | Checked. The marker was too thin and is thicker now |
+| Tests that run without Unity | 66 of 66 |
+| `ControlReachTests`, `ControllerMenuTests`, `ControllerMatchTests` | Need Unity, not run yet |
+| Playing a match with the on-screen controller or a real one | Not seen yet, the user tries it |
+
+**Open for part 3:** nothing on the screen says yet that Y goes to the board, and the How to Play page only mentions the mouse. Online windows, names and room codes still need a mouse and keyboard.

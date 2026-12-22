@@ -1,4 +1,5 @@
 using System;
+using GameControls;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -18,6 +19,8 @@ public sealed class PropertyDetailsView : MonoBehaviour, IPropertyDetailsView
     [SerializeField] private Button closeButton;
     [SerializeField] private Button developmentButton;
     [SerializeField] private Button financeButton;
+    [Tooltip("Off while the card only shows what the player points at.")]
+    [SerializeField] private ControlArea controls;
 
     public event Action CloseRequested;
     public event Action DevelopmentRequested;
@@ -54,6 +57,8 @@ public sealed class PropertyDetailsView : MonoBehaviour, IPropertyDetailsView
             transform.SetAsLastSibling();
         }
     }
+
+    public void SetPinned(bool pinned) => controls.enabled = pinned;
 
     public void SetDevelopmentAction(bool visible, bool interactable)
     {

@@ -13,6 +13,7 @@ namespace GameControls
         [SerializeField] private EventSystem events;
         [SerializeField] private ControlStateSO state;
         [SerializeField] private ControlInput input;
+        [SerializeField] private ControlScroll lists;
         [SerializeField] private ControlFrame frame;
 
         private ControlArea area;
@@ -24,7 +25,7 @@ namespace GameControls
 
         private void Awake()
         {
-            if (events == null || state == null || input == null || frame == null)
+            if (events == null || state == null || input == null || lists == null || frame == null)
                 throw new InvalidOperationException($"{name}'s control selection is incomplete.");
         }
 
@@ -36,49 +37,64 @@ namespace GameControls
             bool isTyping = field != null || wasTyping;
 
             state.UsesController = use.ShowsSelection(state.UsesController, isTyping);
-            if (field != null) StopTyping(field, use);
-            else if (!isTyping && input.WentBack && state.TopArea != null) state.TopArea.GoBack(events);
+            if (field != null) HelpTyping(field, use);
+            else if (!isTyping && input.WentBack && state.TopArea != null) state.TopArea.GoBack();
 
             if (state.UsesController) KeepInside(state.TopArea);
             else Release();
             wasTyping = FindOpenTextField() != null;
         }
 
+        // A controller has no letters or numbers, so it gets keys on the screen for a field that it opened.
         // Enter and Escape are handled by the text field itself.
-        private void StopTyping(TMP_InputField field, InputUse use)
+        private void HelpTyping(TMP_InputField field, InputUse use)
         {
-            if (use.Controller && (input.WentBack || input.Direction != Vector2.zero)) field.DeactivateInputField();
+            ITextKeys keys = input.IsGamepad && !wasTyping ? state.FindKeys(field) : null;
+            if (keys != null)
+            {
+                field.DeactivateInputField();
+                keys.Open(field);
+            }
+            else if (use.Controller && (input.WentBack || input.Direction != Vector2.zero)) field.DeactivateInputField();
         }
 
         private void KeepInside(ControlArea top)
         {
-            Selectable selected = top == null ? null : Choose(top);
+            Selectable choice = top == null ? null : FindChoice(top);
+            if (choice != null) top.Choose(choice);
+            Selectable selected = top == null ? null : top.FindSelected();
             bool isNewArea = top != area;
-            bool hasMoved = selected != current;
+            bool isNewControl = selected != current;
 
             area = top;
             current = selected;
             Select(selected);
-            if (selected == null)
-            {
-                frame.Hide();
-                return;
-            }
-
-            top.Remember(selected);
-            frame.Show(selected, isNewArea);
-            if (hasMoved && !isNewArea) Moved?.Invoke();
+            if (isNewControl && selected != null) lists.Reveal(selected);
+            if (selected != null && lists.IsInSight(selected)) frame.Show(selected, isNewArea);
+            else frame.Hide();
+            if (choice != null && isNewControl && !isNewArea) Moved?.Invoke();
         }
 
-        private Selectable Choose(ControlArea top)
+        // Where the player went in this frame, or null.
+        private Selectable FindChoice(ControlArea top)
         {
-            GameObject selected = events.currentSelectedGameObject;
-            if (selected != null && selected.TryGetComponent(out Selectable control) && top.Allows(control)) return control;
-            if (!top.Allows(current)) return top.FindStart();
+            bool isNewArea = top != area;
+            Selectable selected = FindSelected();
+            // Without an area, a text field may have been in use before the controller was.
+            if (selected != current && top.Allows(selected) && (isNewArea ? area == null : CanReach(selected))) return selected;
+            if (isNewArea || input.Direction == Vector2.zero) return null;
+            if (current == null) return top.FindFirst();
 
             // Unity's navigation looks at the whole screen and may have left the window.
-            Selectable neighbour = top.FindNeighbour(current, input.Direction);
-            return neighbour != null ? neighbour : current;
+            return selected == current || !top.Allows(current) ? null : top.FindNeighbour(current, input.Direction, CanReach);
+        }
+
+        private bool CanReach(Selectable control) => current == null || lists.CanReach(current, control);
+
+        private Selectable FindSelected()
+        {
+            GameObject selected = events.currentSelectedGameObject;
+            return selected != null && selected.TryGetComponent(out Selectable control) ? control : null;
         }
 
         private void Select(Selectable control)
@@ -93,14 +109,10 @@ namespace GameControls
             area = null;
             current = null;
             frame.Hide();
-            GameObject selected = events.currentSelectedGameObject;
-            if (selected != null && !selected.TryGetComponent(out TMP_InputField _)) events.SetSelectedGameObject(null);
+            Selectable selected = FindSelected();
+            if (selected != null && !(selected is TMP_InputField)) events.SetSelectedGameObject(null);
         }
 
-        private TMP_InputField FindOpenTextField()
-        {
-            GameObject selected = events.currentSelectedGameObject;
-            return selected != null && selected.TryGetComponent(out TMP_InputField field) && field.isFocused ? field : null;
-        }
+        private TMP_InputField FindOpenTextField() => FindSelected() is TMP_InputField { isFocused: true } field ? field : null;
     }
 }
