@@ -13,11 +13,12 @@ MonoBehaviour:
   m_Name: Trade Accepted
   m_EditorClassIdentifier: GameAudio::GameAudio.SoundEffectSO
   clips:
-  - {fileID: 8300000, guid: fa4377f5748307dcc9ab63f3aaac3085, type: 3}
+  - {fileID: 8300000, guid: d3ec429a45648bc9e029253cb555b4eb, type: 3}
+  - {fileID: 8300000, guid: 89288ebc0c8c95639ff947cc73105c86, type: 3}
   output: {fileID: 24300020, guid: e03eadba79d5ca32fc339c601aa50742, type: 2}
   priority: 1
   loop: 0
-  volume: 0.7
+  volume: 0.81
   volumeVariation: 0
   pitch: 1
   pitchVariation: 0

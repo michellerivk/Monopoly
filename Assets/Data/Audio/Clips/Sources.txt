@@ -1,0 +1,9 @@
+All sounds and music in this folder are CC0 (public domain): http://creativecommons.org/publicdomain/zero/1.0/
+
+card-*, chip*, dice-*, die-*: Casino Audio by Kenney, https://kenney.nl/assets/casino-audio
+impact*: Impact Sounds by Kenney, https://kenney.nl/assets/impact-sounds
+click_*, tick_*, confirmation_*: Interface Sounds by Kenney, https://kenney.nl/assets/interface-sounds
+cozy_puzzle_in-game_2_bpm90: Cozy Puzzle In-Game 2 by MintoDog, https://opengameart.org/node/185146
+levelmusicloop-tigrun: Two Simple Game Music Loops by qubodup, https://opengameart.org/node/174263
+
+The Kenney sounds were changed: silence at the start was cut, and they were made mono and equally loud.

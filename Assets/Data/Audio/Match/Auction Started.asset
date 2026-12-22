@@ -13,11 +13,12 @@ MonoBehaviour:
   m_Name: Auction Started
   m_EditorClassIdentifier: GameAudio::GameAudio.SoundEffectSO
   clips:
-  - {fileID: 8300000, guid: b816fec5e3bde37d6c85749e24bb91e0, type: 3}
+  - {fileID: 8300000, guid: 3638fa87e19f50ed0d8fe0368bdee2fd, type: 3}
+  - {fileID: 8300000, guid: a9828afd11ae7e8a111aef54f4d21d0d, type: 3}
   output: {fileID: 24300020, guid: e03eadba79d5ca32fc339c601aa50742, type: 2}
   priority: 1
   loop: 0
-  volume: 0.7
+  volume: 0.71
   volumeVariation: 0
   pitch: 1
   pitchVariation: 0

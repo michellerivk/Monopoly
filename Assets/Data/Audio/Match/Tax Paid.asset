@@ -13,14 +13,18 @@ MonoBehaviour:
   m_Name: Tax Paid
   m_EditorClassIdentifier: GameAudio::GameAudio.SoundEffectSO
   clips:
-  - {fileID: 8300000, guid: 310c7da92a1e8e814897b1a91b22c0fc, type: 3}
+  - {fileID: 8300000, guid: 271ebb8b08b05069e95bf9c66fd9f318, type: 3}
+  - {fileID: 8300000, guid: 1c2002aadab958a35b7345b137d6e723, type: 3}
+  - {fileID: 8300000, guid: b27b595ab99ab620e113f9b1a2152844, type: 3}
+  - {fileID: 8300000, guid: 2f7244597fca6700aee3896df2dfb9a3, type: 3}
+  - {fileID: 8300000, guid: caf30a3876ea11500f94b7a7c0cfe29e, type: 3}
   output: {fileID: 24300020, guid: e03eadba79d5ca32fc339c601aa50742, type: 2}
   priority: 1
   loop: 0
-  volume: 0.6
+  volume: 0.88
   volumeVariation: 0
-  pitch: 1
-  pitchVariation: 0
+  pitch: 0.9
+  pitchVariation: 0.03
   spatialBlend: 0
   minimumDistance: 1
   maximumDistance: 50

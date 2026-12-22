@@ -13,14 +13,16 @@ MonoBehaviour:
   m_Name: Property Bought
   m_EditorClassIdentifier: GameAudio::GameAudio.SoundEffectSO
   clips:
-  - {fileID: 8300000, guid: fa4377f5748307dcc9ab63f3aaac3085, type: 3}
+  - {fileID: 8300000, guid: 065d0e51d841ce550a25122fd95d8d6b, type: 3}
+  - {fileID: 8300000, guid: 70eccd0b7268b3fa5925f5acec320da8, type: 3}
+  - {fileID: 8300000, guid: de6db8ffd1fe3828a1186a29d24ff08f, type: 3}
   output: {fileID: 24300020, guid: e03eadba79d5ca32fc339c601aa50742, type: 2}
   priority: 1
   loop: 0
-  volume: 0.6
+  volume: 0.91
   volumeVariation: 0
   pitch: 1
-  pitchVariation: 0
+  pitchVariation: 0.03
   spatialBlend: 0
   minimumDistance: 1
   maximumDistance: 50

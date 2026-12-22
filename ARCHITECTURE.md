@@ -597,6 +597,8 @@ The user decided on 22 December 2026 to do this once the whole game is finished.
 
 ## 13. Tests
 
+**No full test runs until the last part of the game** (the user's decision on 22 December 2026). The last one passed with 457 tests, at the end of audio Milestone A6. The final run has to cover everything built after that, together with the two Photon checks and the release build.
+
 Tests live in [`Assets/Tests/Editor`](Assets/Tests/Editor). They include rule tests and scene flows that enter Play Mode and load Gameplay. Online tests cover failure mapping, messages, room codes, player names and the room lifecycle without a Photon connection.
 
 **Run of 21 December 2026:** 268 tests, 208 passed, 60 failed. No game check failed. Every failure came from an unexpected log message. A second run repeated only those 60: 14 passed and 46 failed, and all 46 finished their own game checks first.
@@ -705,9 +707,9 @@ flowchart LR
 | A1 | Foundation: assembly, sound and music assets, mixer, saved volumes: **done, all 34 new tests passed** | Volumes can be set and survive a restart |
 | A2 | Playback: player, pool, priorities, handles, loops, position: **done, all 25 new tests passed** | Sounds play, and a full pool follows the priority rule |
 | A3 | Optional: following an object, pause and resume: **skipped, nothing in the game needs it yet** | An old handle or a destroyed target causes no error |
-| A4 | Menus: button sounds, settings window, music: **done, full suite passed; final sound files still open** | Every button reacts and the sliders work |
-| A5 | Match: pawn steps, dice, six new events, network protocol 5: **done, full suite passed; final sound files still open** | Every action has a sound, once, on every computer |
-| A6 | Verification: restoring, reconnecting, host change, regression | No old or doubled sounds, and all tests pass |
+| A4 | Menus: button sounds, settings window, music: **done, full suite passed** | Every button reacts and the sliders work |
+| A5 | Match: pawn steps, dice, six new events, network protocol 5: **done, full suite passed** | Every action has a sound, once, on every computer |
+| A6 | Verification: restoring, reconnecting, host change, regression: **tests done, all 457 passed; the user still has to judge the sounds by ear** | No old or doubled sounds, and all tests pass |
 
 ### How playback works
 
@@ -749,6 +751,26 @@ flowchart LR
 3. Choose the mixer group from `Assets/GameAudio/GameAudio.mixer`: SFX, UI or Music.
 4. Fix any yellow warning in the Inspector.
 
+### Use it in another project
+
+1. Copy the folder `Assets/GameAudio` together with its `.meta` files. It needs nothing else from this project, only Unity's own UI package.
+2. Put one `Audio.prefab` into every scene that has sound. Change **Saved As** on its `AudioVolumeControl` to a name of your own.
+3. Create the sounds as described above.
+4. Give the script that knows when something happens a reference to the player and the sound:
+
+```csharp
+[SerializeField] private AudioPlayer player;
+[SerializeField] private SoundEffectSO explosion;
+
+private void Explode() => player.PlayAt(explosion, transform.position);
+```
+
+- **Buttons:** put `UiSounds` on the Canvas and a `UiSoundTrigger` above each Button component.
+- **Music:** call `MusicPlayer.Play(track)` when a scene starts and `Stop()` before it closes.
+- **Volumes:** `AudioVolumeControl.SetLevel` and `SetMuted` change and save them. `AudioSettingsWindow` is an example of a window for it.
+
+`SceneMusic`, `MatchSoundsSO`, `GameplayAudioPresenter` and the settings window belong to this game. Another game writes its own versions, because only the game knows what happens in it.
+
 ### Milestone A1 record: foundation
 
 **Done on 22 December 2026.** Nothing uses it yet, so the game does not change.
@@ -767,7 +789,7 @@ flowchart LR
 
 ### Milestone A4 record: menus
 
-**Built on 22 December 2026.** Unity loads it without errors, and all 114 buttons and toggles in the two scenes find their sounds. The user ran the 15 new tests in Unity, and all passed. The final sound files are still open.
+**Built on 22 December 2026.** Unity loads it without errors, and all 114 buttons and toggles in the two scenes find their sounds. The user ran the 15 new tests in Unity, and all passed.
 
 - Changed scripts: `SceneSwitcher` (new event), `GameplayUIFactory` (trigger on its buttons) and `MainMenuButtons` (`OpenSettings`). The last one was not in the plan, but the SETTINGS button had nothing to call.
 - The prefabs and scenes only gained components. No existing object was moved or changed, except that the SETTINGS button now opens the window.
@@ -779,5 +801,25 @@ flowchart LR
 **Built on 22 December 2026.** Unity loads it without errors, all 24 match sounds are linked, and 168 tests that do not need Unity pass. The user then ran the full suite and both real connection checks in Unity: **all 449 tests passed**. This run also covers Milestone A4.
 
 - New events: card drawn, auction started, bid, trade offered, building bought or sold, property mortgaged or redeemed. Saves contain no events, so old saves still load.
-- The clips in `Assets/Data/Audio/Placeholders` are temporary. They were generated so that everything can be heard and tested now. Delete the folder once every sound has its real clip.
+- The first clips were generated beeps. Milestone A6 replaced them.
 - When a player goes bankrupt and the match ends, both sounds play at the same moment.
+
+### Milestone A6 record: verification
+
+**Built on 22 December 2026.** The user ran the full suite in Unity: **all 457 tests passed**. The real sounds were put in after that run, which changed assets only. The user still has to judge them by ear.
+
+- The clips are in `Assets/Data/Audio/Clips`. All are CC0, and `Sources.txt` in that folder says where each one comes from.
+- Most are recordings of real things: wood for the pawns, thrown dice, sliding cards, chips for money, a bell for auctions. Sounds that are heard often have several clips, so they do not repeat exactly.
+- The Kenney clips were cut at the start, because up to 0.3 seconds of silence would have made them late. They were also made equally loud, so the volume in each sound asset sets the balance.
+- "Match Won" has no real fanfare yet, only a short rising signal.
+
+| Situation | Test |
+| --- | --- |
+| A saved match is loaded | `ALoadedMatchIsSilentUntilTheNextMove`, which listens from the first frame of the scene |
+| A second match after the menu | `EveryMatchAfterTheFirstIsHeardOnceToo` |
+| A move is refused, or arrives twice | `ARefusedMoveIsSilentAndARepeatedOneIsHeardOnce` |
+| A guest joins, watches a move and catches up | `AGuestHearsAMoveOnceAndJoiningOrCatchingUpIsSilent` |
+| A guest missed a move | `AMissedMoveIsNotHeardLater` |
+| The host is lost while a pawn is moving | `AGuestWhoBecomesTheHost…` and `AGuestWhoGetsANewHostHearsNoMoreOfTheOldMove` |
+| Sounds and dice | `SoundsNeverChangeWhatTheGameRolls` |
+| Another project | `TheFolderCanBeCopiedIntoAnotherProject` and `TheSoundSystemKnowsNothingAboutTheGame` |

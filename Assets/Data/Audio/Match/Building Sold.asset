@@ -13,11 +13,13 @@ MonoBehaviour:
   m_Name: Building Sold
   m_EditorClassIdentifier: GameAudio::GameAudio.SoundEffectSO
   clips:
-  - {fileID: 8300000, guid: 310c7da92a1e8e814897b1a91b22c0fc, type: 3}
+  - {fileID: 8300000, guid: 4b35fae7719cff22dd59eabf39370c05, type: 3}
+  - {fileID: 8300000, guid: ef8d4be80e81fd5f1bd81a75026f6152, type: 3}
+  - {fileID: 8300000, guid: b21be0724e2a55b92784fdb1cc75232e, type: 3}
   output: {fileID: 24300020, guid: e03eadba79d5ca32fc339c601aa50742, type: 2}
   priority: 1
   loop: 0
-  volume: 0.6
+  volume: 0.63
   volumeVariation: 0
   pitch: 1
   pitchVariation: 0

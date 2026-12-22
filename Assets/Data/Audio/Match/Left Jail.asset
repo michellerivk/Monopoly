@@ -13,11 +13,15 @@ MonoBehaviour:
   m_Name: Left Jail
   m_EditorClassIdentifier: GameAudio::GameAudio.SoundEffectSO
   clips:
-  - {fileID: 8300000, guid: fa4377f5748307dcc9ab63f3aaac3085, type: 3}
+  - {fileID: 8300000, guid: fb44e405bd4fdb09f7041db4342f1d89, type: 3}
+  - {fileID: 8300000, guid: 13df9f09291ee08b4ecd9a7c38d0c1e7, type: 3}
+  - {fileID: 8300000, guid: fcbe9bf124d74b5c783b1de1ab2e2723, type: 3}
+  - {fileID: 8300000, guid: 47fe51ea01e8fd256693476122522899, type: 3}
+  - {fileID: 8300000, guid: 9aadfbe42209108aa90e288304b44e95, type: 3}
   output: {fileID: 24300020, guid: e03eadba79d5ca32fc339c601aa50742, type: 2}
   priority: 1
   loop: 0
-  volume: 0.6
+  volume: 0.56
   volumeVariation: 0
   pitch: 1
   pitchVariation: 0

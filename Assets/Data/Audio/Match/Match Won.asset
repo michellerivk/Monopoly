@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: Match Won
   m_EditorClassIdentifier: GameAudio::GameAudio.SoundEffectSO
   clips:
-  - {fileID: 8300000, guid: 3fd263d9ccabaee148e0a14995a6652c, type: 3}
+  - {fileID: 8300000, guid: 6149372ca8d9e694957f5ad881098efc, type: 3}
   output: {fileID: 24300020, guid: e03eadba79d5ca32fc339c601aa50742, type: 2}
   priority: 2
   loop: 0
-  volume: 0.9
+  volume: 1
   volumeVariation: 0
   pitch: 1
   pitchVariation: 0

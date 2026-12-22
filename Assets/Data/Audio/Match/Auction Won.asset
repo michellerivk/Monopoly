@@ -13,11 +13,15 @@ MonoBehaviour:
   m_Name: Auction Won
   m_EditorClassIdentifier: GameAudio::GameAudio.SoundEffectSO
   clips:
-  - {fileID: 8300000, guid: fa4377f5748307dcc9ab63f3aaac3085, type: 3}
+  - {fileID: 8300000, guid: cbb0d86753eed0b71b64554be312da35, type: 3}
+  - {fileID: 8300000, guid: 9cb01f4eaad22bea9c61a5f96ae359c4, type: 3}
+  - {fileID: 8300000, guid: 1f514097534dcf5fc4b164f05e5ebbcc, type: 3}
+  - {fileID: 8300000, guid: a2e41c55580d140271a34ea56b49e3c9, type: 3}
+  - {fileID: 8300000, guid: 537284e82b8ac7931d9c6c4f05fb3517, type: 3}
   output: {fileID: 24300020, guid: e03eadba79d5ca32fc339c601aa50742, type: 2}
   priority: 1
   loop: 0
-  volume: 0.7
+  volume: 0.79
   volumeVariation: 0
   pitch: 1
   pitchVariation: 0

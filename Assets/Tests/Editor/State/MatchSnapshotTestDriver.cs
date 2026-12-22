@@ -71,6 +71,33 @@ namespace Monopoly.Tests
             Object.FindAnyObjectByType<PropertyUIController>().Buy();
         }
 
+        // Opens the match of another computer. It shows nothing until the first state arrives.
+        public static IEnumerator OpenAsAGuest(MatchSnapshot match, int seat = 0)
+        {
+            var players = new PlayerSetupData(match.Players.Select(player => new PlayerSetupEntry(player.DisplayName, player.PawnId)));
+            MatchLaunchInput.Stage(MatchLaunch.Online(match.MatchId, players, new RecordingMatchLink { LocalSeat = seat }));
+            yield return GameplayFlowScene.ReplaceScene();
+            yield return null;
+        }
+
+        // Shows a state the way it arrives from the host.
+        public static void Receive(MatchSnapshot state, MatchUpdate change = null)
+        {
+            byte[] message = JsonMatchStateCodec.Write(state, change);
+            Assert.That(JsonMatchStateCodec.TryRead(message, out MatchSnapshot snapshot, out MatchUpdate update), Is.True);
+            Game.ApplySnapshot(snapshot, update);
+        }
+
+        // A move of the active player that concerns one property.
+        public static void Manage(GameCommandKind kind, int space)
+        {
+            IGameCommandDispatcher dispatcher = LocalCommandFlowTests.DispatcherFor(Game);
+            int seat = Game.ActivePlayerIndex;
+            var command = new GameCommand(kind, Guid.NewGuid(), dispatcher.Revision, ViewFor(seat).DecisionId.Value, space);
+            Assert.That(dispatcher.Dispatch(new GameCommandActor(seat), command).Status,
+                Is.EqualTo(GameCommandStatus.Accepted), kind.ToString());
+        }
+
         public static GameStateView ViewFor(int seat) => Game.StateReader.Read(new GameCommandActor(seat));
     }
 }

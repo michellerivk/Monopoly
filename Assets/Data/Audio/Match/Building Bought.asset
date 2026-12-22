@@ -13,14 +13,18 @@ MonoBehaviour:
   m_Name: Building Bought
   m_EditorClassIdentifier: GameAudio::GameAudio.SoundEffectSO
   clips:
-  - {fileID: 8300000, guid: fa4377f5748307dcc9ab63f3aaac3085, type: 3}
+  - {fileID: 8300000, guid: c09fc19c91eae8d1ee1656a11c607382, type: 3}
+  - {fileID: 8300000, guid: f4585ba0c11c26e6885fede527c70752, type: 3}
+  - {fileID: 8300000, guid: c42c9544f6b75a7fbfa64d19e1cbcf33, type: 3}
+  - {fileID: 8300000, guid: 245f6690a05658fd8fdc8561774634ef, type: 3}
+  - {fileID: 8300000, guid: e912db87f84a100a039877a82f039c05, type: 3}
   output: {fileID: 24300020, guid: e03eadba79d5ca32fc339c601aa50742, type: 2}
   priority: 1
   loop: 0
-  volume: 0.6
+  volume: 0.71
   volumeVariation: 0
   pitch: 1
-  pitchVariation: 0
+  pitchVariation: 0.04
   spatialBlend: 0
   minimumDistance: 1
   maximumDistance: 50

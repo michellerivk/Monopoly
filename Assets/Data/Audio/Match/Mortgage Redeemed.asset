@@ -13,11 +13,14 @@ MonoBehaviour:
   m_Name: Mortgage Redeemed
   m_EditorClassIdentifier: GameAudio::GameAudio.SoundEffectSO
   clips:
-  - {fileID: 8300000, guid: fa4377f5748307dcc9ab63f3aaac3085, type: 3}
+  - {fileID: 8300000, guid: c873d8863b5afa5b382eac29a8c053bc, type: 3}
+  - {fileID: 8300000, guid: 7953075368f2530e32845a2f37a30ebe, type: 3}
+  - {fileID: 8300000, guid: 848b6bfe788b6d65358d78cf73d19a15, type: 3}
+  - {fileID: 8300000, guid: 8d054c87324a7a3b570dd39f1c265919, type: 3}
   output: {fileID: 24300020, guid: e03eadba79d5ca32fc339c601aa50742, type: 2}
   priority: 1
   loop: 0
-  volume: 0.5
+  volume: 0.76
   volumeVariation: 0
   pitch: 1
   pitchVariation: 0

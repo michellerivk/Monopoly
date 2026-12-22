@@ -13,14 +13,18 @@ MonoBehaviour:
   m_Name: Pawn Step
   m_EditorClassIdentifier: GameAudio::GameAudio.SoundEffectSO
   clips:
-  - {fileID: 8300000, guid: 2f99f43c9c69ad69ba8aafbb70ea05b3, type: 3}
+  - {fileID: 8300000, guid: 10031ad1da863b8e4e044638ff17ee42, type: 3}
+  - {fileID: 8300000, guid: 7c2f93e01b3de821a9ede8efc5456580, type: 3}
+  - {fileID: 8300000, guid: d11996ccad1ef2035f347fd0cf8bba47, type: 3}
+  - {fileID: 8300000, guid: 054d5df958c70297207891203124e9c1, type: 3}
+  - {fileID: 8300000, guid: 3ca85d25186bdc9b66bea242bc1600d2, type: 3}
   output: {fileID: 24300020, guid: e03eadba79d5ca32fc339c601aa50742, type: 2}
   priority: 0
   loop: 0
-  volume: 0.5
+  volume: 0.58
   volumeVariation: 0
   pitch: 1
-  pitchVariation: 0.06
+  pitchVariation: 0.05
   spatialBlend: 0
   minimumDistance: 1
   maximumDistance: 50

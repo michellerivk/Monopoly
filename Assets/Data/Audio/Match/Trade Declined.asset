@@ -13,7 +13,11 @@ MonoBehaviour:
   m_Name: Trade Declined
   m_EditorClassIdentifier: GameAudio::GameAudio.SoundEffectSO
   clips:
-  - {fileID: 8300000, guid: 1e8658458f667f9e1d23771ba26845b9, type: 3}
+  - {fileID: 8300000, guid: 0b12cb324b062012fa336292a70b3793, type: 3}
+  - {fileID: 8300000, guid: 61378b7ab8e9dc52714608a061a0d790, type: 3}
+  - {fileID: 8300000, guid: e97935475380bf97fb678d0287f58cda, type: 3}
+  - {fileID: 8300000, guid: ee3b44b4e17d4080907770810369588f, type: 3}
+  - {fileID: 8300000, guid: bfdf07d55958eba9b5a5a25f2e035ae7, type: 3}
   output: {fileID: 24300020, guid: e03eadba79d5ca32fc339c601aa50742, type: 2}
   priority: 1
   loop: 0

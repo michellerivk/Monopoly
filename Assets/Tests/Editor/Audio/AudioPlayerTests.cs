@@ -139,6 +139,21 @@ namespace Monopoly.Tests
         }
 
         [UnityTest]
+        public IEnumerator SoundsNeverChangeWhatTheGameRolls()
+        {
+            SoundEffectSO sound = Sound(5f);
+            Change(sound, "clips", list => list.arraySize = 3);
+            Change(sound, "volumeVariation", value => value.floatValue = 0.2f);
+            Change(sound, "pitchVariation", value => value.floatValue = 0.1f);
+            UnityEngine.Random.State dice = UnityEngine.Random.state;
+
+            for (int time = 0; time < 5; time++) Assert.That(player.Play(sound).IsPlaying, Is.True);
+
+            Assert.That(UnityEngine.Random.state, Is.EqualTo(dice));
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator ClosingTheSceneEndsEverySound()
         {
             Scene scene = SceneManager.CreateScene("Audio test");

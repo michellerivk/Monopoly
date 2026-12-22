@@ -13,11 +13,12 @@ MonoBehaviour:
   m_Name: Turn Started
   m_EditorClassIdentifier: GameAudio::GameAudio.SoundEffectSO
   clips:
-  - {fileID: 8300000, guid: b816fec5e3bde37d6c85749e24bb91e0, type: 3}
+  - {fileID: 8300000, guid: 994622c23a955af732c03bb232fa20b6, type: 3}
+  - {fileID: 8300000, guid: 56752fec2f197a29ed4d7ad7ab94475f, type: 3}
   output: {fileID: 24300020, guid: e03eadba79d5ca32fc339c601aa50742, type: 2}
   priority: 1
   loop: 0
-  volume: 0.4
+  volume: 0.77
   volumeVariation: 0
   pitch: 1
   pitchVariation: 0

@@ -13,11 +13,15 @@ MonoBehaviour:
   m_Name: Card Drawn
   m_EditorClassIdentifier: GameAudio::GameAudio.SoundEffectSO
   clips:
-  - {fileID: 8300000, guid: 84d3ba4377316bda69910b0699a432a7, type: 3}
+  - {fileID: 8300000, guid: bb77dab1874de958d4453023aba117b7, type: 3}
+  - {fileID: 8300000, guid: f9644f3f197a3734f2b5497966f1557f, type: 3}
+  - {fileID: 8300000, guid: 3cb39b71a14b3456d85c358c82ac3e9f, type: 3}
+  - {fileID: 8300000, guid: c4a692b086d0904902785c93eee1bfa2, type: 3}
+  - {fileID: 8300000, guid: 86223d330be45230cfe9408609045051, type: 3}
   output: {fileID: 24300020, guid: e03eadba79d5ca32fc339c601aa50742, type: 2}
   priority: 1
   loop: 0
-  volume: 0.7
+  volume: 0.82
   volumeVariation: 0
   pitch: 1
   pitchVariation: 0.03

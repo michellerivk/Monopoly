@@ -13,11 +13,15 @@ MonoBehaviour:
   m_Name: Jail Roll Failed
   m_EditorClassIdentifier: GameAudio::GameAudio.SoundEffectSO
   clips:
-  - {fileID: 8300000, guid: 1e8658458f667f9e1d23771ba26845b9, type: 3}
+  - {fileID: 8300000, guid: 4f08194e21ff0f524837e1dfce62988b, type: 3}
+  - {fileID: 8300000, guid: 7ae4f0c27b838fe9954b74f0a3d80752, type: 3}
+  - {fileID: 8300000, guid: 626febb4474f440aac1000d3fa37ba7f, type: 3}
+  - {fileID: 8300000, guid: 6369fd6f3d7edd7f0b4b382aa417e253, type: 3}
+  - {fileID: 8300000, guid: 02dc231d777f19c090ff566df6efcbe0, type: 3}
   output: {fileID: 24300020, guid: e03eadba79d5ca32fc339c601aa50742, type: 2}
   priority: 1
   loop: 0
-  volume: 0.5
+  volume: 0.82
   volumeVariation: 0
   pitch: 1
   pitchVariation: 0

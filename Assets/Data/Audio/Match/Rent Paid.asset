@@ -13,14 +13,16 @@ MonoBehaviour:
   m_Name: Rent Paid
   m_EditorClassIdentifier: GameAudio::GameAudio.SoundEffectSO
   clips:
-  - {fileID: 8300000, guid: 310c7da92a1e8e814897b1a91b22c0fc, type: 3}
+  - {fileID: 8300000, guid: 7380797094bcac13b43980b5c116cc21, type: 3}
+  - {fileID: 8300000, guid: e2c116c2308c7c7c3b375c8f6fe3f123, type: 3}
+  - {fileID: 8300000, guid: 039d6fd97379bbafbaadd7591592794c, type: 3}
   output: {fileID: 24300020, guid: e03eadba79d5ca32fc339c601aa50742, type: 2}
   priority: 1
   loop: 0
-  volume: 0.6
+  volume: 1
   volumeVariation: 0
   pitch: 1
-  pitchVariation: 0
+  pitchVariation: 0.03
   spatialBlend: 0
   minimumDistance: 1
   maximumDistance: 50

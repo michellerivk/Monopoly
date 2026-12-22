@@ -13,13 +13,17 @@ MonoBehaviour:
   m_Name: Sent To Jail
   m_EditorClassIdentifier: GameAudio::GameAudio.SoundEffectSO
   clips:
-  - {fileID: 8300000, guid: 1e8658458f667f9e1d23771ba26845b9, type: 3}
+  - {fileID: 8300000, guid: 6f4a8aceb537aecb4e3c3a3e29daf711, type: 3}
+  - {fileID: 8300000, guid: 5245de29ea2a752183b374b7a429f96c, type: 3}
+  - {fileID: 8300000, guid: d0d5fce5db0c6e5200b756af44b1a781, type: 3}
+  - {fileID: 8300000, guid: 312f59f4c2d332728da1fda4606a01c7, type: 3}
+  - {fileID: 8300000, guid: 36d88c67c84f175499722fd059ce164f, type: 3}
   output: {fileID: 24300020, guid: e03eadba79d5ca32fc339c601aa50742, type: 2}
   priority: 1
   loop: 0
-  volume: 0.7
+  volume: 1
   volumeVariation: 0
-  pitch: 1
+  pitch: 0.85
   pitchVariation: 0
   spatialBlend: 0
   minimumDistance: 1

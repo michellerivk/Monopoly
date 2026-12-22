@@ -13,11 +13,14 @@ MonoBehaviour:
   m_Name: Property Mortgaged
   m_EditorClassIdentifier: GameAudio::GameAudio.SoundEffectSO
   clips:
-  - {fileID: 8300000, guid: 1e8658458f667f9e1d23771ba26845b9, type: 3}
+  - {fileID: 8300000, guid: 5c5dca6c1ec0220a665f3ba65f426cc7, type: 3}
+  - {fileID: 8300000, guid: d6a7a3b4964d3574a66146a37e679f4c, type: 3}
+  - {fileID: 8300000, guid: d859b28d4d05663ec5346a0b1b7fe2ab, type: 3}
+  - {fileID: 8300000, guid: 4d836bd61fae272434750b9c82ee9841, type: 3}
   output: {fileID: 24300020, guid: e03eadba79d5ca32fc339c601aa50742, type: 2}
   priority: 1
   loop: 0
-  volume: 0.5
+  volume: 0.63
   volumeVariation: 0
   pitch: 1
   pitchVariation: 0

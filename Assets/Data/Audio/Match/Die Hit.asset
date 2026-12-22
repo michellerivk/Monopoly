@@ -13,14 +13,17 @@ MonoBehaviour:
   m_Name: Die Hit
   m_EditorClassIdentifier: GameAudio::GameAudio.SoundEffectSO
   clips:
-  - {fileID: 8300000, guid: c44fc093c2d393d5dada9da00d8f58ff, type: 3}
+  - {fileID: 8300000, guid: 42c4dffb0c25970a4cd0c9aee3288388, type: 3}
+  - {fileID: 8300000, guid: aa795e6b361a6719ea9f783cadc5f3c1, type: 3}
+  - {fileID: 8300000, guid: 8f12c55d63b4c1d1dd75320355e7f5bb, type: 3}
+  - {fileID: 8300000, guid: 91e24c231bc34b558312593d8eea3d7d, type: 3}
   output: {fileID: 24300020, guid: e03eadba79d5ca32fc339c601aa50742, type: 2}
   priority: 1
   loop: 0
-  volume: 0.7
+  volume: 1
   volumeVariation: 0
   pitch: 1
-  pitchVariation: 0.08
+  pitchVariation: 0.05
   spatialBlend: 0
   minimumDistance: 1
   maximumDistance: 50

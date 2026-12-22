@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 53572ba42a4e67c2972b4f84bde891a6, type: 3}
   m_Name: Match Music
   m_EditorClassIdentifier: GameAudio::GameAudio.MusicTrackSO
-  clip: {fileID: 0}
+  clip: {fileID: 8300000, guid: 7000d542ee4b67b0fd66cb3668ce1ce1, type: 3}
   output: {fileID: 24300010, guid: e03eadba79d5ca32fc339c601aa50742, type: 2}
-  volume: 0.4
+  volume: 0.1
   loop: 1
   fadeIn: 1.5
   fadeOut: 0.4

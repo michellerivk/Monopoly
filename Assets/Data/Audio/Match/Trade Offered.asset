@@ -13,11 +13,15 @@ MonoBehaviour:
   m_Name: Trade Offered
   m_EditorClassIdentifier: GameAudio::GameAudio.SoundEffectSO
   clips:
-  - {fileID: 8300000, guid: b816fec5e3bde37d6c85749e24bb91e0, type: 3}
+  - {fileID: 8300000, guid: 2af13596cd3cfa49c00e23615e1efc3c, type: 3}
+  - {fileID: 8300000, guid: 9db0d448661f6193998e76df31379166, type: 3}
+  - {fileID: 8300000, guid: fc85a7fbc72d103cbbf436c8bb4807e8, type: 3}
+  - {fileID: 8300000, guid: 34fa63bdaddabe80e4ff260bbef82927, type: 3}
+  - {fileID: 8300000, guid: 6201123c8aa3a3a63c18fca843730b75, type: 3}
   output: {fileID: 24300020, guid: e03eadba79d5ca32fc339c601aa50742, type: 2}
   priority: 1
   loop: 0
-  volume: 0.7
+  volume: 0.73
   volumeVariation: 0
   pitch: 1
   pitchVariation: 0

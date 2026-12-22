@@ -41,6 +41,15 @@ namespace Monopoly.Tests
             Assert.That(mixer.GetFloat($"{channel}Volume", out _), Is.True);
 
         [Test]
+        public void TheFolderCanBeCopiedIntoAnotherProject()
+        {
+            string[] files = AssetDatabase.FindAssets("", new[] { "Assets/GameAudio" }).Select(AssetDatabase.GUIDToAssetPath).ToArray();
+            Assert.That(files, Does.Contain("Assets/GameAudio/Audio.prefab"));
+            Assert.That(AssetDatabase.GetDependencies(files, true)
+                .Where(path => !path.StartsWith("Assets/GameAudio/") && !path.StartsWith("Packages/")), Is.Empty);
+        }
+
+        [Test]
         public void TheAudioPrefabHasItsSources()
         {
             var player = AssetDatabase.LoadAssetAtPath<AudioPlayer>("Assets/GameAudio/Audio.prefab");
