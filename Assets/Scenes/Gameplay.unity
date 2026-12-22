@@ -20,9 +20,9 @@ RenderSettings:
   m_FogDensity: 0.01
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0.288, g: 0.288, b: 0.32, a: 1}
-  m_AmbientEquatorColor: {r: 0.4, g: 0.304, b: 0.248, a: 1}
-  m_AmbientGroundColor: {r: 0.288, g: 0.176, b: 0.12, a: 1}
+  m_AmbientSkyColor: {r: 0.4, g: 0.315, b: 0.25, a: 1}
+  m_AmbientEquatorColor: {r: 0.48, g: 0.35, b: 0.27, a: 1}
+  m_AmbientGroundColor: {r: 0.34, g: 0.215, b: 0.15, a: 1}
   m_AmbientIntensity: 1
   m_AmbientMode: 1
   m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
@@ -32,11 +32,11 @@ RenderSettings:
   m_FlareFadeSpeed: 3
   m_HaloTexture: {fileID: 0}
   m_SpotCookie: {fileID: 10001, guid: 0000000000000000e000000000000000, type: 0}
-  m_DefaultReflectionMode: 0
+  m_DefaultReflectionMode: 1
   m_DefaultReflectionResolution: 128
   m_ReflectionBounces: 1
-  m_ReflectionIntensity: 1
-  m_CustomReflection: {fileID: 0}
+  m_ReflectionIntensity: 0.5
+  m_CustomReflection: {fileID: 8900000, guid: 9f68f8e739ada88351fa73f1381aed3a, type: 3}
   m_Sun: {fileID: 0}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
@@ -1946,8 +1946,8 @@ Light:
   m_Enabled: 1
   serializedVersion: 13
   m_Type: 1
-  m_Color: {r: 0.88, g: 0.92, b: 1, a: 1}
-  m_Intensity: 0.3
+  m_Color: {r: 1, g: 0.79, b: 0.58, a: 1}
+  m_Intensity: 0.65
   m_Range: 10
   m_SpotAngle: 30
   m_InnerSpotAngle: 21.80208

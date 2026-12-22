@@ -839,7 +839,8 @@ The board stands in a modelled room instead of on a painted background, so the c
 | --- | --- |
 | Table, lamp, mug, books, window, curtain and plant | `Assets/Models/Room`. One OBJ file per object, one named mesh per part, such as `Brass`, `Shade` and `Bulb` |
 | Materials | `Assets/Materials/Room`. The table and the floor use the existing wood planks texture |
-| Evening sky outside the window | `Assets/Art/Gameplay/Room/Evening Sky.png`, made for this game |
+| Golden evening sky outside the window | `Assets/Art/Gameplay/Room/Evening Sky.png`, made for this game |
+| What shiny things reflect | `Assets/Art/Gameplay/Room/Room Reflection.png`, a warm room, made for this game |
 | Table, lamp with its lights, mug and two books | `Assets/Prefabs/Room/Room.prefab`, placed once in `Gameplay` |
 | Window wall, curtains, side walls, floor, plant and front books | `Assets/Prefabs/Room/Room Surroundings.prefab`, placed inside `Room.prefab` |
 | Old painting | `MainCameraImage` in `Gameplay`, switched off |
@@ -847,13 +848,14 @@ The board stands in a modelled room instead of on a painted background, so the c
 ### Light and shadows
 
 - **Every shadow comes from `Lamp Light`**, a warm spot light 10 units straight above the lamp. All shadows therefore point away from the lamp you see. It hangs above the shade, because light from the real bulb would be too flat. The lamp itself, the window, the curtains and the walls cast no shadow, so they cannot block it.
-- **`Lamp Light Mask` evens out the lamp's light.** It is the light's cookie: a picture that dims the light close to the lamp, so the lamp can be strong enough for the far side of the table. It only fits the light's present position, direction and 100 degree angle. After moving the light, make a new mask or remove it and lower the intensity to about 160.
+- **`Lamp Light Mask` evens out the lamp's light.** It is the light's cookie: a picture that dims the light close to the lamp, so the lamp can be strong enough for the far side of the table. It only fits the light's present position, direction and 100 degree angle. After moving the light, make a new mask or remove it and lower the intensity to about a quarter.
 - **Place objects so that a side turned away from the lamp faces the camera.** Objects that show only lit sides look flat. Books and plant are turned and placed for this, and small enough that their shadow falls on visible table.
 - The contact shading in `PC_Renderer` (Screen Space Ambient Occlusion) has intensity 0.6 and radius 0.5. Much stronger values make the dice and the edges of the spaces look dirty.
 - `Lamp Glow` is a small light at the shade without shadows.
 - The shadow bias of `Lamp Light` is 1 and its normal bias 0.3. Look at the edges of the spaces after changing them or moving the light: wrong values leave faint streaks there.
 - **Hollow things let light through.** Mug, flower pot and `DieBody` therefore cast two-sided shadows, and coffee and soil cast shadows too. Without this, the mug's shadow was only a ring and the dice shadows had pale spots.
-- `Directional Light` is the weak, cooler light from the window side. **It casts no shadows**, because a second set of shadows pointing elsewhere looked wrong. The surrounding light is set by three colours in the scene and no longer comes from the sky.
+- `Directional Light` is the weak, golden light from the window side. **It casts no shadows**, because a second set of shadows pointing elsewhere looked wrong. The surrounding light is set by three warm colours in the scene and no longer comes from the sky.
+- **Reflections come from `Room Reflection`, not from Unity's default sky.** The default sky is blue and puts a cold shine on the table and everything else that is a little glossy. It is set as the custom reflection in the lighting settings of `Gameplay`, with intensity 0.5.
 - URP blurs a shadow by a fixed number of shadow pixels, so **fewer pixels mean softer edges**. To make the lamp's shadows softer, set the shadow resolution of `Lamp Light` from High to Medium.
 - `PC_RPAsset` has 4x edge smoothing, a shadow distance of 32, one cascade and a main shadow map of 1024. The room and the board fit into that distance. The moving camera only comes closer, so this still holds.
 
@@ -897,6 +899,22 @@ The board stands in a modelled room instead of on a painted background, so the c
 | --- | --- | --- |
 | Colour strength of the stripes, lamp side / far side | 32 / 46 | 33 / 43 |
 | Shadow strength, right die / pawns on the table | 21% / 27% | 29% / 39% |
+
+### Warm light
+
+**22 December 2026, after the user found the room cold.** Four things were blue: the window light, the reflections of Unity's default sky, the upper surrounding light, and the painted window side with its blue-grey frame, violet curtains and dusk sky. All four are golden now, and the lamp is stronger (600 to 950).
+
+Red divided by blue shows how warm a colour is: 1 is neutral, below 1 is blue.
+
+| Check | Before | Now |
+| --- | --- | --- |
+| Average colour of the picture, red divided by blue | 1.65 | 2.33 |
+| Shadow of the die, red divided by blue | 1.21 | 2.01 |
+| Average colour of the picture, red / green / blue | 142 / 104 / 86 | 175 / 118 / 75 |
+| Closest two street colours, colour distance | 21 | 25 |
+
+- **More yellow makes the cream spaces look green.** A lamp colour with less blue than now was tried and rejected for that reason. Blue spaces and streets also turn grey first.
+- Take preview pictures into a render texture with bright tones (`ARGBHalf`). An ordinary one cuts off the bright red part, and warm colours then look greenish.
 
 ## 18. Windows and visual feedback
 
