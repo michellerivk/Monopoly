@@ -703,9 +703,9 @@ flowchart LR
 | # | Milestone | Done when |
 | --- | --- | --- |
 | A1 | Foundation: assembly, sound and music assets, mixer, saved volumes: **done, all 34 new tests passed** | Volumes can be set and survive a restart |
-| A2 | Playback: player, pool, priorities, handles, loops, position: **built, the Unity tests have not run yet** | Sounds play, and a full pool follows the priority rule |
-| A3 | Optional: following an object, pause and resume | An old handle or a destroyed target causes no error |
-| A4 | Menus: button sounds, settings window, music | Every button reacts and the sliders work |
+| A2 | Playback: player, pool, priorities, handles, loops, position: **done, all 25 new tests passed** | Sounds play, and a full pool follows the priority rule |
+| A3 | Optional: following an object, pause and resume: **skipped, nothing in the game needs it yet** | An old handle or a destroyed target causes no error |
+| A4 | Menus: button sounds, settings window, music: **built, test run in Unity and sound files still open** | Every button reacts and the sliders work |
 | A5 | Match: pawn steps, dice, six new events, network protocol 5 | Every action has a sound, once, on every computer |
 | A6 | Verification: restoring, reconnecting, host change, regression | No old or doubled sounds, and all tests pass |
 
@@ -718,6 +718,18 @@ flowchart LR
 - The player sets every value a sound can change before each use. The sources' Doppler effect is off, because jumping to a new place would bend the pitch.
 - A sound without a clip is skipped with a warning. A sound that finds no source is skipped silently.
 - Closing the scene stops everything. While `AudioListener.pause` is on, no sound counts as finished.
+
+### Button sounds, music and settings
+
+- `UiSoundTrigger` sits on every button and toggle, **above** the Button in the list of components, because the click can close the window. It plays nothing itself. It asks the nearest `UiSounds` above it, which holds the hover, click and disabled sounds.
+- There is one `UiSounds` on the menu's Canvas, one on GameplayHUD and one on the Online Match Panel. Buttons built by `GameplayUIFactory` get a trigger too.
+- An invisible button, such as the area around a dialog, is silent under the pointer. Its transition is set to None.
+- `MusicPlayer` has a source of its own, so a sound can never replace the music. A new track starts after the old one has faded out.
+- `SceneMusic` starts the track of its scene and stops it on `SceneSwitcher.LoadingStarted`. The fade-out (0.4 s) fits into the time the loading screen is shown (at least 0.5 s).
+- `AudioSettingsWindow` and its `VolumeRow`s only show and change `AudioVolumeControl`. The window is a prefab, so a match can use it later.
+- The sounds and tracks are in `Assets/Data/Audio`.
+
+**A new button or toggle** needs a `UiSoundTrigger` above its Button or Toggle component. `AudioInPrefabsTests` names every one that was forgotten.
 
 ### Create a sound or a music track
 
@@ -737,7 +749,15 @@ flowchart LR
 
 ### Milestone A2 record: playback
 
-**Built on 22 December 2026.** The prefab is not in any scene yet, so the game stays silent until Milestone A4.
+**Done on 22 December 2026.** The prefab is not in any scene yet, so the game stays silent until Milestone A4.
 
 - No existing script changed.
-- Outside Unity all assemblies compile and 25 tests pass: conversion, pool and variation. The tests with real sources need Unity.
+- The user ran the 25 new tests in Unity, and all passed.
+
+### Milestone A4 record: menus
+
+**Built on 22 December 2026.** Unity loads it without errors, and all 114 buttons and toggles in the two scenes find their sounds. The test run (15 new tests) is still open, and so are the sound files: until they are added, Unity warns that a sound has no clip.
+
+- Changed scripts: `SceneSwitcher` (new event), `GameplayUIFactory` (trigger on its buttons) and `MainMenuButtons` (`OpenSettings`). The last one was not in the plan, but the SETTINGS button had nothing to call.
+- The prefabs and scenes only gained components. No existing object was moved or changed, except that the SETTINGS button now opens the window.
+- Two older tests counted every AudioSource in the audio prefab. They now read the player's own list, because the music source was added.

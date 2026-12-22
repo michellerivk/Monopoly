@@ -791,6 +791,7 @@ GameObject:
   - component: {fileID: 400008}
   - component: {fileID: 222008}
   - component: {fileID: 230008}
+  - component: {fileID: 2306791129801547960}
   - component: {fileID: 250008}
   m_Layer: 5
   m_Name: Pay Fine Button
@@ -901,6 +902,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &2306791129801547960
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100008}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b46309830bb0667973fefe668952c71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameAudio::GameAudio.UiSoundTrigger
 --- !u!1 &100009
 GameObject:
   m_ObjectHideFlags: 0
@@ -1049,6 +1062,7 @@ GameObject:
   - component: {fileID: 400010}
   - component: {fileID: 222010}
   - component: {fileID: 230010}
+  - component: {fileID: 5499791585345004177}
   - component: {fileID: 250010}
   m_Layer: 5
   m_Name: Roll For Doubles Button
@@ -1159,6 +1173,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &5499791585345004177
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b46309830bb0667973fefe668952c71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameAudio::GameAudio.UiSoundTrigger
 --- !u!1 &100011
 GameObject:
   m_ObjectHideFlags: 0
@@ -1307,6 +1333,7 @@ GameObject:
   - component: {fileID: 400012}
   - component: {fileID: 222012}
   - component: {fileID: 230012}
+  - component: {fileID: 4196879656754626275}
   - component: {fileID: 250012}
   m_Layer: 5
   m_Name: Use Card Button
@@ -1417,6 +1444,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &4196879656754626275
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100012}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b46309830bb0667973fefe668952c71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameAudio::GameAudio.UiSoundTrigger
 --- !u!1 &100013
 GameObject:
   m_ObjectHideFlags: 0

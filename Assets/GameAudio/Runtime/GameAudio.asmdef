@@ -1,6 +1,9 @@
 {
     "name": "GameAudio",
     "rootNamespace": "GameAudio",
+    "references": [
+        "UnityEngine.UI"
+    ],
     "overrideReferences": true,
     "precompiledReferences": [],
     "autoReferenced": true

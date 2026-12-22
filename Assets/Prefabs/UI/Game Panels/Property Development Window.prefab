@@ -453,6 +453,7 @@ GameObject:
   - component: {fileID: 9112631046674161248}
   - component: {fileID: 3967890120727679985}
   - component: {fileID: 824187078020452439}
+  - component: {fileID: 3541894930571176458}
   - component: {fileID: 7852576213601905859}
   m_Layer: 0
   m_Name: Back
@@ -563,6 +564,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &3541894930571176458
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 907543503235368252}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b46309830bb0667973fefe668952c71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameAudio::GameAudio.UiSoundTrigger
 --- !u!1 &1199563029458064546
 GameObject:
   m_ObjectHideFlags: 0
@@ -1137,6 +1150,7 @@ GameObject:
   - component: {fileID: 7992707295542504543}
   - component: {fileID: 4530633650959244178}
   - component: {fileID: 3199693967109754994}
+  - component: {fileID: 1385430412312270019}
   - component: {fileID: 7281566526355571413}
   m_Layer: 0
   m_Name: Sell Development
@@ -1247,6 +1261,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1385430412312270019
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2411395517661259341}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b46309830bb0667973fefe668952c71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameAudio::GameAudio.UiSoundTrigger
 --- !u!1 &2752703046405909800
 GameObject:
   m_ObjectHideFlags: 0
@@ -2667,6 +2693,7 @@ GameObject:
   - component: {fileID: 3854814782373301397}
   - component: {fileID: 2544092393747790778}
   - component: {fileID: 4666508196374201683}
+  - component: {fileID: 2958725196324429884}
   - component: {fileID: 3080293448571570580}
   m_Layer: 0
   m_Name: Buy Development
@@ -2777,6 +2804,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &2958725196324429884
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9134974031824889187}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b46309830bb0667973fefe668952c71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameAudio::GameAudio.UiSoundTrigger
 --- !u!1001 &545609249201590511
 PrefabInstance:
   m_ObjectHideFlags: 0

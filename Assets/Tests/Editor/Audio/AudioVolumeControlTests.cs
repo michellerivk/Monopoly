@@ -1,11 +1,9 @@
 using System.Collections;
 using GameAudio;
 using NUnit.Framework;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.TestTools;
-using static Monopoly.Tests.SerializedFields;
 
 namespace Monopoly.Tests
 {
@@ -22,13 +20,8 @@ namespace Monopoly.Tests
             saved.SetLevel(AudioChannel.Music, 0.5f);
             saved.SetMuted(AudioChannel.Ui, true);
 
-            mixer = AssetDatabase.LoadAssetAtPath<AudioMixer>("Assets/GameAudio/GameAudio.mixer");
-            var owner = new GameObject("Volumes");
-            owner.SetActive(false);
-            control = owner.AddComponent<AudioVolumeControl>();
-            Change(control, "mixer", value => value.objectReferenceValue = mixer);
-            Change(control, "savedAs", value => value.stringValue = TestVolumes.Name);
-            owner.SetActive(true);
+            mixer = TestVolumes.Mixer;
+            control = TestVolumes.CreateControl();
 
             int start = Time.frameCount;
             while (Time.frameCount < start + 3) yield return null;
@@ -37,9 +30,7 @@ namespace Monopoly.Tests
         [TearDown]
         public void ForgetTestVolumes()
         {
-            // The mixer keeps its values while Unity stays in Play Mode.
-            foreach (AudioChannel channel in System.Enum.GetValues(typeof(AudioChannel)))
-                mixer.ClearFloat($"{channel}Volume");
+            TestVolumes.ResetMixer();
             TestVolumes.Clear();
         }
 

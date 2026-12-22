@@ -1,3 +1,4 @@
+using GameAudio;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -35,7 +36,7 @@ internal static class GameplayUIFactory
     public static Button CreateButton(string name, Transform parent, Color color)
     {
         GameObject buttonObject = CreateObject(
-            name, parent, typeof(CanvasRenderer), typeof(Image), typeof(Button));
+            name, parent, typeof(CanvasRenderer), typeof(Image), typeof(UiSoundTrigger), typeof(Button));
         Image image = buttonObject.GetComponent<Image>();
         image.color = color;
         Button button = buttonObject.GetComponent<Button>();

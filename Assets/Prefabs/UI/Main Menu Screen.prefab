@@ -388,6 +388,7 @@ GameObject:
   m_Component:
   - component: {fileID: 400020}
   - component: {fileID: 222020}
+  - component: {fileID: 4708697270340456818}
   - component: {fileID: 250020}
   m_Layer: 5
   m_Name: Play Local Button
@@ -482,6 +483,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &4708697270340456818
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100020}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b46309830bb0667973fefe668952c71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameAudio::GameAudio.UiSoundTrigger
 --- !u!1 &100021
 GameObject:
   m_ObjectHideFlags: 0
@@ -492,6 +505,7 @@ GameObject:
   m_Component:
   - component: {fileID: 400021}
   - component: {fileID: 222021}
+  - component: {fileID: 5247018957438620641}
   - component: {fileID: 250021}
   m_Layer: 5
   m_Name: Play Online Button
@@ -586,6 +600,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &5247018957438620641
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100021}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b46309830bb0667973fefe668952c71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameAudio::GameAudio.UiSoundTrigger
 --- !u!1 &100022
 GameObject:
   m_ObjectHideFlags: 0
@@ -596,6 +622,7 @@ GameObject:
   m_Component:
   - component: {fileID: 400022}
   - component: {fileID: 222022}
+  - component: {fileID: 4950334512312159286}
   - component: {fileID: 250022}
   m_Layer: 5
   m_Name: How To Play
@@ -677,6 +704,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &4950334512312159286
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100022}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b46309830bb0667973fefe668952c71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameAudio::GameAudio.UiSoundTrigger
 --- !u!1 &100023
 GameObject:
   m_ObjectHideFlags: 0
@@ -687,6 +726,7 @@ GameObject:
   m_Component:
   - component: {fileID: 400023}
   - component: {fileID: 222023}
+  - component: {fileID: 1246377144970484061}
   - component: {fileID: 250023}
   m_Layer: 5
   m_Name: Settings Button
@@ -767,7 +807,31 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 0}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 8030303140741098333}
+        m_TargetAssemblyTypeName: MainMenuButtons, Assembly-CSharp
+        m_MethodName: OpenSettings
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+--- !u!114 &1246377144970484061
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100023}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b46309830bb0667973fefe668952c71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameAudio::GameAudio.UiSoundTrigger
 --- !u!1 &100024
 GameObject:
   m_ObjectHideFlags: 0
@@ -778,6 +842,7 @@ GameObject:
   m_Component:
   - component: {fileID: 400024}
   - component: {fileID: 222024}
+  - component: {fileID: 2027927004756596422}
   - component: {fileID: 250024}
   m_Layer: 5
   m_Name: Quit Game Button
@@ -871,6 +936,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &2027927004756596422
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100024}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b46309830bb0667973fefe668952c71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameAudio::GameAudio.UiSoundTrigger
 --- !u!1 &100025
 GameObject:
   m_ObjectHideFlags: 0
@@ -881,6 +958,7 @@ GameObject:
   m_Component:
   - component: {fileID: 400025}
   - component: {fileID: 222025}
+  - component: {fileID: 3791653941092598800}
   - component: {fileID: 250025}
   m_Layer: 5
   m_Name: Continue Local Game Button
@@ -974,6 +1052,18 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &3791653941092598800
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100025}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b46309830bb0667973fefe668952c71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameAudio::GameAudio.UiSoundTrigger
 --- !u!1 &110001
 GameObject:
   m_ObjectHideFlags: 0
@@ -2977,6 +3067,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3883317492330471328}
   - component: {fileID: 7768020106883249298}
+  - component: {fileID: 6919924210809692558}
   - component: {fileID: 8189921053714609732}
   m_Layer: 5
   m_Name: Join Game Button
@@ -3072,6 +3163,18 @@ MonoBehaviour:
           m_StringArgument:
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &6919924210809692558
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 105077146921843440}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b46309830bb0667973fefe668952c71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameAudio::GameAudio.UiSoundTrigger
 --- !u!1 &264464234848346633
 GameObject:
   m_ObjectHideFlags: 0
@@ -3716,6 +3819,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5438003598500078078}
+  - component: {fileID: 7116530313542180883}
   - component: {fileID: 1434970662685395266}
   - component: {fileID: 8224275096549444171}
   - component: {fileID: 1374664222942142634}
@@ -3801,6 +3905,18 @@ MonoBehaviour:
           m_StringArgument:
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &7116530313542180883
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2348224252020499660}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b46309830bb0667973fefe668952c71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameAudio::GameAudio.UiSoundTrigger
 --- !u!222 &8224275096549444171
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -5471,6 +5587,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3740389551670220778}
   - component: {fileID: 2275220148373983307}
+  - component: {fileID: 1421581424206798669}
   - component: {fileID: 7996264686023059439}
   m_Layer: 5
   m_Name: Host Game Button
@@ -5566,6 +5683,18 @@ MonoBehaviour:
           m_StringArgument:
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!114 &1421581424206798669
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9090150391479350788}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b46309830bb0667973fefe668952c71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameAudio::GameAudio.UiSoundTrigger
 --- !u!225 &40009002
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -5617,6 +5746,7 @@ GameObject:
   - component: {fileID: 63003002}
   - component: {fileID: 63003003}
   - component: {fileID: 63003004}
+  - component: {fileID: 1824601488900267696}
   - component: {fileID: 63003005}
   - component: {fileID: 63003006}
   m_Layer: 5
@@ -5728,6 +5858,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1824601488900267696
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 63003001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b46309830bb0667973fefe668952c71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameAudio::GameAudio.UiSoundTrigger
 --- !u!114 &63003006
 MonoBehaviour:
   m_ObjectHideFlags: 0

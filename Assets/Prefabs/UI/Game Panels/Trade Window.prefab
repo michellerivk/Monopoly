@@ -3346,6 +3346,7 @@ GameObject:
   - component: {fileID: 100581}
   - component: {fileID: 100582}
   - component: {fileID: 100583}
+  - component: {fileID: 1116718143182891230}
   - component: {fileID: 100584}
   m_Layer: 5
   m_Name: Trade PreviousPartner
@@ -3456,6 +3457,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1116718143182891230
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100580}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b46309830bb0667973fefe668952c71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameAudio::GameAudio.UiSoundTrigger
 --- !u!1 &100600
 GameObject:
   m_ObjectHideFlags: 0
@@ -3604,6 +3617,7 @@ GameObject:
   - component: {fileID: 100621}
   - component: {fileID: 100622}
   - component: {fileID: 100623}
+  - component: {fileID: 1286355840822142032}
   - component: {fileID: 100624}
   m_Layer: 5
   m_Name: Trade NextPartner
@@ -3714,6 +3728,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &1286355840822142032
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100620}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b46309830bb0667973fefe668952c71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameAudio::GameAudio.UiSoundTrigger
 --- !u!1 &100640
 GameObject:
   m_ObjectHideFlags: 0
@@ -3862,6 +3888,7 @@ GameObject:
   - component: {fileID: 100661}
   - component: {fileID: 100662}
   - component: {fileID: 100663}
+  - component: {fileID: 12212479994961187}
   - component: {fileID: 100664}
   m_Layer: 5
   m_Name: Trade Propose
@@ -3972,6 +3999,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &12212479994961187
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100660}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b46309830bb0667973fefe668952c71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameAudio::GameAudio.UiSoundTrigger
 --- !u!1 &100680
 GameObject:
   m_ObjectHideFlags: 0
@@ -4120,6 +4159,7 @@ GameObject:
   - component: {fileID: 100701}
   - component: {fileID: 100702}
   - component: {fileID: 100703}
+  - component: {fileID: 3281398861630402569}
   - component: {fileID: 100704}
   m_Layer: 5
   m_Name: Trade Accept
@@ -4230,6 +4270,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &3281398861630402569
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100700}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b46309830bb0667973fefe668952c71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameAudio::GameAudio.UiSoundTrigger
 --- !u!1 &100720
 GameObject:
   m_ObjectHideFlags: 0
@@ -4378,6 +4430,7 @@ GameObject:
   - component: {fileID: 100741}
   - component: {fileID: 100742}
   - component: {fileID: 100743}
+  - component: {fileID: 3210175096609296275}
   - component: {fileID: 100744}
   m_Layer: 5
   m_Name: Trade Decline
@@ -4488,6 +4541,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &3210175096609296275
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100740}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b46309830bb0667973fefe668952c71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameAudio::GameAudio.UiSoundTrigger
 --- !u!1 &100760
 GameObject:
   m_ObjectHideFlags: 0
@@ -4636,6 +4701,7 @@ GameObject:
   - component: {fileID: 100781}
   - component: {fileID: 100782}
   - component: {fileID: 100783}
+  - component: {fileID: 6182710846289349058}
   - component: {fileID: 100784}
   m_Layer: 5
   m_Name: Trade Edit
@@ -4746,6 +4812,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &6182710846289349058
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100780}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b46309830bb0667973fefe668952c71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameAudio::GameAudio.UiSoundTrigger
 --- !u!1 &100800
 GameObject:
   m_ObjectHideFlags: 0
@@ -4894,6 +4972,7 @@ GameObject:
   - component: {fileID: 100821}
   - component: {fileID: 100822}
   - component: {fileID: 100823}
+  - component: {fileID: 975229738035688295}
   - component: {fileID: 100824}
   m_Layer: 5
   m_Name: Trade Close
@@ -5004,6 +5083,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &975229738035688295
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100820}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b46309830bb0667973fefe668952c71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameAudio::GameAudio.UiSoundTrigger
 --- !u!1 &100840
 GameObject:
   m_ObjectHideFlags: 0

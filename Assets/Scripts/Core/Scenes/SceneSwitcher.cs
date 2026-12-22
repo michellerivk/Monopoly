@@ -16,6 +16,9 @@ public sealed class SceneSwitcher : MonoBehaviour
 
     internal bool IsLoading { get; private set; }
 
+    // The current scene is about to close.
+    internal event Action LoadingStarted;
+
     private void Awake()
     {
         if (loadingScreen == null)
@@ -86,6 +89,7 @@ public sealed class SceneSwitcher : MonoBehaviour
             yield break;
         }
         operation.allowSceneActivation = false;
+        LoadingStarted?.Invoke();
 
         while (operation.progress < 0.9f)
         {

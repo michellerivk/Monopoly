@@ -11,6 +11,7 @@ public class MainMenuButtons : MonoBehaviour
     [SerializeField] private MainMenuCardNavigation cards;
     [SerializeField] private OnlineLobbyView onlineRoomSetup;
     [SerializeField] private Button rejoinButton;
+    [SerializeField] private AudioSettingsWindow settings;
 
     private PlayerSetupController playerSetup;
     private OnlineLobbyController onlineLobby;
@@ -62,6 +63,14 @@ public class MainMenuButtons : MonoBehaviour
         }
 
         sceneSwitcher.LoadGameplay();
+    }
+
+    public void OpenSettings()
+    {
+        if (settings == null) return;
+
+        settings.transform.SetAsLastSibling();
+        settings.Open();
     }
 
     public void OpenLocalLobby()

@@ -25,7 +25,7 @@ namespace Monopoly.Tests
         {
             player = Object.Instantiate(AssetDatabase.LoadAssetAtPath<AudioPlayer>("Assets/GameAudio/Audio.prefab"));
             created.Add(player.gameObject);
-            sources = player.GetComponentsInChildren<AudioSource>();
+            sources = References<AudioSource>(player, "sources");
             yield return null;
         }
 

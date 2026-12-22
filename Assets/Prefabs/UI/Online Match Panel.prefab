@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 63000004}
   - component: {fileID: 63000005}
   - component: {fileID: 63000006}
+  - component: {fileID: 63000090}
   m_Layer: 5
   m_Name: Online Match Panel
   m_TagString: Untagged
@@ -1071,6 +1072,7 @@ GameObject:
   - component: {fileID: 63000049}
   - component: {fileID: 63000050}
   - component: {fileID: 63000051}
+  - component: {fileID: 3794950880680196049}
   - component: {fileID: 63000052}
   - component: {fileID: 63000053}
   m_Layer: 5
@@ -1182,6 +1184,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &3794950880680196049
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 63000048}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b46309830bb0667973fefe668952c71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameAudio::GameAudio.UiSoundTrigger
 --- !u!114 &63000053
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1364,6 +1378,7 @@ GameObject:
   - component: {fileID: 63001002}
   - component: {fileID: 63001003}
   - component: {fileID: 63001004}
+  - component: {fileID: 7098026251704102133}
   - component: {fileID: 63001005}
   - component: {fileID: 63001006}
   m_Layer: 5
@@ -1475,6 +1490,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &7098026251704102133
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 63001001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b46309830bb0667973fefe668952c71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameAudio::GameAudio.UiSoundTrigger
 --- !u!114 &63001006
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1638,6 +1665,7 @@ GameObject:
   - component: {fileID: 63002002}
   - component: {fileID: 63002003}
   - component: {fileID: 63002004}
+  - component: {fileID: 6063525408333221735}
   - component: {fileID: 63002005}
   - component: {fileID: 63002006}
   - component: {fileID: 63002011}
@@ -1750,6 +1778,18 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &6063525408333221735
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 63002001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7b46309830bb0667973fefe668952c71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameAudio::GameAudio.UiSoundTrigger
 --- !u!114 &63002006
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1919,3 +1959,19 @@ MonoBehaviour:
   text: END MATCH
   question: END FOR ALL?
   secondsToConfirm: 3
+--- !u!114 &63000090
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 63000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2bfc7ae146f4accf062ee5549ceaabbd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: GameAudio::GameAudio.UiSounds
+  player: {fileID: 0}
+  hover: {fileID: 11400000, guid: a79dc54058731ce29cfa035c778630dd, type: 2}
+  click: {fileID: 11400000, guid: ffe2743dc225f08c8790a2507d1ddc42, type: 2}
+  disabled: {fileID: 11400000, guid: 04506e69d5c94e308cb046ccbea6e44a, type: 2}

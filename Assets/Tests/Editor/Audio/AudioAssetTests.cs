@@ -44,18 +44,17 @@ namespace Monopoly.Tests
         public void TheAudioPrefabHasItsSources()
         {
             var player = AssetDatabase.LoadAssetAtPath<AudioPlayer>("Assets/GameAudio/Audio.prefab");
-            AudioSource[] sources = player.GetComponentsInChildren<AudioSource>(true);
+            AudioSource[] sources = References<AudioSource>(player, "sources");
+            var music = Reference<AudioSource>(player.GetComponentInChildren<MusicPlayer>(true), "source");
 
             Assert.That(sources, Has.Length.EqualTo(16));
+            // Music has a source of its own, so a sound can never replace it.
+            Assert.That(player.GetComponentsInChildren<AudioSource>(true), Is.EquivalentTo(sources.Append(music)));
+            Assert.That(music.playOnAwake, Is.False);
             Assert.That(sources.Any(source => source.playOnAwake), Is.False);
             // Sources jump to a new place for each sound, which must not bend its pitch.
             Assert.That(sources.Select(source => source.dopplerLevel), Has.All.EqualTo(0f));
             Assert.That(player.GetComponent<AudioVolumeControl>(), Is.Not.Null);
-
-            using var serialized = new SerializedObject(player);
-            SerializedProperty list = serialized.FindProperty("sources");
-            Assert.That(Enumerable.Range(0, list.arraySize).Select(index => list.GetArrayElementAtIndex(index).objectReferenceValue),
-                Is.EquivalentTo(sources));
         }
 
         [Test]
